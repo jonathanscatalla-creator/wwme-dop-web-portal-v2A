@@ -1,0 +1,6 @@
+{
+  "firestore": {
+    "database": "ai-studio-wwmedoptestwebpo-1a17df35-d0f9-44f5-aa35-1017a07af89a",
+    "rules": "firestore.rules"
+  }
+}
