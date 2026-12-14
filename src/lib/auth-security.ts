@@ -86,18 +86,8 @@ export function resolvePortalRoleForProfile(
     return activePillarMandate.position as UserRole;
   }
 
-  // 5. All Priests are automatically Presenting Team (Tier A)
-  const isPriestProfile =
-    profile.vocation === 'priest' ||
-    profile.religiousVocation === 'diocesan_priest' ||
-    profile.religiousVocation === 'religious_priest' ||
-    (profile.entityType === 'clergy_religious' &&
-      /^(rev\.?\s*)?(fr\.?|msgr\.?|bishop|cardinal)\b/i.test(
-        `${profile.religiousTitle ?? ''} ${profile.displayName}`.trim()
-      ));
-
+  // 5. Presenting Team member
   if (
-    isPriestProfile ||
     profile.memberStatus === 'presenter' ||
     weekendTeams.some((t) => t.coupleOrPriestName.toLowerCase() === displayLower)
   ) {

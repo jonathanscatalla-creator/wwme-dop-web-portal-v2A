@@ -373,12 +373,12 @@ export function useScreenAdaptation(): ScreenAdaptationContextValue {
  * animations so `min-h-svh` layouts never suffer scroll jumps.
  */
 export function ScreenAdaptationProvider({ children }: { children?: ReactNode }) {
-  // Always initialize deterministically so SSR HTML and initial client hydration match 100%;
-  // real viewport mode & saved textScale are synced immediately after mount via queueMicrotask.
-  const [viewportState, setViewportState] = useState<ViewportModeChangeDetail>(
-    DEFAULT_ADAPTATION_STATE
+  const [viewportState, setViewportState] = useState<ViewportModeChangeDetail>(() =>
+    typeof window === 'undefined' ? DEFAULT_ADAPTATION_STATE : resolveActiveViewportState()
   );
-  const [textScale, setTextScaleState] = useState<TextScalePreference>('normal');
+  const [textScale, setTextScaleState] = useState<TextScalePreference>(() =>
+    readSavedTextScale()
+  );
 
   const setTextScale = useCallback((next: TextScalePreference) => {
     setTextScaleState(next);
@@ -442,7 +442,7 @@ export function ScreenAdaptationProvider({ children }: { children?: ReactNode })
       }
     };
 
-    // Sync initial DOM attributes and saved state on mount asynchronously via microtask (React 19 compliant)
+    // Sync initial DOM attributes on mount asynchronously via microtask (React 19 compliant)
     const savedScale = readSavedTextScale();
     if (savedScale === 'lg' || savedScale === 'xl') {
       document.documentElement.dataset.textScale = savedScale;
@@ -458,12 +458,7 @@ export function ScreenAdaptationProvider({ children }: { children?: ReactNode })
       // Ignore storage errors
     }
 
-    queueMicrotask(() => {
-      if (savedScale !== 'normal') {
-        setTextScaleState(savedScale);
-      }
-      apply();
-    });
+    queueMicrotask(apply);
 
     // Query Chromium UA Client Hints for real hardware model/platform
     const uaData = (navigator as NavigatorWithUAData).userAgentData;

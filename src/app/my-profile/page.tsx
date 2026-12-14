@@ -50,7 +50,6 @@ import { WeekendDetailModal } from '@/components/weekend/WeekendDetailModal';
 import { SEED_WEEKENDS } from '@/lib/seed-data';
 import { MEMBER_STATUS_LABELS } from '@/lib/profiles-seed';
 import { getDialectCopy, SUPPORTED_DIALECTS } from '@/lib/i18n/dialects';
-import { BYPASS_AUTH_FOR_TESTING, isZetSuperAdminRole } from '@/lib/testing-auth';
 import type {
   CommunityProfile,
   PersonalCalendarProvider,
@@ -96,18 +95,13 @@ function resolveOriginalWeekendForProfile(
 
 export default function MyProfileSelfServicePage() {
   const { isZET } = usePermissions();
-  const authenticatedRole = useCommunioStore((s) => s.authenticatedRole);
   const communityProfiles = useCommunioStore((s) => s.communityProfiles);
   const claimedProfileId = useCommunioStore((s) => s.claimedProfileId);
-  const testingProfileOverride = useCommunioStore((s) => s.testingProfileOverride);
 
-  const canUseTestingOverride =
-    BYPASS_AUTH_FOR_TESTING || isZetSuperAdminRole(authenticatedRole);
   const claimedProfiles = communityProfiles.filter((p) => p.isClaimed);
   const activeProfile =
-    (canUseTestingOverride && testingProfileOverride) ||
-    communityProfiles.find((p) => p.id === claimedProfileId && p.isClaimed) ||
-    (isZET ? claimedProfiles[0] : null) ||
+    communityProfiles.find((p) => p.id === claimedProfileId && p.isClaimed) ??
+    (isZET ? claimedProfiles[0] : null) ??
     null;
 
   if (!activeProfile) {

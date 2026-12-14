@@ -334,27 +334,24 @@ export function LegacyAdminReportImporter({
       {/* Scanned Paper / Handwritten Image Viewer Modal */}
       {previewAttachment?.previewDataUrl && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4"
-          role="dialog"
-          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
           onClick={() => setPreviewAttachment(null)}
         >
           <div
-            className="w-[calc(100vw-1.5rem)] sm:w-full max-w-3xl max-h-[90svh] flex flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+            className="w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="shrink-0 bg-white flex items-start justify-between gap-3 border-b border-slate-200 px-4 py-3.5 sm:px-5">
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-[#53565A] break-words">{previewAttachment.fileName}</p>
+            <div className="sticky top-0 z-10 bg-white flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-3.5">
+              <div>
+                <p className="text-xs font-bold text-[#53565A]">{previewAttachment.fileName}</p>
                 <p className="text-[11px] text-slate-500">
                   Scanned Paper / Handwritten Legacy Report Preview
                 </p>
               </div>
-              <button
-                aria-label="Close"
+              <button aria-label="Close"
                 type="button"
                 onClick={() => setPreviewAttachment(null)}
-                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-[#CB333B]"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
               >
                 <X className="h-4 w-4" />
               </button>

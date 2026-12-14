@@ -95,50 +95,15 @@ export default function LoginPage() {
   const [infoNotice, setInfoNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // One-time Master ZET first-run password setup (shown only when server secret is unset and unclaimed)
-  const [needsMasterZetClaim, setNeedsMasterZetClaim] = useState(false);
-  const [claimZetEmail, setClaimZetEmail] = useState('jonathanedenwwmedop@gmail.com');
-  const [claimZetPassword, setClaimZetPassword] = useState('');
-  const [claimZetConfirm, setClaimZetConfirm] = useState('');
-  const [claimingZet, setClaimingZet] = useState(false);
-
   const handledEmailLinkRef = useRef(false);
   const passwordFormRef = useRef<HTMLFormElement | null>(null);
   const passwordFeedbackRef = useRef<HTMLDivElement | null>(null);
 
   // Pre-warm post-login destinations so soft navigation completes instantly
   useEffect(() => {
-    router.prefetch('/');
+    router.prefetch('/choose-view');
     router.prefetch('/member-portal');
   }, [router]);
-
-  // Check whether first-run Master ZET password claim is available on this server
-  useEffect(() => {
-    let active = true;
-    void fetch('/api/auth/master-zet-bootstrap', {
-      credentials: 'same-origin',
-      cache: 'no-store',
-    })
-      .then(async (res) => {
-        if (!res.ok) return;
-        const data = (await res.json()) as {
-          ok?: boolean;
-          needsClaim?: boolean;
-          masterEmail?: string;
-        };
-        if (!active || !data.ok) return;
-        setNeedsMasterZetClaim(Boolean(data.needsClaim));
-        if (data.masterEmail) {
-          setClaimZetEmail(data.masterEmail);
-        }
-      })
-      .catch(() => {
-        // Ignore bootstrap status errors
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   // Keep error/status banners visible inside narrow side-panel viewports
   useEffect(() => {
@@ -527,76 +492,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleClaimMasterZetSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setError(null);
-    setInfoNotice(null);
-
-    const resolvedEmail = claimZetEmail.trim().toLowerCase();
-    if (!resolvedEmail.includes('@')) {
-      setError('Please enter the Master ZET email address.');
-      return;
-    }
-    if (claimZetPassword.length < 8) {
-      setError('Please choose a Master ZET password of at least 8 characters.');
-      return;
-    }
-    if (claimZetPassword !== claimZetConfirm) {
-      setError('The confirmation password does not match.');
-      return;
-    }
-
-    setClaimingZet(true);
-    try {
-      const response = await fetch('/api/auth/master-zet-bootstrap', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({
-          email: resolvedEmail,
-          password: claimZetPassword,
-        }),
-      });
-      const data = (await response.json().catch(() => ({}))) as {
-        ok?: boolean;
-        verified?: boolean;
-        email?: string;
-        role?: UserRole;
-        profileId?: string;
-        error?: string;
-      };
-
-      if (!response.ok || !data.ok || !data.verified) {
-        if (response.status === 409) {
-          setNeedsMasterZetClaim(false);
-        }
-        setError(data.error ?? 'Unable to complete Master ZET password setup.');
-        return;
-      }
-
-      const verifiedRole: UserRole = data.role ?? 'zet_couple';
-      setNeedsMasterZetClaim(false);
-      setClaimZetPassword('');
-      setClaimZetConfirm('');
-      setAuthenticatedSession({
-        email: data.email ?? resolvedEmail,
-        role: verifiedRole,
-        profileId: data.profileId ?? 'cp-master-zet',
-      });
-      navigateAfterSignIn(
-        resolvePostLoginRoute({
-          role: verifiedRole,
-          mode: readLocalEntryMode(),
-          nextParam: readNextParam(),
-        })
-      );
-    } catch {
-      setError('Unable to reach authentication service. Please try again.');
-    } finally {
-      setClaimingZet(false);
-    }
-  };
-
   return (
     <div className="mx-auto max-w-lg py-6 space-y-5">
       <div className="relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-sm text-center">
@@ -736,66 +631,6 @@ export default function LoginPage() {
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </div>
-            )}
-
-            {needsMasterZetClaim && (
-              <form
-                onSubmit={handleClaimMasterZetSubmit}
-                className="space-y-3 rounded-xl border border-[#F0B323]/60 bg-[#FFFDF5] p-4"
-              >
-                <div className="flex items-start gap-2">
-                  <Crown className="mt-0.5 h-4 w-4 shrink-0 text-[#CB333B]" />
-                  <div className="space-y-0.5">
-                    <p className="text-xs font-semibold text-[#53565A]">
-                      First-Run Master ZET Password Setup
-                    </p>
-                    <p className="text-[11px] leading-relaxed text-[#53565A]/80">
-                      Set the ZET Super Admin password once for{' '}
-                      <strong className="font-semibold text-[#53565A]">
-                        Jonathan ❤️ Eden ({claimZetEmail})
-                      </strong>{' '}
-                      to activate password sign-in on this server.
-                    </p>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Input
-                    type="email"
-                    required
-                    value={claimZetEmail}
-                    onChange={(e) => setClaimZetEmail(e.target.value)}
-                    placeholder="jonathanedenwwmedop@gmail.com"
-                  />
-                  <Input
-                    type="password"
-                    required
-                    minLength={8}
-                    autoComplete="new-password"
-                    value={claimZetPassword}
-                    onChange={(e) => setClaimZetPassword(e.target.value)}
-                    placeholder="Choose Master ZET password (min. 8 characters)"
-                  />
-                  <Input
-                    type="password"
-                    required
-                    minLength={8}
-                    autoComplete="new-password"
-                    value={claimZetConfirm}
-                    onChange={(e) => setClaimZetConfirm(e.target.value)}
-                    placeholder="Confirm Master ZET password"
-                  />
-                </div>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="sm"
-                  disabled={claimingZet}
-                  className="w-full"
-                >
-                  <ShieldCheck className="h-4 w-4" />
-                  {claimingZet ? 'Activating ZET Access...' : 'Set ZET Password & Sign In'}
-                </Button>
-              </form>
             )}
 
             {emailLinkCompleting ? (

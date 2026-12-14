@@ -78,17 +78,17 @@ export function ProfileDossierModal({
   return (
     <>
       <div
-        className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-3 sm:p-4"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4"
         onClick={onClose}
         role="dialog"
         aria-modal="true"
       >
         <div
-          className="w-[calc(100vw-1.5rem)] sm:w-full max-w-2xl max-h-[90svh] overflow-x-clip overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white shadow-2xl break-words safe-pb"
+          className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header Banner */}
-          <div className="sticky top-0 z-10 bg-gradient-to-r from-[#CB333B] via-[#b82d34] to-[#982228] px-4 py-3.5 sm:px-5 sm:py-4 text-white">
+          <div className="bg-gradient-to-r from-[#CB333B] via-[#b82d34] to-[#982228] px-5 py-4 text-white">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-widest text-[#F0B323]">

@@ -47,7 +47,6 @@ export function getPermittedHubTileIdsForRole(role: UserRole): HubSpokeTileId[] 
       'pillar_teams',
       'pillar_community',
       'pillar_structure',
-      'presenting_team_home',
       ...universalMemberTiles,
     ];
   }

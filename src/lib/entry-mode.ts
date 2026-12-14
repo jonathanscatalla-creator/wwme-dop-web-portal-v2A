@@ -23,14 +23,14 @@ export function clampDqJourneyDay(value: unknown): number {
 }
 
 export function readLocalEntryMode(): DefaultEntryMode {
-  if (typeof window === 'undefined') return 'portal';
+  if (typeof window === 'undefined') return 'ask';
   try {
     const raw = window.localStorage.getItem(ENTRY_MODE_STORAGE_KEY);
     if (isValidEntryMode(raw)) return raw;
   } catch {
     // Ignore storage access errors in restricted webviews
   }
-  return 'portal';
+  return 'ask';
 }
 
 export function writeLocalEntryMode(mode: DefaultEntryMode): void {
@@ -106,11 +106,11 @@ export function sanitizeNextPath(nextParam: string | null | undefined): string |
 }
 
 /**
- * Returns the Version 2 Central Hub route when entering the full portal.
+ * Returns the unified Central Hub route when entering the full portal without triggering `/choose-view`.
  */
 export function getPortalHomeRoute(_role?: UserRole): string {
   void _role;
-  return '/';
+  return '/member-portal';
 }
 
 /**

@@ -3,7 +3,6 @@
 import type { ButtonHTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { formatCoupleName } from '@/lib/formatters';
 import {
   useTagPopupStore,
   type TagPopupTarget,
@@ -62,11 +61,6 @@ export function EntityTagButton({
 }: EntityTagButtonProps) {
   const openTagPopup = useTagPopupStore((s) => s.openTagPopup);
 
-  const formattedChildren =
-    target?.kind === 'profile' && typeof children === 'string'
-      ? formatCoupleName(children)
-      : children;
-
   const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     if (onClick) {
@@ -98,7 +92,7 @@ export function EntityTagButton({
       {...rest}
     >
       {icon && <span className="inline-flex shrink-0 items-center">{icon}</span>}
-      <span>{formattedChildren}</span>
+      <span>{children}</span>
       {showChevron && (
         <ChevronRight className="h-3 w-3 shrink-0 opacity-60 transition-transform group-hover/tag:translate-x-0.5" />
       )}

@@ -124,9 +124,9 @@ export interface MobileQuickGlanceModalProps {
 
 /**
  * Mobile "Quick Glance" Pop-Up Modal.
- * - Slides/fades in centrally within w-[calc(100vw-1.5rem)] max-w-lg max-h-[90svh]
- * - Standardized top-right ✕ close button (>= 44x44px), Esc & backdrop dismissible
- * - Montserrat Regular/Medium hierarchy with overflow-x-clip & break-words
+ * - Slides/fades in centrally within max-w-[95vw] max-h-[90vh] overflow-y-auto
+ * - Standardized top-right ✕ close button, Esc & backdrop dismissible
+ * - Montserrat Medium modal title + Montserrat Light body prose
  * - Optional full-width primary navigation button to enter the full Spoke workspace
  */
 export function MobileQuickGlanceModal({
@@ -150,22 +150,22 @@ export function MobileQuickGlanceModal({
           data-modal-overlay="true"
           aria-hidden="true"
           onClick={() => onOpenChange(false)}
-          className="fixed inset-0 z-[60] bg-slate-900/55 backdrop-blur-sm transition-opacity"
+          className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm transition-opacity"
         />
         <Dialog.Content
           onInteractOutside={(e) => e.preventDefault()}
           data-universal-modal="true"
-          className="fixed left-1/2 top-1/2 z-[61] flex max-h-[90svh] w-[calc(100vw-1.5rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl"
+          className="fixed left-1/2 top-1/2 z-[51] flex max-h-[90vh] w-[95vw] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl"
         >
           {/* Standardized Sticky Header with Fixed Top-Right ✕ Button */}
-          <div className="relative shrink-0 border-b border-gray-100 bg-gradient-to-r from-[#FFFDF7] to-white py-3.5 pl-4 pr-14 sm:py-5 sm:pl-6 sm:pr-16">
+          <div className="relative shrink-0 border-b border-gray-100 bg-gradient-to-r from-[#FFFDF7] to-white py-4 pl-4 pr-14 sm:py-5 sm:pl-6 sm:pr-16">
             <Dialog.Close asChild>
               <button
                 type="button"
                 aria-label="Close quick glance"
-                className="absolute right-2.5 top-2.5 inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-[#CB333B] focus:outline-none focus:ring-2 focus:ring-[#CB333B] sm:right-4 sm:top-4"
+                className="absolute right-3 top-3 inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-[#CB333B] focus:outline-none focus:ring-2 focus:ring-[#CB333B] sm:right-4 sm:top-4"
               >
-                <X className="h-5 w-5 sm:h-6 sm:w-6" />
+                <X className="h-6 w-6" />
               </button>
             </Dialog.Close>
 
@@ -183,7 +183,7 @@ export function MobileQuickGlanceModal({
               )}
               <div className="min-w-0 flex-1 space-y-0.5">
                 {category && (
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#CB333B] break-words">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#CB333B]">
                     {category}
                   </p>
                 )}
@@ -191,7 +191,7 @@ export function MobileQuickGlanceModal({
                   {title}
                 </Dialog.Title>
                 {subtitle && (
-                  <Dialog.Description className="text-xs font-normal leading-relaxed text-[#53565A]/80 break-words">
+                  <Dialog.Description className="text-xs font-montserrat-light leading-relaxed text-[#53565A]/80 break-words">
                     {subtitle}
                   </Dialog.Description>
                 )}
@@ -200,13 +200,13 @@ export function MobileQuickGlanceModal({
           </div>
 
           {/* Scrollable Body (Full Features matching Desktop Card) */}
-          <div className="flex-1 min-w-0 overflow-x-clip overflow-y-auto overscroll-contain px-4 py-4 font-normal text-[#53565A] break-words sm:px-6 sm:py-5">
+          <div className="flex-1 min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-4 font-montserrat-light text-[#53565A] sm:px-6 sm:py-5">
             {children}
           </div>
 
           {/* Optional Sticky Footer with Full-Width Primary Workspace CTA */}
           {(primaryHref || secondaryHref) && (
-            <div className="shrink-0 space-y-2 border-t border-gray-100 bg-[#FAF9F6] px-4 pt-3 pb-5 sm:px-6 sm:py-4 safe-pb">
+            <div className="shrink-0 space-y-2 border-t border-gray-100 bg-[#FAF9F6] px-4 py-3.5 sm:px-6 safe-pb">
               {primaryHref && primaryCtaLabel && (
                 <Link
                   href={primaryHref}

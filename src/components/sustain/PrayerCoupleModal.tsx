@@ -136,29 +136,29 @@ export function PrayerCoupleModal({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 p-3 sm:p-5 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-3 sm:p-5 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="prayer-couple-modal-title"
       onClick={onClose}
     >
       <div
-        className="relative flex w-[calc(100vw-1.5rem)] sm:w-full max-w-2xl max-h-[90svh] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl"
+        className="relative flex w-full max-w-2xl max-h-[92vh] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header with Top-Right Close Button */}
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-gray-100 bg-white px-4 py-3.5 sm:px-6 sm:py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-gray-100 bg-white px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <p className="text-xs font-medium text-[#CB333B] break-words">
+            <p className="text-xs font-medium text-[#CB333B]">
               {weekendName} Weekend · {weekend.venueName}
             </p>
             <h2
               id="prayer-couple-modal-title"
-              className="mt-0.5 font-heading text-lg font-medium lowercase text-[#53565A] sm:text-xl break-words"
+              className="mt-0.5 font-heading text-lg font-medium lowercase text-[#53565A] sm:text-xl"
             >
               {isMatched ? 'your 1:1 prayer companion journey' : 'be a 1:1 prayer couple'}
             </h2>
-            <p className="mt-0.5 text-xs text-[#53565A]/75 break-words">
+            <p className="mt-0.5 text-xs text-[#53565A]/75">
               Paying forward the gift of your Original Weekend by holding one attending couple or
               priest tenderly in prayer.
             </p>
@@ -174,7 +174,7 @@ export function PrayerCoupleModal({
         </div>
 
         {/* Body */}
-        <div className="flex-1 min-w-0 overflow-x-clip overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5 space-y-4 text-xs text-[#53565A] break-words safe-pb">
+        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6 space-y-5 text-xs text-[#53565A]">
           {savedFeedback && (
             <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/75 px-4 py-3 text-emerald-950">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />

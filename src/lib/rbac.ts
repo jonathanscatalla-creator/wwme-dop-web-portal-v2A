@@ -146,7 +146,7 @@ export const DEMO_BOARD_PROFILES: BoardProfile[] = [
     coupleNickname: 'Jonathan❤️Eden',
     role: 'zet_couple',
     phone: '',
-    email: 'jonathanedenwwmedop@gmail.com',
+    email: 'jonathan.s.catalla@gmail.com',
     homeParish: 'Diocese of Parañaque',
   },
   {
@@ -317,12 +317,41 @@ export const CANONICAL_PILLARS: CanonicalPillar[] = [
 ];
 
 /**
- * ZET uses a unified Bento Dashboard with modal-only access to the Four Pillars
- * and non-board perspectives rather than switching the entire portal view.
- * During the testing phase, role switching is handled exclusively by the
- * Testing Role Switcher (`src/components/layout/TestingRoleSwitcher.tsx`).
+ * Returns the list of user-interface views an authenticated user is permitted to switch into:
+ * - ZET: All user interfaces (ZET, the Four Pillars including the 3 Pillar 4 couples, Presenting Team, Encountered Member).
+ * - Pillars: All non-ZET interfaces (Four Pillars, Presenting Team, Encountered Member) — never ZET.
+ * - Presenting Team / Encountered Member: Only their own interface.
  */
 export function getSwitchableRolesForAuthenticatedRole(authenticatedRole: UserRole): UserRole[] {
+  const tier = getAccessTier(authenticatedRole);
+  if (tier === 'zet') {
+    return [
+      'zet_couple',
+      'zet_priest',
+      'pillar_weekend',
+      'pillar_teams',
+      'pillar_community',
+      'pillar_structure_secretariat',
+      'pillar_structure_finance',
+      'pillar_structure_governance',
+      'pillar_structure',
+      'presenting_team',
+      'encountered_member',
+    ];
+  }
+  if (tier === 'pillar') {
+    return [
+      'pillar_weekend',
+      'pillar_teams',
+      'pillar_community',
+      'pillar_structure_secretariat',
+      'pillar_structure_finance',
+      'pillar_structure_governance',
+      'pillar_structure',
+      'presenting_team',
+      'encountered_member',
+    ];
+  }
   return [authenticatedRole];
 }
 

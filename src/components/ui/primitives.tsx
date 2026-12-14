@@ -97,13 +97,13 @@ export function Card({
       {enableAutoPopup && autoPopupOpen && (
         <Dialog.Root modal={false} open={autoPopupOpen} onOpenChange={setAutoPopupOpen}>
           <Dialog.Portal>
-            <div data-modal-overlay="true" aria-hidden="true" onClick={() => setAutoPopupOpen(false)} className="fixed inset-0 z-[60] bg-slate-900/55 backdrop-blur-sm transition-opacity" />
+            <div data-modal-overlay="true" aria-hidden="true" onClick={() => setAutoPopupOpen(false)} className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm transition-opacity" />
             <Dialog.Content
               onInteractOutside={(e) => e.preventDefault()}
               data-universal-modal="true"
               className={cn(
-                'fixed left-1/2 top-1/2 z-[61] -translate-x-1/2 -translate-y-1/2',
-                'flex max-h-[90svh] w-[calc(100vw-1.5rem)] sm:w-[calc(100%-2rem)] max-w-3xl flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl',
+                'fixed left-1/2 top-1/2 z-[51] -translate-x-1/2 -translate-y-1/2',
+                'flex max-h-[92svh] w-[calc(100%-1rem)] max-w-3xl flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl',
                 STRIP_COLORS[accentStrip]
               )}
             >
@@ -117,12 +117,12 @@ export function Card({
                     aria-label="Close modal"
                     className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-[#CB333B] focus:outline-none focus:ring-2 focus:ring-[#CB333B]"
                   >
-                    <X className="h-5 w-5 sm:h-6 sm:w-6" />
+                    <X className="h-6 w-6" />
                   </button>
                 </Dialog.Close>
               </div>
 
-              <div className="flex-1 min-w-0 overflow-x-clip overflow-y-auto overscroll-contain pt-2 break-words safe-pb">
+              <div className="flex-1 overflow-y-auto overscroll-contain pt-2 safe-pb">
                 <InsideCardModalContext.Provider value={true}>
                   {children}
                 </InsideCardModalContext.Provider>
@@ -360,27 +360,27 @@ export function StatCard({
       {!isInsideModal && open && (
         <Dialog.Root modal={false} open={open} onOpenChange={setOpen}>
           <Dialog.Portal>
-            <div data-modal-overlay="true" aria-hidden="true" onClick={() => setOpen(false)} className="fixed inset-0 z-[60] bg-slate-900/55 backdrop-blur-sm transition-opacity" />
+            <div data-modal-overlay="true" aria-hidden="true" onClick={() => setOpen(false)} className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm transition-opacity" />
             <Dialog.Content
               onInteractOutside={(e) => e.preventDefault()}
               data-universal-modal="true"
               className={cn(
-                'fixed left-1/2 top-1/2 z-[61] -translate-x-1/2 -translate-y-1/2',
-                'flex max-h-[90svh] w-[calc(100vw-1.5rem)] sm:w-[calc(100%-2rem)] max-w-2xl flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl',
+                'fixed left-1/2 top-1/2 z-[51] -translate-x-1/2 -translate-y-1/2',
+                'flex max-h-[92svh] w-[calc(100%-1rem)] max-w-2xl flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl',
                 STRIP_COLORS[stripMap[accent]]
               )}
             >
-              <div className="relative flex shrink-0 items-start justify-between gap-3 border-b border-gray-100 bg-gradient-to-r from-[#FFFDF7] to-white pl-4 pr-14 py-3.5 sm:pl-6 sm:pr-16 sm:py-5">
+              <div className="relative flex items-start justify-between gap-3 border-b border-gray-100 bg-gradient-to-r from-[#FFFDF7] to-white pl-5 pr-16 py-4 sm:pl-6 sm:pr-16 sm:py-5">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className={cn('flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl', iconBg[accent])}>
+                  <div className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl', iconBg[accent])}>
                     {icon}
                   </div>
                   <div className="min-w-0">
-                    <Dialog.Title className="font-heading text-lg sm:text-xl font-medium lowercase text-[#53565A] break-words">
+                    <Dialog.Title className="font-heading text-lg sm:text-xl font-montserrat-medium lowercase text-[#53565A]">
                       {label}
                     </Dialog.Title>
                     {subtext && (
-                      <Dialog.Description className="mt-0.5 text-xs sm:text-sm text-[#53565A]/80 break-words">
+                      <Dialog.Description className="mt-0.5 text-xs sm:text-sm text-[#53565A]/80">
                         {subtext}
                       </Dialog.Description>
                     )}
@@ -390,14 +390,14 @@ export function StatCard({
                   <button
                     type="button"
                     aria-label="Close modal"
-                    className="absolute right-2.5 top-2.5 sm:right-4 sm:top-4 inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-[#CB333B] focus:outline-none focus:ring-2 focus:ring-[#CB333B]"
+                    className="absolute right-3.5 top-3.5 sm:right-4 sm:top-4 inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-[#CB333B] focus:outline-none focus:ring-2 focus:ring-[#CB333B]"
                   >
-                    <X className="h-5 w-5 sm:h-6 sm:w-6" />
+                    <X className="h-6 w-6" />
                   </button>
                 </Dialog.Close>
               </div>
 
-              <div className="flex-1 min-w-0 overflow-x-clip overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5 space-y-4 break-words safe-pb">
+              <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6 space-y-4 safe-pb">
                 <InsideCardModalContext.Provider value={true}>
                   <div className="rounded-2xl border border-gray-100 bg-[#FAFAF8] p-4">
                     <p className="text-xs uppercase tracking-wider text-[#53565A]/70">{label}</p>
@@ -405,7 +405,7 @@ export function StatCard({
                       {value}
                     </p>
                     {subtext && (
-                      <p className="mt-1.5 text-sm text-[#53565A]/85 break-words">{subtext}</p>
+                      <p className="mt-1.5 text-sm text-[#53565A]/85">{subtext}</p>
                     )}
                   </div>
                   {popupContent}

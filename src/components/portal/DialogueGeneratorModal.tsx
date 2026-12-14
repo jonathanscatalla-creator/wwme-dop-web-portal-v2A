@@ -1,14 +1,14 @@
 'use client';
 
-import { useState } from 'react';
 import {
   BookOpen,
   CalendarDays,
   Check,
   ChevronLeft,
   ChevronRight,
+  Church,
   Copy,
-  Globe2,
+  Heart,
   History,
   Info,
   Pause,
@@ -18,10 +18,9 @@ import {
   Sparkles,
   Timer,
 } from 'lucide-react';
+import { Button } from '@/components/ui/primitives';
 import { EntityTagButton } from '@/components/ui/EntityTagButton';
 import { UniversalCardModal } from '@/components/ui/UniversalCardModal';
-import { SUPPORTED_DIALECTS } from '@/lib/i18n/dialects';
-import type { SupportedDialect } from '@/types/communio';
 import {
   NINETY_DAY_ABBREVIATIONS,
   NINETY_DAY_GUARANTEE_QUESTIONS,
@@ -90,11 +89,8 @@ interface DialogueGeneratorModalProps {
   resolvedFeast: ResolvedLiturgicalDay;
   feastQuestionText: string;
   vocation: DialogueVocation;
+  onSwitchVocation: (v: DialogueVocation) => void;
   isWidowed: boolean;
-  /** Auto-detected user/couple display label for Sacred Space header (e.g. "Jay ❤️ Ana" or "Fr. Edgar") */
-  sacredSpaceLabel?: string;
-  activeDialect: SupportedDialect;
-  onChangeDialect: (dialect: SupportedDialect) => void;
   aspectLabels: Record<string, string>;
   selectedAspect: string;
   onSelectAspect: (aspect: string) => void;
@@ -136,10 +132,8 @@ export function DialogueGeneratorModal({
   resolvedFeast,
   feastQuestionText,
   vocation,
+  onSwitchVocation,
   isWidowed,
-  sacredSpaceLabel,
-  activeDialect,
-  onChangeDialect,
   aspectLabels,
   selectedAspect,
   onSelectAspect,
@@ -158,9 +152,6 @@ export function DialogueGeneratorModal({
   dqHeading,
   dqPrivacyNote,
 }: DialogueGeneratorModalProps) {
-  const [showTimerPanel, setShowTimerPanel] = useState(false);
-  const [showGuidelinesPanel, setShowGuidelinesPanel] = useState(false);
-
   const ninetyDayIndex = Math.max(0, Math.min(89, journeyDay - 1));
   const scripture =
     DAILY_REFLECTION_SCRIPTURES[ninetyDayIndex % DAILY_REFLECTION_SCRIPTURES.length];
@@ -180,84 +171,6 @@ export function DialogueGeneratorModal({
 
   const pastoralDisclaimer = PASTORAL_DQ_DISCLAIMER[vocation];
   const feastCategoryMeta = FEAST_CATEGORY_META[resolvedFeast.entry.category];
-  const isTimerVisible = showTimerPanel || timerRunning || secondsLeft < 600;
-
-  const headerCategory = sacredSpaceLabel
-    ? `Sacred Space • ${sacredSpaceLabel}`
-    : vocation === 'couple'
-      ? 'Sacred Space • For Couples'
-      : isWidowed
-        ? 'Sacred Space • Personal & Scripture'
-        : 'Sacred Space • For Priests & Religious';
-
-  const handleStartOrPauseSession = () => {
-    setShowTimerPanel(true);
-    onToggleTimer();
-  };
-
-  const renderCardActionChips = (borderToneClass: string) => (
-    <div
-      className={`grid grid-cols-3 gap-1.5 sm:gap-2 border-t pt-3 ${borderToneClass}`}
-    >
-      <button
-        type="button"
-        onClick={() => {
-          setShowTimerPanel((prev) => !prev);
-          if (!timerRunning && !showTimerPanel) {
-            onToggleTimer();
-          }
-        }}
-        className={`inline-flex min-h-[40px] sm:min-h-[42px] min-w-0 cursor-pointer items-center justify-center gap-1 rounded-xl border px-2 py-2 text-[11px] sm:text-xs font-medium whitespace-nowrap transition-colors ${
-          timerRunning
-            ? 'border-[#CB333B] bg-[#CB333B] text-white shadow-2xs'
-            : showTimerPanel
-              ? 'border-[#CB333B]/45 bg-[#FFF5F5] text-[#CB333B]'
-              : 'border-gray-200/90 bg-white text-[#53565A] hover:border-[#CB333B]/40 hover:text-[#CB333B]'
-        }`}
-      >
-        <Timer className="h-3.5 w-3.5 shrink-0" />
-        <span className="tabular-nums">
-          {timerRunning || secondsLeft < 600 ? formatTimer(secondsLeft) : '10m Timer'}
-        </span>
-      </button>
-
-      <button
-        type="button"
-        onClick={onCopyQuestion}
-        className={`inline-flex min-h-[40px] sm:min-h-[42px] min-w-0 cursor-pointer items-center justify-center gap-1 rounded-xl border px-2 py-2 text-[11px] sm:text-xs font-medium whitespace-nowrap transition-colors ${
-          copiedQuestion
-            ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-            : 'border-gray-200/90 bg-white text-[#53565A] hover:border-[#00A3AD]/50 hover:text-[#007a82]'
-        }`}
-      >
-        {copiedQuestion ? (
-          <>
-            <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-            <span>Copied</span>
-          </>
-        ) : (
-          <>
-            <Copy className="h-3.5 w-3.5 shrink-0" />
-            <span>Copy</span>
-          </>
-        )}
-      </button>
-
-      <button
-        type="button"
-        onClick={() => setShowGuidelinesPanel((prev) => !prev)}
-        aria-expanded={showGuidelinesPanel}
-        className={`inline-flex min-h-[40px] sm:min-h-[42px] min-w-0 cursor-pointer items-center justify-center gap-1 rounded-xl border px-2 py-2 text-[11px] sm:text-xs font-medium whitespace-nowrap transition-colors ${
-          showGuidelinesPanel
-            ? 'border-[#F0B323] bg-[#FFF8E1] text-[#8A6100]'
-            : 'border-gray-200/90 bg-white text-[#53565A] hover:border-[#F0B323] hover:text-[#8A6100]'
-        }`}
-      >
-        <BookOpen className="h-3.5 w-3.5 shrink-0" />
-        <span>Guidelines</span>
-      </button>
-    </div>
-  );
 
   return (
     <UniversalCardModal
@@ -273,134 +186,122 @@ export function DialogueGeneratorModal({
             ? `day-${journeyDay}`
             : `random-${vocation}`
       }
-      entityCategory={headerCategory}
-      title={dqHeading}
-      maxWidthClass="max-w-2xl"
-      footer={
-        <div className="space-y-1.5">
-          <button
-            type="button"
-            onClick={handleStartOrPauseSession}
-            className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#CB333B] px-5 py-2.5 font-heading text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#B02A31] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CB333B] focus-visible:ring-offset-2"
-          >
-            {timerRunning ? (
-              <>
-                <Pause className="h-4 w-4 shrink-0" />
-                <span className="tabular-nums">
-                  Pause Dialogue Session · {formatTimer(secondsLeft)}
-                </span>
-              </>
-            ) : (
-              <>
-                <Play className="h-4 w-4 shrink-0" />
-                <span>
-                  {secondsLeft < 600
-                    ? `Resume Dialogue Session · ${formatTimer(secondsLeft)}`
-                    : 'Start Dialogue Session'}
-                </span>
-              </>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center rounded-xl px-4 py-1.5 text-xs font-medium text-[#53565A]/80 transition-colors hover:bg-gray-100 hover:text-[#CB333B]"
-          >
-            Close Sacred Space
-          </button>
-        </div>
+      entityCategory={
+        vocation === 'couple'
+          ? '10/10 Daily Dialogue Focus · For Couples'
+          : '10/10 Daily Dialogue Focus · For Priests & Religious'
       }
+      title={dqHeading}
+      subtitle={
+        vocation === 'couple'
+          ? '10 minutes of love-letter writing, 10 minutes of tender dialogue sharing'
+          : '10 minutes of love-letter writing, 10 minutes of honest dialogue or Scripture prayer'
+      }
+      maxWidthClass="max-w-3xl"
     >
-      <div className="space-y-3.5">
-        {/* Compact Top Row: WEDS Rhythm + 5-Dialect Selector */}
-        <div className="flex items-center justify-between gap-2 min-w-0">
-          <span className="text-[11px] sm:text-xs font-normal text-[#53565A]/80 truncate">
+      <div className="space-y-5">
+        {/* Universal Vocation Mode Switcher (Always 1 Row) */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex w-full sm:w-auto items-center gap-1 rounded-xl border border-gray-200 bg-[#FAFAF8] p-1">
+            <button
+              type="button"
+              onClick={() => onSwitchVocation('couple')}
+              className={`inline-flex flex-1 sm:flex-none min-h-[44px] sm:min-h-[38px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                vocation === 'couple'
+                  ? 'bg-[#CB333B] text-white shadow-2xs'
+                  : 'text-[#53565A] hover:text-[#CB333B]'
+              }`}
+            >
+              <Heart className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">For Couples</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onSwitchVocation('religious')}
+              className={`inline-flex flex-1 sm:flex-none min-h-[44px] sm:min-h-[38px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                vocation === 'religious'
+                  ? 'bg-[#00A3AD] text-white shadow-2xs'
+                  : 'text-[#53565A] hover:text-[#007a82]'
+              }`}
+            >
+              <Church className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">
+                {isWidowed ? 'Personal & Scripture' : 'Priests & Religious'}
+              </span>
+            </button>
+          </div>
+
+          <span className="text-xs font-montserrat-light text-[#53565A]/75">
             WEDS · Write · Exchange · Dialogue · Share
           </span>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <Globe2 className="h-3.5 w-3.5 shrink-0 text-[#53565A]/65" aria-hidden="true" />
-            <select
-              aria-label="Select Dialogue Question Dialect"
-              value={activeDialect}
-              onChange={(e) => onChangeDialect(e.target.value as SupportedDialect)}
-              className="min-h-[38px] sm:min-h-[36px] cursor-pointer rounded-lg border border-gray-200 bg-[#FAFAF8] px-2 text-xs font-medium text-[#53565A] focus:border-[#CB333B] focus:outline-none"
-            >
-              {SUPPORTED_DIALECTS.map((d) => (
-                <option key={d.code} value={d.code}>
-                  {d.label}
-                </option>
-              ))}
-            </select>
-          </div>
         </div>
 
-        {/* 3-Mode Segmented Control — Zero Truncation at 375px */}
+        {/* 3-Mode Switcher (Random Prompt | 90-Day Journey | 365-Day Feast Companion) */}
         <div
           role="tablist"
           aria-label="Dialogue Question Generator Mode"
-          className="flex items-center gap-1 rounded-2xl bg-slate-100 p-1"
+          className="grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-100 p-1.5"
         >
           <button
             type="button"
             role="tab"
             aria-selected={mode === 'feast_365'}
             onClick={() => onChangeMode('feast_365')}
-            className={`inline-flex min-h-[40px] flex-[1.2] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[11px] sm:px-2.5 sm:text-xs font-medium whitespace-nowrap transition-all ${
+            className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 px-2.5 text-xs sm:text-sm font-montserrat-medium transition-all ${
               mode === 'feast_365'
                 ? 'bg-[#CB333B] text-white shadow-xs'
                 : 'text-[#53565A] hover:text-[#CB333B]'
             }`}
           >
-            <CalendarDays className="hidden sm:inline-block h-3.5 w-3.5 shrink-0" />
-            <span>365-Day Feast</span>
+            <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">365-Day Feast</span>
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={mode === 'journey_90'}
             onClick={() => onChangeMode('journey_90')}
-            className={`inline-flex min-h-[40px] flex-[1.25] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[11px] sm:px-2.5 sm:text-xs font-medium whitespace-nowrap transition-all ${
+            className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 px-2.5 text-xs sm:text-sm font-montserrat-medium transition-all ${
               mode === 'journey_90'
                 ? 'bg-[#53565A] text-white shadow-xs'
                 : 'text-[#53565A] hover:text-[#CB333B]'
             }`}
           >
-            <Sparkles className="hidden sm:inline-block h-3.5 w-3.5 shrink-0" />
-            <span>90-Day Journey</span>
+            <Sparkles className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">90-Day Journey</span>
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={mode === 'random'}
             onClick={() => onChangeMode('random')}
-            className={`inline-flex min-h-[40px] flex-[0.8] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[11px] sm:px-2.5 sm:text-xs font-medium whitespace-nowrap transition-all ${
+            className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 px-2.5 text-xs sm:text-sm font-montserrat-medium transition-all ${
               mode === 'random'
                 ? 'bg-[#00A3AD] text-white shadow-xs'
                 : 'text-[#53565A] hover:text-[#007a82]'
             }`}
           >
-            <Shuffle className="hidden sm:inline-block h-3.5 w-3.5 shrink-0" />
-            <span>Random</span>
+            <Shuffle className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Random Prompt</span>
           </button>
         </div>
 
         {/* ===================== MODE 1: 365-DAY FEAST COMPANION ===================== */}
         {mode === 'feast_365' && (
           <>
-            {/* Single-Row Compact Date Navigation Bar */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-1.5 sm:gap-2 rounded-2xl border border-slate-200 bg-[#FAFAF8] p-1.5">
-                <button
+            {/* Browse Another Date Controls */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-slate-200 bg-[#FAFAF8] p-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => onStepFeastDate(-1)}
                   aria-label="Previous liturgical day"
-                  className="inline-flex min-h-[40px] sm:min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-0.5 rounded-full border border-slate-200 bg-white px-2.5 sm:px-3 py-2 text-xs font-medium text-[#53565A] whitespace-nowrap transition-colors hover:border-[#CB333B]/45 hover:text-[#CB333B]"
                 >
-                  <ChevronLeft className="h-3.5 w-3.5 shrink-0" />
-                  <span>Prev</span>
-                </button>
-
+                  <ChevronLeft className="h-4 w-4" />
+                  Prev
+                </Button>
                 <input
                   type="date"
                   aria-label="Browse another liturgical date"
@@ -408,38 +309,50 @@ export function DialogueGeneratorModal({
                   onChange={(e) => {
                     if (e.target.value) onChangeFeastDateKey(e.target.value);
                   }}
-                  className="min-h-[40px] sm:min-h-[44px] flex-1 min-w-0 cursor-pointer rounded-full border border-slate-200 bg-white px-2.5 sm:px-3 text-center text-xs sm:text-sm font-semibold text-[#53565A] tabular-nums focus:border-[#CB333B] focus:outline-none"
+                  className="h-9 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 text-xs sm:text-sm font-semibold text-[#53565A] tabular-nums focus:border-[#CB333B] focus:outline-none"
                 />
-
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => onStepFeastDate(1)}
                   aria-label="Next liturgical day"
-                  className="inline-flex min-h-[40px] sm:min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-0.5 rounded-full border border-slate-200 bg-white px-2.5 sm:px-3 py-2 text-xs font-medium text-[#53565A] whitespace-nowrap transition-colors hover:border-[#CB333B]/45 hover:text-[#CB333B]"
                 >
-                  <span>Next</span>
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0" />
-                </button>
+                  Next
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+                {!resolvedFeast.isToday && (
+                  <Button
+                    type="button"
+                    variant="gold"
+                    size="sm"
+                    onClick={onResetFeastToToday}
+                  >
+                    Today
+                  </Button>
+                )}
               </div>
 
-              {!resolvedFeast.isToday && (
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={onResetFeastToToday}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#F0B323]/20 px-3 py-1 text-[11px] font-semibold text-[#8A6100] transition-colors hover:bg-[#F0B323]/35"
-                  >
-                    Return to Today
-                  </button>
-                </div>
-              )}
+              <Button type="button" variant="outline" size="sm" onClick={onCopyQuestion}>
+                {copiedQuestion ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    Copied!
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    Copy
+                  </>
+                )}
+              </Button>
             </div>
 
-            {/* Daily Liturgical Companion Quote Card */}
-            <div className="rounded-2xl border-2 border-[#F0B323]/65 bg-gradient-to-br from-[#FFFDF7] to-[#FFF7E0]/85 p-4 sm:p-5 space-y-3.5">
+            {/* Large Senior-Friendly Feast Question Box */}
+            <div className="rounded-2xl border-2 border-[#F0B323]/65 bg-gradient-to-br from-[#FFFDF7] to-[#FFF7E0]/85 p-5 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${feastCategoryMeta.badgeClass}`}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${feastCategoryMeta.badgeClass}`}
                 >
                   <span aria-hidden="true">{feastCategoryMeta.emoji}</span>
                   <span>{feastCategoryMeta.badgeLabel}</span>
@@ -451,7 +364,7 @@ export function DialogueGeneratorModal({
               </div>
 
               <div className="space-y-1">
-                <h3 className="font-heading text-sm sm:text-base font-semibold text-[#53565A] break-words">
+                <h3 className="font-heading text-base sm:text-lg font-semibold text-[#53565A]">
                   {resolvedFeast.entry.title}
                 </h3>
                 {resolvedFeast.precedenceNotice && (
@@ -462,22 +375,32 @@ export function DialogueGeneratorModal({
                 )}
                 {resolvedFeast.liturgicalNote &&
                   resolvedFeast.liturgicalNote !== resolvedFeast.precedenceNotice && (
-                    <p className="text-xs font-normal text-[#53565A]/80 break-words">
+                    <p className="text-xs font-montserrat-light text-[#53565A]/80">
                       {resolvedFeast.liturgicalNote}
                     </p>
                   )}
               </div>
 
-              <blockquote className="font-heading text-base sm:text-xl font-medium leading-relaxed text-[#53565A] break-words">
+              <blockquote className="font-heading text-lg sm:text-2xl font-montserrat-medium leading-relaxed text-[#53565A]">
                 &ldquo;{feastQuestionText}&rdquo;
               </blockquote>
 
-              <p className="text-xs italic font-normal leading-relaxed text-[#53565A]/80">
+              {/* Warm Pastoral Prompt Disclaimer */}
+              <p className="border-t border-[#F0B323]/30 pt-3 text-xs sm:text-sm italic font-montserrat-light leading-relaxed text-[#53565A]/85">
                 {pastoralDisclaimer}
               </p>
+            </div>
 
-              {/* Compact 3-Chip Action Row Inside Quote Card */}
-              {renderCardActionChips('border-[#F0B323]/35')}
+            {/* WWME Abbreviations Legend */}
+            <div className="rounded-xl border border-slate-200 bg-[#FAFAF8] p-3.5 text-xs text-[#53565A]">
+              <p className="font-semibold text-[#53565A] mb-1">WWME Companion Abbreviations</p>
+              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                {NINETY_DAY_ABBREVIATIONS.map((ab) => (
+                  <span key={ab.code}>
+                    <strong className="text-[#CB333B]">{ab.code}</strong> = {ab.meaning}
+                  </span>
+                ))}
+              </div>
             </div>
           </>
         )}
@@ -485,44 +408,66 @@ export function DialogueGeneratorModal({
         {/* ===================== MODE 2: 90-DAY JOURNEY ===================== */}
         {mode === 'journey_90' && (
           <>
-            {/* Single-Row Compact Day Navigation Bar */}
-            <div className="flex items-center justify-between gap-1.5 sm:gap-2 rounded-2xl border border-slate-200 bg-[#FAFAF8] p-1.5">
-              <button
-                type="button"
-                onClick={() => onChangeJourneyDay(((journeyDay - 2 + 90) % 90) + 1)}
-                aria-label="Previous day"
-                className="inline-flex min-h-[40px] sm:min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-0.5 rounded-full border border-slate-200 bg-white px-2.5 sm:px-3 py-2 text-xs font-medium text-[#53565A] whitespace-nowrap transition-colors hover:border-[#CB333B]/45 hover:text-[#CB333B]"
-              >
-                <ChevronLeft className="h-3.5 w-3.5 shrink-0" />
-                <span>Prev</span>
-              </button>
+            {/* 90-Day Controls */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onChangeJourneyDay(((journeyDay - 2 + 90) % 90) + 1)}
+                  aria-label="Previous day"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  Prev
+                </Button>
+                <select
+                  aria-label="Select 90-Day Journey Day"
+                  value={journeyDay}
+                  onChange={(e) => onChangeJourneyDay(Number(e.target.value))}
+                  className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs sm:text-sm font-semibold text-[#53565A] tabular-nums"
+                >
+                  {NINETY_DAY_GUARANTEE_QUESTIONS.map((q) => (
+                    <option key={q.id} value={q.day}>
+                      Day {q.day} of 90
+                    </option>
+                  ))}
+                </select>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onChangeJourneyDay((journeyDay % 90) + 1)}
+                  aria-label="Next day"
+                >
+                  Next
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
 
-              <select
-                aria-label="Select 90-Day Journey Day"
-                value={journeyDay}
-                onChange={(e) => onChangeJourneyDay(Number(e.target.value))}
-                className="min-h-[40px] sm:min-h-[44px] flex-1 min-w-0 cursor-pointer rounded-full border border-slate-200 bg-white px-3 text-center text-xs sm:text-sm font-semibold text-[#53565A] tabular-nums focus:border-[#CB333B] focus:outline-none"
-              >
-                {NINETY_DAY_GUARANTEE_QUESTIONS.map((q) => (
-                  <option key={q.id} value={q.day}>
-                    Day {q.day} of 90
-                  </option>
-                ))}
-              </select>
-
-              <button
-                type="button"
-                onClick={() => onChangeJourneyDay((journeyDay % 90) + 1)}
-                aria-label="Next day"
-                className="inline-flex min-h-[40px] sm:min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-0.5 rounded-full border border-slate-200 bg-white px-2.5 sm:px-3 py-2 text-xs font-medium text-[#53565A] whitespace-nowrap transition-colors hover:border-[#CB333B]/45 hover:text-[#CB333B]"
-              >
-                <span>Next</span>
-                <ChevronRight className="h-3.5 w-3.5 shrink-0" />
-              </button>
+              <div className="flex items-center gap-2">
+                <Button type="button" variant="primary" size="sm" onClick={handleRandomJourneyDay}>
+                  <Shuffle className="h-3.5 w-3.5 text-[#F0B323]" />
+                  Random Day
+                </Button>
+                <Button type="button" variant="outline" size="sm" onClick={onCopyQuestion}>
+                  {copiedQuestion ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      Copied!
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      Copy
+                    </>
+                  )}
+                </Button>
+              </div>
             </div>
 
-            {/* 90-Day Journey Quote Card */}
-            <div className="rounded-2xl border-2 border-[#F0B323]/60 bg-gradient-to-br from-[#FFFDF7] to-[#FFF7E0]/80 p-4 sm:p-5 space-y-3.5">
+            {/* Large Senior-Friendly 90-Day Question Box */}
+            <div className="rounded-2xl border-2 border-[#F0B323]/60 bg-gradient-to-br from-[#FFFDF7] to-[#FFF7E0]/80 p-5 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <EntityTagButton
                   variant={vocation === 'couple' ? 'red' : 'teal'}
@@ -540,40 +485,38 @@ export function DialogueGeneratorModal({
                     notes: NINETY_DAY_PRAYER_INTRO,
                   }}
                 >
-                  Day {journeyDay} · {journeyMeetingLabel}
+                  Day {journeyDay} of 90 · {journeyMeetingLabel}
                 </EntityTagButton>
-
-                <button
-                  type="button"
-                  onClick={handleRandomJourneyDay}
-                  className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-[#53565A] whitespace-nowrap transition-colors hover:border-[#CB333B]/45 hover:text-[#CB333B]"
-                >
-                  <Shuffle className="h-3 w-3 text-[#CB333B]" />
-                  <span>Random Day</span>
-                </button>
+                <span className="text-xs font-medium text-[#53565A]/75">
+                  {vocation === 'couple'
+                    ? 'WWME 90-Day Dialogue Journey'
+                    : 'AO2019 90-Day Vocation Journey'}
+                </span>
               </div>
 
-              <blockquote className="font-heading text-base sm:text-xl font-medium leading-relaxed text-[#53565A] break-words">
-                <span className="font-semibold text-[#CB333B] tabular-nums">
+              <blockquote className="font-heading text-lg sm:text-2xl font-montserrat-medium leading-relaxed text-[#53565A]">
+                <span className="font-bold text-[#CB333B] tabular-nums">
                   Day {journeyDay} of 90:
                 </span>{' '}
                 &ldquo;{journeyQuestionText}&rdquo;
               </blockquote>
 
-              <p className="text-xs italic font-normal leading-relaxed text-[#53565A]/80">
+              {/* Warm Pastoral Prompt Disclaimer */}
+              <p className="border-t border-[#F0B323]/30 pt-3 text-xs sm:text-sm italic font-montserrat-light leading-relaxed text-[#53565A]/85">
                 {pastoralDisclaimer}
               </p>
 
-              {/* Compact 3-Chip Action Row Inside Quote Card */}
-              {renderCardActionChips('border-[#F0B323]/35')}
+              <p className="text-xs font-montserrat-light text-[#53565A]/75 leading-relaxed">
+                {NINETY_DAY_PRAYER_INTRO}
+              </p>
             </div>
 
-            {/* Previous Days Quick Switcher (Couples) */}
+            {/* Previous Days' Questions (Couple view shows recent 90-Day steps) */}
             {vocation === 'couple' && (
-              <div className="rounded-xl border border-slate-200 bg-[#FAFAF8] p-3.5 space-y-2">
+              <div className="rounded-xl border border-slate-200 bg-[#FAFAF8] p-4 space-y-2">
                 <p className="flex items-center gap-1.5 text-xs font-semibold text-[#53565A]">
                   <History className="h-3.5 w-3.5 text-[#00A3AD]" />
-                  Recent 90-Day Prompts
+                  Previous Days&apos; Dialogue Questions
                 </p>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   {previousDays.map(({ day, item }) => (
@@ -583,7 +526,7 @@ export function DialogueGeneratorModal({
                       onClick={() => onChangeJourneyDay(day)}
                       className="cursor-pointer rounded-xl border border-slate-200 bg-white p-2.5 text-left transition-all hover:border-[#CB333B]/45 hover:shadow-xs"
                     >
-                      <p className="text-[11px] font-semibold text-[#CB333B] tabular-nums">
+                      <p className="text-[11px] font-bold text-[#CB333B] tabular-nums">
                         Day {item.day} of 90
                       </p>
                       <p className="mt-1 text-[11px] text-[#53565A]/85 line-clamp-2">
@@ -594,53 +537,73 @@ export function DialogueGeneratorModal({
                 </div>
               </div>
             )}
+
+            {/* Abbreviations Legend */}
+            <div className="rounded-xl border border-slate-200 bg-[#FAFAF8] p-3.5 text-xs text-[#53565A]">
+              <p className="font-semibold text-[#53565A] mb-1">WWME Abbreviations</p>
+              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                {NINETY_DAY_ABBREVIATIONS.map((ab) => (
+                  <span key={ab.code}>
+                    <strong className="text-[#CB333B]">{ab.code}</strong> = {ab.meaning}
+                  </span>
+                ))}
+              </div>
+            </div>
           </>
         )}
 
         {/* ===================== MODE 3: RANDOM PROMPT ===================== */}
         {mode === 'random' && (
           <>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#53565A] truncate">
-                {vocation === 'couple' ? 'Couple Aspects' : 'Areas to Reflect On'}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#53565A]">
+                {vocation === 'couple'
+                  ? 'Couple Dialogue Aspects'
+                  : 'Areas to Reflect On (WWME AO2019)'}
               </span>
 
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center gap-1.5">
                 {vocation === 'religious' && (
-                  <button
+                  <Button
                     type="button"
+                    variant={selectedAspect === 'scripture_dialogue' ? 'teal' : 'outline'}
+                    size="sm"
                     onClick={() =>
                       onSelectAspect(
                         selectedAspect === 'scripture_dialogue' ? 'all' : 'scripture_dialogue'
                       )
                     }
-                    className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
-                      selectedAspect === 'scripture_dialogue'
-                        ? 'border-[#00A3AD] bg-[#00A3AD] text-white'
-                        : 'border-slate-200 bg-white text-[#53565A] hover:border-[#00A3AD]/50'
-                    }`}
                   >
-                    <BookOpen className="h-3.5 w-3.5 shrink-0" />
-                    <span>Scripture</span>
-                  </button>
+                    <BookOpen className="h-3.5 w-3.5" />
+                    Scripture Option
+                  </Button>
                 )}
-                <button
-                  type="button"
-                  onClick={onNextRandomQuestion}
-                  className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full bg-[#00A3AD] px-3.5 py-1.5 text-xs font-medium text-white whitespace-nowrap transition-colors hover:bg-[#00868E]"
-                >
-                  <Shuffle className="h-3.5 w-3.5 shrink-0" />
-                  <span>New Prompt</span>
-                </button>
+                <Button type="button" variant="primary" size="sm" onClick={onNextRandomQuestion}>
+                  <Shuffle className="h-3.5 w-3.5 text-[#F0B323]" />
+                  New Question
+                </Button>
+                <Button type="button" variant="outline" size="sm" onClick={onCopyQuestion}>
+                  {copiedQuestion ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      Copied!
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      Copy
+                    </>
+                  )}
+                </Button>
               </div>
             </div>
 
-            {/* Aspect Filter Chips — Horizontal Scroll on Phone, Clean Wrap on Larger Screens */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
+            {/* Aspect / Areas to Reflect On Filter Chips */}
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => onSelectAspect('all')}
-                className={`min-h-[34px] shrink-0 cursor-pointer rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                className={`shrink-0 cursor-pointer rounded-md px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
                   selectedAspect === 'all'
                     ? 'bg-[#53565A] text-white'
                     : 'border border-gray-200 bg-white text-[#53565A] hover:border-[#CB333B]/40'
@@ -653,7 +616,7 @@ export function DialogueGeneratorModal({
                   key={key}
                   type="button"
                   onClick={() => onSelectAspect(key)}
-                  className={`min-h-[34px] shrink-0 cursor-pointer rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                  className={`shrink-0 cursor-pointer rounded-md px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
                     selectedAspect === key
                       ? vocation === 'couple'
                         ? 'bg-[#CB333B] text-white'
@@ -666,8 +629,8 @@ export function DialogueGeneratorModal({
               ))}
             </div>
 
-            {/* Focused Random Question Card */}
-            <div className="rounded-2xl border-2 border-[#00A3AD]/40 bg-gradient-to-br from-[#F4FCFD] to-[#FFFDF7] p-4 sm:p-5 space-y-3.5">
+            {/* Large Focused Question Box */}
+            <div className="rounded-2xl border-2 border-[#00A3AD]/40 bg-gradient-to-br from-[#F4FCFD] to-[#FFFDF7] p-5 sm:p-6 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <EntityTagButton
                   variant={vocation === 'couple' ? 'red' : 'teal'}
@@ -689,105 +652,69 @@ export function DialogueGeneratorModal({
                   {currentAspectLabel}
                 </EntityTagButton>
                 <span className="text-xs text-[#53565A]/75 tabular-nums">
-                  {randomPoolCount} {randomPoolCount === 1 ? 'prompt' : 'prompts'}
+                  {randomPoolCount} {randomPoolCount === 1 ? 'prompt' : 'prompts'} in this area
                 </span>
               </div>
 
-              <blockquote className="font-heading text-base sm:text-xl font-medium leading-relaxed text-[#53565A] break-words">
+              <blockquote className="font-heading text-lg sm:text-2xl font-montserrat-medium leading-relaxed text-[#53565A]">
                 &ldquo;{randomQuestionText}&rdquo;
               </blockquote>
 
-              <p className="text-xs italic font-normal leading-relaxed text-[#53565A]/80">
+              {/* Warm Pastoral Prompt Disclaimer */}
+              <p className="border-t border-[#00A3AD]/20 pt-3 text-xs sm:text-sm italic font-montserrat-light leading-relaxed text-[#53565A]/85">
                 {pastoralDisclaimer}
               </p>
-
-              {/* Compact 3-Chip Action Row Inside Quote Card */}
-              {renderCardActionChips('border-[#00A3AD]/25')}
             </div>
           </>
         )}
 
-        {/* Expandable Compact 10/10 Timer Controls (Revealed via 10m Timer chip or Start Session) */}
-        {isTimerVisible && (
-          <div className="rounded-2xl border border-[#CB333B]/25 bg-[#FFF9F9] p-3.5 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <Timer className="h-4 w-4 shrink-0 text-[#CB333B]" />
-                <p className="text-xs font-semibold text-[#53565A] truncate">
-                  {timerPhase === 'writing'
-                    ? '10-Min Love Letter Writing'
-                    : vocation === 'couple'
-                      ? '10-Min Couple Sharing'
-                      : '10-Min Dialogue / Prayer'}
-                </p>
-              </div>
-              <span className="font-mono text-xl font-bold text-[#CB333B] tabular-nums shrink-0">
-                {formatTimer(secondsLeft)}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={onSwitchTimerPhase}
-                className="inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-[#53565A] whitespace-nowrap transition-colors hover:border-[#CB333B]/40 hover:text-[#CB333B]"
-              >
-                {timerPhase === 'writing' ? 'Switch: 10m Sharing' : 'Switch: 10m Writing'}
-              </button>
-              <button
-                type="button"
-                onClick={onResetTimer}
-                className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-[#53565A] whitespace-nowrap transition-colors hover:border-[#CB333B]/40 hover:text-[#CB333B]"
-              >
-                <RotateCcw className="h-3.5 w-3.5 shrink-0" />
-                <span>Reset Timer</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Expandable Inline Guidelines, Abbreviations & Reflection Scripture */}
-        {showGuidelinesPanel && (
-          <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-[#FAFAF8] p-3.5 text-xs text-[#53565A]">
-            <div className="space-y-1">
-              <p className="font-semibold text-[#53565A]">10/10 Dialogue Guidelines (WEDS)</p>
-              <p className="leading-relaxed text-[#53565A]/85">
-                {vocation === 'couple'
-                  ? 'Write your feelings in a 10-minute love letter without editing, exchange notebooks, read each other’s letter twice, and share gently for 10 minutes.'
-                  : 'Write your feelings openly for 10 minutes, then share for 10 minutes in prayerful dialogue with your companion or the Lord.'}
-              </p>
-              {mode === 'journey_90' && (
-                <p className="pt-1 leading-relaxed text-[#53565A]/80">{NINETY_DAY_PRAYER_INTRO}</p>
-              )}
-            </div>
-
-            <div className="border-t border-slate-200/80 pt-2.5">
-              <p className="font-semibold text-[#53565A] mb-1">WWME Abbreviations</p>
-              <div className="flex flex-wrap gap-x-3.5 gap-y-1">
-                {NINETY_DAY_ABBREVIATIONS.map((ab) => (
-                  <span key={ab.code}>
-                    <strong className="text-[#CB333B]">{ab.code}</strong> = {ab.meaning}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* Daily Reflection Scripture */}
-        <div className="rounded-2xl border border-[#00A3AD]/25 bg-[#00A3AD]/[0.04] p-3.5 flex items-start gap-2.5">
+        <div className="rounded-2xl border border-[#00A3AD]/25 bg-[#00A3AD]/[0.04] p-4 flex items-start gap-3">
           <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-[#00A3AD]" />
-          <div className="min-w-0 space-y-0.5 text-xs">
+          <div className="space-y-1 text-xs">
             <p className="font-semibold text-[#007a82]">
               Reflection Scripture · {scripture.ref}
             </p>
-            <p className="italic text-[#53565A]/90 leading-relaxed break-words">
+            <p className="italic text-[#53565A]/90 leading-relaxed">
               &ldquo;{scripture.verse}&rdquo;
             </p>
           </div>
         </div>
 
-        <p className="text-center text-[11px] font-normal text-[#53565A]/70">
+        {/* 10/10 Timer Bar */}
+        <div className="rounded-2xl border border-slate-200 bg-[#FAFAF8] p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2.5">
+            <Timer className="h-5 w-5 text-[#CB333B] shrink-0" />
+            <div>
+              <p className="text-xs font-semibold text-[#53565A]">
+                {timerPhase === 'writing'
+                  ? '10-Minute Love Letter Writing'
+                  : vocation === 'couple'
+                    ? '10-Minute Couple Dialogue Sharing'
+                    : '10-Minute Dialogue or Prayer Sharing'}
+              </p>
+              <p className="font-mono text-2xl font-bold text-[#CB333B] tabular-nums leading-tight">
+                {formatTimer(secondsLeft)}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="primary" size="sm" onClick={onToggleTimer}>
+              {timerRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              {timerRunning ? 'Pause' : 'Start'}
+            </Button>
+            <Button type="button" variant="outline" size="sm" onClick={onResetTimer}>
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset
+            </Button>
+            <Button type="button" variant="outline" size="sm" onClick={onSwitchTimerPhase}>
+              Switch to {timerPhase === 'writing' ? '10m Sharing' : '10m Writing'}
+            </Button>
+          </div>
+        </div>
+
+        <p className="text-center text-[11px] font-montserrat-light text-[#53565A]/70">
           {dqPrivacyNote}
         </p>
       </div>

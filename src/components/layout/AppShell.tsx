@@ -20,6 +20,7 @@ import {
   ClipboardCheck,
   Compass,
   Crown,
+  Eye,
   FileText,
   Flame,
   Globe,
@@ -31,31 +32,31 @@ import {
   MessageCircleHeart,
   PanelLeftClose,
   PanelLeftOpen,
-  Search,
   ShieldCheck,
   Sparkles,
   UserCog,
   Users,
   X,
 } from 'lucide-react';
-import { cn, formatProfileDirectoryName } from '@/lib/utils';
-import { formatCoupleName, getMemberAvatarInitials } from '@/lib/formatters';
-import { BYPASS_AUTH_FOR_TESTING, isZetSuperAdminRole } from '@/lib/testing-auth';
+import { cn } from '@/lib/utils';
 import { useCommunioStore } from '@/store/useCommunioStore';
 import { usePrivacyModal } from '@/hooks/usePrivacyModal';
-import { ROLE_METADATA } from '@/lib/rbac';
+import {
+  getAccessTier,
+  getSwitchableRolesForAuthenticatedRole,
+  ROLE_METADATA,
+} from '@/lib/rbac';
 import {
   getSidebarNavGroups,
   isSidebarItemActive,
   type SidebarIconKey,
 } from '@/lib/sidebar-nav';
 import { SpokeHeader } from '@/components/SpokeHeader';
-import { TestingRoleSwitcher } from '@/components/layout/TestingRoleSwitcher';
 import { BoardInvitationModal } from '@/components/zet/BoardInvitationModal';
 import { useFirebaseAuth } from '@/components/providers/FirebaseProvider';
 import { useScreenAdaptation } from '@/components/providers/ScreenAdaptationProvider';
 import { SUPPORTED_DIALECTS } from '@/lib/i18n/dialects';
-import type { BoardNotificationRoleKey, SupportedDialect } from '@/types/communio';
+import type { BoardNotificationRoleKey, SupportedDialect, UserRole } from '@/types/communio';
 
 const SIDEBAR_COLLAPSED_KEY = 'wwme_sidebar_collapsed';
 
@@ -134,19 +135,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { screenMode, viewMode, textScale, cycleTextScale } = useScreenAdaptation();
 
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  const [desktopSidebarCollapsed, setDesktopSidebarCollapsed] = useState(false);
-  const [tabletLandscapeExpanded, setTabletLandscapeExpanded] = useState(false);
-
-  // Sync saved desktop sidebar collapse preference after hydration (avoids SSR mismatch)
-  useEffect(() => {
+  const [desktopSidebarCollapsed, setDesktopSidebarCollapsed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
     try {
-      if (window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true') {
-        queueMicrotask(() => setDesktopSidebarCollapsed(true));
-      }
+      return window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
     } catch {
-      // Ignore storage access errors
+      return false;
     }
-  }, []);
+  });
+  const [tabletLandscapeExpanded, setTabletLandscapeExpanded] = useState(false);
 
   // Mode 3 (Tablet Landscape) defaults to the compact 76px icon rail; Mode 4 (Desktop) honors saved preference
   const sidebarCollapsed =
@@ -178,24 +175,26 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   };
 
-  const activeRole = useCommunioStore((s) => s.activeRole);
   const authenticatedRole = useCommunioStore((s) => s.authenticatedRole);
+  const activeRole = useCommunioStore((s) => s.activeRole);
   const activeDialect = useCommunioStore((s) => s.activeDialect);
   const setActiveDialect = useCommunioStore((s) => s.setActiveDialect);
+  const setActiveRole = useCommunioStore((s) => s.setActiveRole);
+  const resetActiveRoleToAuthenticated = useCommunioStore(
+    (s) => s.resetActiveRoleToAuthenticated
+  );
   const isAuthenticated = useCommunioStore((s) => s.isAuthenticated);
   const logout = useCommunioStore((s) => s.logout);
   const communityProfiles = useCommunioStore((s) => s.communityProfiles);
   const claimedProfileId = useCommunioStore((s) => s.claimedProfileId);
-  const testingProfileOverride = useCommunioStore((s) => s.testingProfileOverride);
   const portalNotifications = useCommunioStore((s) => s.portalNotifications);
 
   const { authReady, firebaseUser, signOutFirebase } = useFirebaseAuth();
   const openPrivacyModal = usePrivacyModal((s) => s.openPrivacyModal);
-  const effectivelyAuthenticated =
-    BYPASS_AUTH_FOR_TESTING || isAuthenticated || Boolean(firebaseUser?.emailVerified);
+  const effectivelyAuthenticated = isAuthenticated || Boolean(firebaseUser?.emailVerified);
 
   const isSplashScreen =
-    (pathname === '/' && !BYPASS_AUTH_FOR_TESTING && (!hasHydrated || !effectivelyAuthenticated)) ||
+    (pathname === '/' && (!hasHydrated || !effectivelyAuthenticated)) ||
     pathname === '/welcome';
 
   // Sacred Space (/dialogue) & 3-Way Post-Login Welcome (/choose-view) have zero sidebars or chrome
@@ -225,9 +224,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [mobileDrawerOpen]);
 
   // Enforce authenticated route protection once Firebase Auth & persisted session settle
-  // (Bypassed cleanly during testing phase via BYPASS_AUTH_FOR_TESTING)
   useEffect(() => {
-    if (BYPASS_AUTH_FOR_TESTING) return;
     if (!hasHydrated || !authReady) return;
     if (!effectivelyAuthenticated && !isPublicAuthRoute) {
       if (pathname === '/dialogue') {
@@ -240,25 +237,16 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   }, [authReady, effectivelyAuthenticated, hasHydrated, isPublicAuthRoute, pathname, router]);
 
-  const canUseTestingOverride =
-    BYPASS_AUTH_FOR_TESTING ||
-    (effectivelyAuthenticated && isZetSuperAdminRole(authenticatedRole));
-  const currentClaimedProfile =
-    (canUseTestingOverride ? testingProfileOverride : null) ??
-    communityProfiles.find((p) => p.id === claimedProfileId) ??
-    communityProfiles[0] ??
-    null;
+  const accessTier = getAccessTier(activeRole);
+  const authenticatedTier = getAccessTier(authenticatedRole);
+  const isAdminTier = accessTier === 'zet' || accessTier === 'pillar';
+  const switchableRoles = getSwitchableRolesForAuthenticatedRole(authenticatedRole);
+  const canSwitchViews = switchableRoles.length > 1;
+  const isPreviewingOtherView = activeRole !== authenticatedRole;
+  const currentClaimedProfile = communityProfiles.find((p) => p.id === claimedProfileId);
   const isClergyReligious =
-    activeRole === 'zet_priest' ||
-    currentClaimedProfile?.vocation === 'priest' ||
-    currentClaimedProfile?.entityType === 'clergy_religious';
+    activeRole === 'zet_priest' || currentClaimedProfile?.entityType === 'clergy_religious';
   const roleMeta = ROLE_METADATA[activeRole];
-  const isAdminTier =
-    activeRole !== 'encountered_member' && activeRole !== 'presenting_team';
-  const formattedProfileName = currentClaimedProfile
-    ? formatProfileDirectoryName(currentClaimedProfile)
-    : formatCoupleName(roleMeta.shortLabel);
-  const avatarInitials = getMemberAvatarInitials(currentClaimedProfile, roleMeta.shortLabel);
 
   const navGroups = useMemo(
     () => getSidebarNavGroups(activeRole, isClergyReligious),
@@ -278,32 +266,62 @@ export function AppShell({ children }: { children: ReactNode }) {
     router.replace('/');
   };
 
-  const showPortalChrome =
-    hasHydrated && effectivelyAuthenticated && !isPublicAuthRoute;
+  const showPortalChrome = hasHydrated && effectivelyAuthenticated && !isPublicAuthRoute;
 
-  // During SSR and initial client hydration on portal routes, render an identical minimal
-  // shell so persisted Zustand localStorage state never causes a React hydration mismatch.
-  if (!hasHydrated && !isPublicAuthRoute) {
-    return (
-      <div className="flex min-h-svh min-w-0 items-center justify-center overflow-x-clip bg-[#FAF9F6] text-[#53565A]">
-        <span className="sr-only">Loading WWME DOP Hub…</span>
-      </div>
-    );
-  }
+  const renderRoleSelectOptions = () => (
+    <>
+      {authenticatedTier === 'zet' && (
+        <optgroup label="Zone Ecclesial Team (ZET)">
+          {(['zet_couple', 'zet_priest'] as UserRole[])
+            .filter((r) => switchableRoles.includes(r))
+            .map((r) => (
+              <option key={r} value={r}>
+                {ROLE_METADATA[r].label}
+              </option>
+            ))}
+        </optgroup>
+      )}
+      <optgroup label="The Four Pillars">
+        {(
+          [
+            'pillar_weekend',
+            'pillar_teams',
+            'pillar_community',
+            'pillar_structure_secretariat',
+            'pillar_structure_finance',
+            'pillar_structure_governance',
+            'pillar_structure',
+          ] as UserRole[]
+        )
+          .filter((r) => switchableRoles.includes(r))
+          .map((r) => (
+            <option key={r} value={r}>
+              {ROLE_METADATA[r].label}
+            </option>
+          ))}
+      </optgroup>
+      <optgroup label="Community Views">
+        {(['presenting_team', 'encountered_member'] as UserRole[])
+          .filter((r) => switchableRoles.includes(r))
+          .map((r) => (
+            <option key={r} value={r}>
+              {r === 'presenting_team' ? 'Presenting Team' : 'Encountered Member'}
+            </option>
+          ))}
+      </optgroup>
+    </>
+  );
 
   // Distraction-free Sacred Space (/dialogue) and Post-Login Choice (/choose-view)
   if (isDistractionFreeRoute) {
     return (
       <div className="min-h-svh min-w-0 overflow-x-clip break-words bg-[#FAF9F6] text-[#53565A]">
-        {!BYPASS_AUTH_FOR_TESTING && !effectivelyAuthenticated ? (
+        {!hasHydrated || !effectivelyAuthenticated ? (
           <div className="flex min-h-svh items-center justify-center px-4 text-xs font-montserrat-light text-[#53565A]/70">
             Preparing your calm space...
           </div>
         ) : (
-          <>
-            {children}
-            <TestingRoleSwitcher variant="floating" />
-          </>
+          children
         )}
       </div>
     );
@@ -418,13 +436,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       className="flex min-h-svh w-full min-w-0 overflow-x-clip break-words bg-[#FAF9F6] text-[#53565A]"
     >
       {/* ===================================================================== */}
-      {/* DESKTOP & TABLET LANDSCAPE SIDEBAR (w-64 expanded / w-16 rail)        */}
+      {/* DESKTOP & TABLET LANDSCAPE SIDEBAR (w-64 expanded / w-[76px] rail)    */}
       {/* ===================================================================== */}
       <aside
         aria-label="Portal Navigation Sidebar"
         className={cn(
           'app-desktop-sidebar hidden md:flex shrink-0 flex-col sticky top-0 h-svh border-r border-gray-200/80 bg-white transition-[width] duration-200 ease-out z-30',
-          sidebarCollapsed ? 'w-16' : 'w-64'
+          sidebarCollapsed ? 'w-[76px]' : 'w-64'
         )}
       >
         {/* Sidebar Top: Official WWME Logo + Collapse/Expand Toggle */}
@@ -528,15 +546,33 @@ export function AppShell({ children }: { children: ReactNode }) {
           {!sidebarCollapsed && (
             <div className="px-2 py-1 text-[11px] text-[#53565A]/75">
               <p className="truncate font-semibold text-[#53565A]">{roleMeta.shortLabel}</p>
-              {formattedProfileName && (
-                <p className="truncate font-normal text-[#53565A]/85">
-                  {formattedProfileName}
+              {currentClaimedProfile?.displayName && (
+                <p className="truncate font-montserrat-light">
+                  {currentClaimedProfile.displayName}
                 </p>
               )}
             </div>
           )}
 
-          {!sidebarCollapsed && <TestingRoleSwitcher variant="inline" />}
+          {!sidebarCollapsed && canSwitchViews && (
+            <select
+              aria-label="Switch leadership view"
+              value={activeRole}
+              onChange={(e) => {
+                const nextRole = e.target.value as UserRole;
+                if (!switchableRoles.includes(nextRole)) return;
+                setActiveRole(nextRole);
+              }}
+              className={cn(
+                'min-h-[44px] w-full truncate cursor-pointer rounded-xl border px-2.5 text-xs font-medium text-[#53565A] transition-colors focus:border-[#CB333B] focus:outline-none',
+                isPreviewingOtherView
+                  ? 'border-[#F0B323] bg-[#FFFDF4] font-semibold text-[#7A5800]'
+                  : 'border-gray-200 bg-[#FAF9F6] hover:border-[#CB333B]/45 hover:bg-white'
+              )}
+            >
+              {renderRoleSelectOptions()}
+            </select>
+          )}
 
           {!sidebarCollapsed && (
             <div className="flex items-center gap-1.5">
@@ -602,26 +638,23 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div
             aria-hidden="true"
             onClick={() => setMobileDrawerOpen(false)}
-            className="absolute inset-0 z-0 bg-black/40 backdrop-blur-xs"
+            className="absolute inset-0 z-0 bg-slate-900/45 backdrop-blur-xs"
           />
-          <div className="relative z-10 flex h-svh w-[80vw] max-w-[340px] flex-col bg-white shadow-2xl">
-            <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-gray-200/80 px-3.5">
+          <div className="relative z-10 flex h-svh w-[288px] max-w-[86vw] flex-col bg-white shadow-2xl">
+            <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-gray-200/80 px-4">
               <Link
                 href="/member-portal"
                 onClick={() => setMobileDrawerOpen(false)}
                 aria-label="WWME Philippines Community Hub"
-                className="inline-flex min-h-[44px] min-w-0 items-center gap-2 py-1"
+                className="inline-flex min-h-[44px] min-w-0 items-center py-1"
               >
                 <img
-                  src="/logos/WWME_Vertical_Logo_RGB_English.png"
+                  src="/logos/WWME_Horizontal_Logo_RGB_1.png"
                   alt="Worldwide Marriage Encounter"
-                  width={32}
-                  height={32}
-                  className="h-8 w-8 shrink-0 object-contain"
+                  width={156}
+                  height={40}
+                  className="h-8 w-auto object-contain"
                 />
-                <span className="truncate font-heading text-xs font-semibold tracking-tight text-[#53565A]">
-                  WWME DOP HUB
-                </span>
               </Link>
               <button
                 type="button"
@@ -631,30 +664,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 <X className="h-5 w-5" />
               </button>
-            </div>
-
-            {/* Couple / Member Profile Card */}
-            <div className="shrink-0 border-b border-gray-100 bg-[#FAF9F6] px-3.5 py-3">
-              <Link
-                href="/my-profile"
-                onClick={() => setMobileDrawerOpen(false)}
-                className="flex min-h-[48px] min-w-0 items-center gap-3 rounded-xl border border-gray-200/80 bg-white px-3 py-2 transition-colors hover:border-[#CB333B]/45"
-              >
-                <span
-                  aria-hidden="true"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#CB333B] font-heading text-xs font-semibold text-white shadow-2xs"
-                >
-                  {avatarInitials}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-heading text-sm font-semibold text-[#53565A]">
-                    {formattedProfileName}
-                  </p>
-                  <p className="truncate text-[11px] font-normal text-[#53565A]/75">
-                    {roleMeta.shortLabel} · Diocese of Parañaque
-                  </p>
-                </div>
-              </Link>
             </div>
 
             <nav
@@ -704,10 +713,29 @@ export function AppShell({ children }: { children: ReactNode }) {
             </nav>
 
             <div className="shrink-0 border-t border-gray-200/80 bg-[#FAF9F6]/70 p-3.5 space-y-2.5 safe-pb">
-              <TestingRoleSwitcher
-                variant="inline"
-                onRoleSelected={() => setMobileDrawerOpen(false)}
-              />
+              {canSwitchViews && (
+                <div className="space-y-1">
+                  <label
+                    htmlFor="drawer-role-switcher"
+                    className="block text-[11px] font-medium text-[#53565A]/75"
+                  >
+                    Stewardship View
+                  </label>
+                  <select
+                    id="drawer-role-switcher"
+                    value={activeRole}
+                    onChange={(e) => {
+                      const nextRole = e.target.value as UserRole;
+                      if (!switchableRoles.includes(nextRole)) return;
+                      setActiveRole(nextRole);
+                      setMobileDrawerOpen(false);
+                    }}
+                    className="min-h-[44px] w-full truncate rounded-xl border border-gray-200 bg-white px-2.5 text-xs font-medium text-[#53565A] focus:border-[#CB333B] focus:outline-none"
+                  >
+                    {renderRoleSelectOptions()}
+                  </select>
+                </div>
+              )}
 
               <div className="flex items-center gap-2">
                 <label className="inline-flex min-h-[44px] min-w-0 flex-1 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-2.5 text-xs text-[#53565A]">
@@ -773,158 +801,104 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="app-workspace-canvas flex min-h-svh min-w-0 flex-1 flex-col bg-[#FAF9F6]">
         {isHubRoute ? (
           <header className="sticky top-0 z-40 border-b border-gray-200/80 bg-white/95 backdrop-blur-md">
-            {screenMode === 'phone' ? (
-              <div className="flex h-14 w-full min-w-0 items-center justify-between gap-2 px-3">
-                {/* Left: Hamburger + WWME Interlocking Rings + WWME DOP HUB */}
-                <div className="flex min-w-0 items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={handleNavigationMenuTrigger}
-                    title="Open navigation menu"
-                    aria-label="Open navigation menu"
-                    className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#53565A] transition-colors hover:bg-[#FAF9F6] hover:text-[#CB333B]"
-                  >
-                    <Menu className="h-5 w-5" />
-                  </button>
+            <div className="mx-auto flex min-h-[56px] sm:min-h-[64px] max-w-7xl 2xl:max-w-[1440px] items-center justify-between gap-2 px-3 py-1.5 sm:gap-3 sm:px-5 lg:px-6">
+              <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleNavigationMenuTrigger}
+                  title="Toggle navigation menu"
+                  aria-label="Open or toggle navigation menu"
+                  className="app-mobile-menu-btn inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-xl border border-gray-200/90 bg-white text-[#53565A] transition-colors hover:border-[#CB333B]/45 hover:text-[#CB333B]"
+                >
+                  <Menu className="h-5 w-5" />
+                </button>
 
-                  <Link
-                    href="/member-portal"
-                    aria-label="WWME DOP HUB"
-                    className="inline-flex min-h-[44px] min-w-0 items-center gap-1.5 pr-1"
-                  >
-                    <img
-                      src="/logos/WWME_Vertical_Logo_RGB_English.png"
-                      alt="WWME Interlocking Rings"
-                      width={28}
-                      height={28}
-                      className="h-7 w-7 shrink-0 object-contain"
-                    />
-                    <span className="truncate font-heading text-xs font-semibold tracking-tight text-[#53565A]">
-                      WWME DOP HUB
-                    </span>
-                  </Link>
-                </div>
-
-                {/* Right: Search, Notification Bell with red count badge, Couple Avatar */}
-                <div className="flex shrink-0 items-center gap-0.5">
-                  <Link
-                    href="/roster"
-                    title="Search Community Roster"
-                    aria-label="Search Community Roster"
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[#53565A] transition-colors hover:bg-[#FAF9F6] hover:text-[#CB333B]"
-                  >
-                    <Search className="h-[19px] w-[19px]" />
-                  </Link>
-
-                  <Link
-                    href="/notifications"
-                    title="Notifications & Reminders"
-                    aria-label={
-                      unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'
-                    }
-                    className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[#53565A] transition-colors hover:bg-[#FAF9F6] hover:text-[#CB333B]"
-                  >
-                    <Bell className="h-[19px] w-[19px]" />
-                    {unreadCount > 0 && (
-                      <span className="absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#CB333B] px-1 text-[9px] font-bold text-white tabular-nums">
-                        {unreadCount > 99 ? '99+' : unreadCount}
-                      </span>
-                    )}
-                  </Link>
-
-                  <Link
-                    href="/my-profile"
-                    title={formattedProfileName}
-                    aria-label={formattedProfileName}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full"
-                  >
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#F0B323]/60 bg-[#CB333B] font-heading text-[11px] font-semibold text-white shadow-2xs">
-                      {avatarInitials}
-                    </span>
-                  </Link>
-                </div>
+                <Link
+                  href="/member-portal"
+                  aria-label="WWME Philippines Community Hub"
+                  className="inline-flex min-h-[44px] min-w-0 shrink items-center px-1 py-1 sm:px-2"
+                >
+                  <img
+                    src="/logos/WWME_Horizontal_Logo_RGB_1.png"
+                    alt="Worldwide Marriage Encounter"
+                    width={176}
+                    height={46}
+                    className="h-7 w-auto max-w-[148px] object-contain sm:h-8 sm:max-w-[168px]"
+                  />
+                </Link>
               </div>
-            ) : (
-              <div className="mx-auto flex min-h-[56px] sm:min-h-[64px] max-w-7xl 2xl:max-w-[1440px] items-center justify-between gap-2 px-3 py-1.5 sm:gap-3 sm:px-5 lg:px-6">
-                <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                <button
+                  type="button"
+                  onClick={cycleTextScale}
+                  title="Adjust text size (A / A+ / A++)"
+                  aria-label={`Text size: ${textScale}. Tap to change.`}
+                  className={cn(
+                    'inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border px-2 text-xs font-semibold transition-colors',
+                    textScale === 'normal'
+                      ? 'border-gray-200/90 bg-white text-[#53565A] hover:border-[#CB333B]/50 hover:bg-[#FFF7F7] hover:text-[#CB333B]'
+                      : 'border-[#CB333B]/40 bg-[#FFF5F5] text-[#CB333B]'
+                  )}
+                >
+                  {textScale === 'normal' ? 'A' : textScale === 'lg' ? 'A+' : 'A++'}
+                </button>
+
+                <Link
+                  href="/dialogue"
+                  title="Tonight's 10/10 Dialogue (Sacred Space)"
+                  aria-label="Open 10/10 Dialogue Sacred Space"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-gray-200/90 bg-white text-[#53565A] transition-colors hover:border-[#CB333B]/50 hover:bg-[#FFF7F7] hover:text-[#CB333B]"
+                >
+                  <MessageCircleHeart className="h-[18px] w-[18px]" />
+                </Link>
+
+                <Link
+                  href="/notifications"
+                  title="Notifications & Reminders"
+                  aria-label={
+                    unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'
+                  }
+                  className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-gray-200/90 bg-white text-[#53565A] transition-colors hover:border-[#CB333B]/50 hover:bg-[#FFF7F7] hover:text-[#CB333B]"
+                >
+                  <Bell className="h-[18px] w-[18px]" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -right-1 -top-1 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-[#CB333B] px-1 text-[10px] font-bold text-white tabular-nums">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
+                  )}
+                </Link>
+
+                <Link
+                  href="/my-profile"
+                  title={isClergyReligious ? 'My Profile' : 'Our Profile'}
+                  aria-label={isClergyReligious ? 'My Profile' : 'Our Profile'}
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-gray-200/90 bg-white text-[#53565A] transition-colors hover:border-[#CB333B]/50 hover:bg-[#FFF7F7] hover:text-[#CB333B]"
+                >
+                  <UserCog className="h-[18px] w-[18px]" />
+                </Link>
+              </div>
+            </div>
+
+            {isPreviewingOtherView && (
+              <div className="border-t border-[#F0B323]/45 bg-[#FFFDF4]">
+                <div className="mx-auto flex max-w-7xl 2xl:max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-1.5 text-xs text-[#7A5800] sm:px-6">
+                  <span className="inline-flex min-w-0 items-center gap-1.5 font-medium">
+                    <Eye className="h-3.5 w-3.5 shrink-0 text-[#CB333B]" />
+                    <span className="truncate">
+                      Previewing <strong>{roleMeta.label}</strong>
+                    </span>
+                  </span>
                   <button
                     type="button"
-                    onClick={handleNavigationMenuTrigger}
-                    title="Toggle navigation menu"
-                    aria-label="Open or toggle navigation menu"
-                    className="app-mobile-menu-btn inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-xl border border-gray-200/90 bg-white text-[#53565A] transition-colors hover:border-[#CB333B]/45 hover:text-[#CB333B]"
+                    onClick={() => resetActiveRoleToAuthenticated()}
+                    className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center rounded-lg bg-[#CB333B] px-3.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#B02A31]"
                   >
-                    <Menu className="h-5 w-5" />
+                    Return to {ROLE_METADATA[authenticatedRole].shortLabel}
                   </button>
-
-                  <Link
-                    href="/member-portal"
-                    aria-label="WWME Philippines Community Hub"
-                    className="inline-flex min-h-[44px] min-w-0 shrink items-center px-1 py-1 sm:px-2"
-                  >
-                    <img
-                      src="/logos/WWME_Horizontal_Logo_RGB_1.png"
-                      alt="Worldwide Marriage Encounter"
-                      width={176}
-                      height={46}
-                      className="h-7 w-auto max-w-[148px] object-contain sm:h-8 sm:max-w-[168px]"
-                    />
-                  </Link>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-                  <button
-                    type="button"
-                    onClick={cycleTextScale}
-                    title="Adjust text size (A / A+ / A++)"
-                    aria-label={`Text size: ${textScale}. Tap to change.`}
-                    className={cn(
-                      'inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border px-2 text-xs font-semibold transition-colors',
-                      textScale === 'normal'
-                        ? 'border-gray-200/90 bg-white text-[#53565A] hover:border-[#CB333B]/50 hover:bg-[#FFF7F7] hover:text-[#CB333B]'
-                        : 'border-[#CB333B]/40 bg-[#FFF5F5] text-[#CB333B]'
-                    )}
-                  >
-                    {textScale === 'normal' ? 'A' : textScale === 'lg' ? 'A+' : 'A++'}
-                  </button>
-
-                  <Link
-                    href="/dialogue"
-                    title="Tonight's 10/10 Dialogue (Sacred Space)"
-                    aria-label="Open 10/10 Dialogue Sacred Space"
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-gray-200/90 bg-white text-[#53565A] transition-colors hover:border-[#CB333B]/50 hover:bg-[#FFF7F7] hover:text-[#CB333B]"
-                  >
-                    <MessageCircleHeart className="h-[18px] w-[18px]" />
-                  </Link>
-
-                  <Link
-                    href="/notifications"
-                    title="Notifications & Reminders"
-                    aria-label={
-                      unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'
-                    }
-                    className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-gray-200/90 bg-white text-[#53565A] transition-colors hover:border-[#CB333B]/50 hover:bg-[#FFF7F7] hover:text-[#CB333B]"
-                  >
-                    <Bell className="h-[18px] w-[18px]" />
-                    {unreadCount > 0 && (
-                      <span className="absolute -right-1 -top-1 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-[#CB333B] px-1 text-[10px] font-bold text-white tabular-nums">
-                        {unreadCount > 99 ? '99+' : unreadCount}
-                      </span>
-                    )}
-                  </Link>
-
-                  <Link
-                    href="/my-profile"
-                    title={isClergyReligious ? 'My Profile' : 'Our Profile'}
-                    aria-label={isClergyReligious ? 'My Profile' : 'Our Profile'}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-gray-200/90 bg-white text-[#53565A] transition-colors hover:border-[#CB333B]/50 hover:bg-[#FFF7F7] hover:text-[#CB333B]"
-                  >
-                    <UserCog className="h-[18px] w-[18px]" />
-                  </Link>
                 </div>
               </div>
             )}
-
           </header>
         ) : (
           <SpokeHeader
@@ -935,7 +909,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           />
         )}
 
-        <main className="flex-1 min-w-0 overflow-x-clip break-words px-3.5 py-2.5 pb-16 sm:px-6 sm:py-6 md:pb-8">
+        <main className="flex-1 min-w-0 overflow-x-clip break-words px-3.5 py-2.5 pb-24 sm:px-6 sm:py-6 md:pb-8">
           <div
             key={isHubRoute ? 'hub' : pathname}
             className={cn(
@@ -990,11 +964,67 @@ export function AppShell({ children }: { children: ReactNode }) {
         </footer>
       </div>
 
+      {/* Mobile & Tablet Portrait Thumb-Friendly Bottom Bar (>= 44x44px tap targets) */}
+      <nav
+        aria-label="Primary Mobile Navigation"
+        className="app-mobile-bottom-nav fixed bottom-0 left-0 right-0 z-30 border-t border-gray-200/85 bg-white/95 backdrop-blur-md md:hidden safe-pb"
+      >
+        <div className="grid h-[56px] grid-cols-4 items-center">
+          <Link
+            href="/member-portal"
+            className={cn(
+              'flex min-h-[44px] h-full flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors',
+              isHubRoute ? 'text-[#CB333B] font-semibold' : 'text-[#53565A]/75'
+            )}
+          >
+            <Home className="h-5 w-5" />
+            <span>Hub</span>
+          </Link>
+
+          <Link
+            href="/dialogue"
+            className="flex min-h-[44px] h-full flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-[#53565A]/75 transition-colors hover:text-[#CB333B]"
+          >
+            <MessageCircleHeart className="h-5 w-5" />
+            <span>10/10</span>
+          </Link>
+
+          <Link
+            href="/notifications"
+            className={cn(
+              'relative flex min-h-[44px] h-full flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors',
+              pathname.startsWith('/notifications')
+                ? 'text-[#CB333B] font-semibold'
+                : 'text-[#53565A]/75'
+            )}
+          >
+            <span className="relative">
+              <Bell className="h-5 w-5" />
+              {unreadCount > 0 && (
+                <span className="absolute -right-2 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#CB333B] px-1 text-[9px] font-bold text-white tabular-nums">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
+            </span>
+            <span>Alerts</span>
+          </Link>
+
+          <Link
+            href="/my-profile"
+            className={cn(
+              'flex min-h-[44px] h-full flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors',
+              pathname.startsWith('/my-profile')
+                ? 'text-[#CB333B] font-semibold'
+                : 'text-[#53565A]/75'
+            )}
+          >
+            <UserCog className="h-5 w-5" />
+            <span>{isClergyReligious ? 'Profile' : 'Our Profile'}</span>
+          </Link>
+        </div>
+      </nav>
+
       <BoardInvitationModal />
-      <TestingRoleSwitcher
-        variant="floating"
-        className="bottom-4 right-3 sm:right-4"
-      />
     </div>
   );
 }

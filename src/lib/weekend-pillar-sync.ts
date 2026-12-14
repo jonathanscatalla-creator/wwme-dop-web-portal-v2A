@@ -853,7 +853,7 @@ export function buildInitialRegistrationsForWeekend(
 
       const messengerName = isPriest
         ? (c.husbandNickname || c.husbandName).trim()
-        : `${c.husbandNickname} ❤️ ${c.wifeNickname} ${c.husbandName.split(' ').slice(-1)[0] ?? ''}`.trim();
+        : `${c.husbandNickname} & ${c.wifeNickname} ${c.husbandName.split(' ').slice(-1)[0] ?? ''}`.trim();
 
       return {
         id: `reg-${c.id}`,

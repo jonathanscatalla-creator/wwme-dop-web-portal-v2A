@@ -3,8 +3,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: 'standalone',
   allowedDevOrigins: [
-    'ais-dev-7ka7sovho37dkfnsavbcnu-30679614461.asia-east1.run.app',
-    'ais-pre-7ka7sovho37dkfnsavbcnu-30679614461.asia-east1.run.app',
     'ais-dev-iazgzs4zagk2tyokhwoogh-30679614461.asia-east1.run.app',
     'ais-pre-iazgzs4zagk2tyokhwoogh-30679614461.asia-east1.run.app',
     '**.run.app',

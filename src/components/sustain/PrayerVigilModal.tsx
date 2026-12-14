@@ -101,29 +101,29 @@ export function PrayerVigilModal({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 p-3 sm:p-5 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-3 sm:p-5 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="prayer-vigil-modal-title"
       onClick={onClose}
     >
       <div
-        className="relative flex w-[calc(100vw-1.5rem)] sm:w-full max-w-4xl max-h-[90svh] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl"
+        className="relative flex w-full max-w-4xl max-h-[92vh] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header with Top-Right Close Button */}
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-gray-100 bg-white px-4 py-3.5 sm:px-6 sm:py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-gray-100 bg-white px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <p className="text-xs font-medium text-[#CB333B] break-words">
+            <p className="text-xs font-medium text-[#CB333B]">
               {weekendName} Weekend · {weekend.venueName}
             </p>
             <h2
               id="prayer-vigil-modal-title"
-              className="mt-0.5 font-heading text-lg font-medium lowercase text-[#53565A] sm:text-xl break-words"
+              className="mt-0.5 font-heading text-lg font-medium lowercase text-[#53565A] sm:text-xl"
             >
               24-hour prayer vigil &amp; vigil guide
             </h2>
-            <p className="mt-0.5 text-xs text-[#53565A]/75 break-words">
+            <p className="mt-0.5 text-xs text-[#53565A]/75">
               Keeping the candle of prayer burning from Friday evening through Sunday Salubong.
             </p>
           </div>
@@ -138,35 +138,35 @@ export function PrayerVigilModal({
         </div>
 
         {/* Mode Switcher Bar: Hourly Grid vs. Built-In Prayer Vigil Guide */}
-        <div className="shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-gray-100 bg-[#FAFAF8] px-4 py-2.5 sm:px-6 sm:py-3">
-          <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 rounded-xl bg-gray-100 p-1 w-full sm:w-auto">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 bg-[#FAFAF8] px-5 py-3 sm:px-6">
+          <div className="flex items-center gap-1 rounded-lg bg-gray-100 p-1">
             <button
               type="button"
               onClick={() => setViewMode('grid')}
-              className={`inline-flex min-h-[40px] sm:min-h-[36px] cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                 viewMode === 'grid'
                   ? 'bg-white text-[#CB333B] shadow-xs'
                   : 'text-[#53565A]/75 hover:text-[#53565A]'
               }`}
             >
-              <Clock className="h-3.5 w-3.5 shrink-0" />
-              <span>Vigil Grid ({openHoursCount})</span>
+              <Clock className="h-3.5 w-3.5" />
+              24-Hour Vigil Grid ({openHoursCount} open)
             </button>
             <button
               type="button"
               onClick={() => setViewMode('guide')}
-              className={`inline-flex min-h-[40px] sm:min-h-[36px] cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                 viewMode === 'guide'
                   ? 'bg-white text-[#CB333B] shadow-xs'
                   : 'text-[#53565A]/75 hover:text-[#53565A]'
               }`}
             >
-              <BookOpen className="h-3.5 w-3.5 shrink-0" />
-              <span>Vigil Guide</span>
+              <BookOpen className="h-3.5 w-3.5" />
+              View Prayer Vigil Guide
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#53565A]/80 tabular-nums">
+          <div className="flex items-center gap-3 text-xs text-[#53565A]/80 tabular-nums">
             <span>
               <strong className="text-[#53565A]">{vigilHours.length - openHoursCount}</strong> /{' '}
               {vigilHours.length} hours covered
@@ -183,7 +183,7 @@ export function PrayerVigilModal({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 min-w-0 overflow-x-clip overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5 space-y-5 break-words">
+        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6 space-y-5">
           {/* Post-Sign-Up Warm Confirmation + 1-Click Guide Trigger */}
           {justReservedLabel && viewMode === 'grid' && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/75 px-4 py-3 text-xs text-emerald-950">
@@ -215,13 +215,13 @@ export function PrayerVigilModal({
             <div className="space-y-5">
               {/* Day Filter & Legend */}
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {(['All', ...DAY_GROUPS] as const).map((day) => (
                     <button
                       key={day}
                       type="button"
                       onClick={() => setSelectedDay(day)}
-                      className={`min-h-[36px] shrink-0 cursor-pointer rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                      className={`min-h-[34px] cursor-pointer rounded-lg border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
                         selectedDay === day
                           ? 'border-[#CB333B] bg-[#FFF8F8] text-[#CB333B]'
                           : 'border-gray-200 bg-white text-[#53565A]/80 hover:border-gray-300'
@@ -462,15 +462,15 @@ export function PrayerVigilModal({
         </div>
 
         {/* Footer */}
-        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 bg-[#FAFAF8] px-4 pt-3 pb-5 sm:px-6 sm:py-3 safe-pb">
-          <p className="text-[11px] text-[#53565A]/75 min-w-0 break-words">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 bg-[#FAFAF8] px-5 py-3 sm:px-6">
+          <p className="text-[11px] text-[#53565A]/75">
             Praying as <strong className="text-[#53565A]">{displayName}</strong> · Synced live with
             Pillar 1 &amp; Pillar 3
           </p>
           <div className="flex items-center gap-2">
             {viewMode === 'guide' && (
               <Button type="button" size="sm" variant="outline" onClick={() => setViewMode('grid')}>
-                24-Hour Grid
+                Back to 24-Hour Grid
               </Button>
             )}
             <Button type="button" size="sm" variant="primary" onClick={onClose}>

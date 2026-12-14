@@ -117,6 +117,7 @@ export async function POST(request: Request) {
       wifeName?: string;
       scheduleYearMonth?: string | null;
       formsRowValues?: string[];
+      upsertExisting?: boolean;
       recordSummary?: Record<string, unknown>;
       items?: RegistrationPushItem[];
     };
@@ -254,12 +255,14 @@ export async function POST(request: Request) {
               formsRowValues: body.formsRowValues,
             },
           ],
-          bearerToken
+          bearerToken,
+          { upsertExisting: Boolean(body.upsertExisting && (session || firebaseCaller)) }
         );
       } catch (err) {
         console.error('[POST /api/sheets/registrations] Forms Sheet single error:', err);
         formsResult = {
           appendedCount: 0,
+          updatedCount: 0,
           skippedDuplicates: 0,
           accessDenied: true,
           errorDetail: err instanceof Error ? err.message : 'Unexpected Forms Sheet error',
@@ -286,11 +289,15 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ok: true,
-      synced: formsResult.appendedCount > 0 || formsResult.skippedDuplicates > 0,
+      synced:
+        formsResult.appendedCount > 0 ||
+        (formsResult.updatedCount ?? 0) > 0 ||
+        formsResult.skippedDuplicates > 0,
       tabName: formsResult.firstTabTitle || 'Form responses 1',
       spreadsheetId,
       masterAccessDenied: false,
       formsSyncedCount: formsResult.appendedCount,
+      formsUpdatedCount: formsResult.updatedCount ?? 0,
       formsSkippedCount: formsResult.skippedDuplicates,
       formsAccessDenied: formsResult.accessDenied,
       formsErrorDetail: formsResult.errorDetail,

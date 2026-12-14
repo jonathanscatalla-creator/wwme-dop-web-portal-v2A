@@ -1002,7 +1002,7 @@ export function ZoneBoardDashboardView() {
                     <div>
                       <p className="font-semibold text-[#53565A]">
                         {ref.prospectType === 'couple'
-                          ? [ref.husbandName, ref.wifeName].filter(Boolean).join(' ❤️ ') ||
+                          ? [ref.husbandName, ref.wifeName].filter(Boolean).join(' & ') ||
                             'Invited Couple'
                           : ref.clergyName || 'Invited Priest / Religious'}
                       </p>

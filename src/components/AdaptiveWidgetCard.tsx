@@ -217,7 +217,7 @@ export function AdaptiveWidgetCard({
   );
 
   return (
-    <div id={id} className={cn('min-w-0', mode === 'always-inline' && 'flex h-full flex-col')}>
+    <div id={id} className="min-w-0">
       {/* Compact Border-Signaled Pop-Up Widget (< lg in adaptive mode, or always in always-widget mode) */}
       {mode !== 'always-inline' && widgetTrigger}
 
@@ -243,14 +243,14 @@ export function AdaptiveWidgetCard({
               data-modal-overlay="true"
               aria-hidden="true"
               onClick={() => setOpen(false)}
-              className="fixed inset-0 z-[60] bg-slate-900/55 backdrop-blur-sm transition-opacity"
+              className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm transition-opacity"
             />
             <Dialog.Content
               onInteractOutside={(e) => e.preventDefault()}
               data-universal-modal="true"
               className={cn(
-                'fixed left-1/2 top-1/2 z-[61] -translate-x-1/2 -translate-y-1/2',
-                'flex max-h-[90svh] w-[calc(100vw-1.5rem)] sm:w-[calc(100%-2rem)] flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl',
+                'fixed left-1/2 top-1/2 z-[51] -translate-x-1/2 -translate-y-1/2',
+                'flex max-h-[90svh] w-[95vw] flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl',
                 modalMaxWidthClass
               )}
             >
@@ -260,9 +260,9 @@ export function AdaptiveWidgetCard({
                   <button
                     type="button"
                     aria-label="Close modal"
-                    className="absolute right-2.5 top-2.5 inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-[#CB333B] focus:outline-none focus:ring-2 focus:ring-[#CB333B] sm:right-4 sm:top-3.5"
+                    className="absolute right-3 top-3 inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-[#CB333B] focus:outline-none focus:ring-2 focus:ring-[#CB333B] sm:right-4 sm:top-3.5"
                   >
-                    <X className="h-5 w-5 sm:h-6 sm:w-6" />
+                    <X className="h-6 w-6" />
                   </button>
                 </Dialog.Close>
 
@@ -280,7 +280,7 @@ export function AdaptiveWidgetCard({
                       {detailTitle ?? title}
                     </Dialog.Title>
                     {detailSubtitle && (
-                      <Dialog.Description className="text-xs font-normal text-[#53565A]/80 break-words">
+                      <Dialog.Description className="text-xs font-montserrat-light text-[#53565A]/80 break-words">
                         {detailSubtitle}
                       </Dialog.Description>
                     )}
@@ -300,7 +300,7 @@ export function AdaptiveWidgetCard({
                     )}
                     <div className="min-w-0 flex-1 space-y-0.5">
                       {category && (
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#CB333B] break-words">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#CB333B]">
                           {category}
                         </p>
                       )}
@@ -308,7 +308,7 @@ export function AdaptiveWidgetCard({
                         {title}
                       </Dialog.Title>
                       {subtitle && (
-                        <Dialog.Description className="text-xs font-normal text-[#53565A]/80 break-words">
+                        <Dialog.Description className="text-xs font-montserrat-light text-[#53565A]/80 break-words">
                           {subtitle}
                         </Dialog.Description>
                       )}
@@ -318,7 +318,7 @@ export function AdaptiveWidgetCard({
               </div>
 
               {/* Scrollable Modal Body (Swaps cleanly between List View and Drill-Down Detail View) */}
-              <div className="flex-1 min-w-0 overflow-x-clip overflow-y-auto overscroll-contain break-words safe-pb">
+              <div className="flex-1 min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain safe-pb">
                 {isDrilledDown ? detailView : renderContent(true)}
               </div>
             </Dialog.Content>

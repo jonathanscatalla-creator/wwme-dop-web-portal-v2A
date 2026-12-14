@@ -5,7 +5,6 @@ import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   Bell,
   Calendar,
   Car,
@@ -30,7 +29,6 @@ import {
   MobileQuickGlanceModal,
 } from '@/components/ui/MobileQuickGlanceModal';
 import { useFirebaseAuth } from '@/components/providers/FirebaseProvider';
-import { useScreenAdaptation } from '@/components/providers/ScreenAdaptationProvider';
 import { useCommunioStore } from '@/store/useCommunioStore';
 import {
   buildHydratedVigilGrid,
@@ -81,8 +79,6 @@ interface SustainWeekendCardProps {
   hideSummaryHeader?: boolean;
   /** Render with the 2px bordered pop-up widget signal + top-right expand icon (⤢). */
   borderedWidget?: boolean;
-  /** Compact 3×2 mini-widget grid inside a 2-wide × 1-tall Desktop Bento card (Pillar 2 Right Zone). */
-  pillarDesktop3x2?: boolean;
 }
 
 /**
@@ -102,11 +98,8 @@ export function SustainWeekendCard({
   openingPortal = false,
   hideSummaryHeader = false,
   borderedWidget = false,
-  pillarDesktop3x2 = false,
 }: SustainWeekendCardProps) {
   const { firebaseUser } = useFirebaseAuth();
-  const { screenMode } = useScreenAdaptation();
-  const isTabletLandscape = screenMode === 'tablet-landscape';
 
   const weekends = useCommunioStore((s) => s.weekends);
   const communityProfiles = useCommunioStore((s) => s.communityProfiles);
@@ -948,7 +941,7 @@ export function SustainWeekendCard({
       {modalOnly ? (
         modalOpen && (
           <div
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-5 backdrop-blur-xs"
+            className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 p-3 sm:p-5 backdrop-blur-xs"
             role="dialog"
             aria-modal="true"
             aria-labelledby="post-login-sustain-modal-title"
@@ -957,7 +950,7 @@ export function SustainWeekendCard({
             }}
           >
             <div
-              className="relative flex w-[calc(100vw-1.5rem)] sm:w-full sm:max-w-2xl max-h-[90svh] flex-col overflow-hidden rounded-2xl border border-gray-200/90 bg-white shadow-xl"
+              className="relative flex w-full max-w-[95vw] sm:max-w-2xl max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-gray-200/90 bg-white shadow-xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div
@@ -966,9 +959,9 @@ export function SustainWeekendCard({
               />
 
               {/* Modal Header with Standardized Top-Right Close Button */}
-              <div className="flex shrink-0 items-start justify-between gap-3 border-b border-gray-100 bg-white px-4 py-3.5 sm:px-6 sm:py-4">
+              <div className="flex items-start justify-between gap-3 border-b border-gray-100 bg-white px-4 py-4 sm:px-6">
                 <div className="min-w-0 space-y-1">
-                  <p className="text-xs font-medium lowercase text-[#CB333B] break-words">
+                  <p className="text-xs font-medium lowercase text-[#CB333B]">
                     paying forward the gift of the weekend · six ways to accompany
                   </p>
                   <h2
@@ -977,7 +970,7 @@ export function SustainWeekendCard({
                   >
                     sustain {weekendName.toLowerCase()} weekend
                   </h2>
-                  <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-normal text-[#53565A]/80 tabular-nums">
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-montserrat-light text-[#53565A]/80 tabular-nums">
                     <span className="inline-flex items-center gap-1">
                       <Calendar className="h-3 w-3 shrink-0 text-[#CB333B]" />
                       {formattedDates}
@@ -1009,8 +1002,8 @@ export function SustainWeekendCard({
               </div>
 
               {/* Scrollable Body: Quiet Continuity Note + All 6 Companioning Efforts */}
-              <div className="flex-1 min-w-0 overflow-x-clip overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5 space-y-4 break-words">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-normal text-[#53565A]/80 tabular-nums">
+              <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-montserrat-light text-[#53565A]/80 tabular-nums">
                   <span>
                     Choose any way to accompany our upcoming candidates and Presenting Team.
                   </span>
@@ -1031,7 +1024,7 @@ export function SustainWeekendCard({
                 {renderSixEffortsGrid('modal')}
 
                 {reminderAlerts.length > 0 && (
-                  <div className="flex items-start gap-2 border-t border-gray-100 pt-3 text-xs font-normal text-[#53565A]/80">
+                  <div className="flex items-start gap-2 border-t border-gray-100 pt-3 text-xs font-montserrat-light text-[#53565A]/80">
                     <Bell className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D49A14]" />
                     <p className="leading-snug">
                       <strong className="font-semibold text-[#53565A]">
@@ -1044,7 +1037,7 @@ export function SustainWeekendCard({
               </div>
 
               {/* Clean Exit & Portal Bridge Footer (Prevents any Dead End) */}
-              <div className="shrink-0 flex flex-col-reverse gap-2 border-t border-gray-100 bg-[#FAFAF8] px-4 pt-3 pb-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-3.5 safe-pb">
+              <div className="flex flex-col-reverse gap-2.5 border-t border-gray-100 bg-[#FAFAF8] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                 <button
                   type="button"
                   onClick={() => onCloseModal?.()}
@@ -1071,143 +1064,7 @@ export function SustainWeekendCard({
         )
       ) : (
         <>
-          {pillarDesktop3x2 ? (
-            <section
-              aria-label="Sustain the Next Weekend"
-              className={`relative flex h-full min-h-0 min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#F0B323]/60 bg-white shadow-xs transition-shadow hover:border-[#F0B323] hover:shadow-sm ${
-                isTabletLandscape ? 'gap-2 p-3' : 'gap-2.5 p-3.5 xl:p-4'
-              }`}
-            >
-              <div className="flex shrink-0 min-w-0 items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <button
-                    type="button"
-                    onClick={() => setMobileGlanceOpen(true)}
-                    className="group inline-flex min-h-[24px] max-w-full cursor-pointer items-center gap-1.5 text-left"
-                  >
-                    <h2 className="truncate font-heading text-sm font-medium lowercase text-[#53565A] group-hover:text-[#CB333B] transition-colors">
-                      sustain the next weekend
-                    </h2>
-                    <ArrowUpRight
-                      className="h-4 w-4 shrink-0 text-[#D49A14] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      aria-hidden="true"
-                    />
-                  </button>
-                  <p className="truncate text-[11px] font-normal text-[#53565A]/80">
-                    Companioning &amp; Support • Pay It Forward
-                  </p>
-                </div>
-                <span className="shrink-0 rounded-full border border-[#F0B323]/45 bg-[#FFFDF4] px-2.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#8C6400]">
-                  {daysUntil >= 0 ? `${daysUntil}d` : weekendName}
-                </span>
-              </div>
-
-              {/* Strict 3×2 Grid of 6 Sustain Mini-Widgets */}
-              <div
-                className={`grid min-h-0 min-w-0 flex-1 grid-cols-3 grid-rows-2 ${
-                  isTabletLandscape ? 'gap-1.5' : 'gap-2'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => setInviteOpen(true)}
-                  className={`group flex h-full min-h-0 min-w-0 cursor-pointer flex-col justify-center gap-1 rounded-xl border text-left transition-all active:scale-[0.98] ${
-                    isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
-                  } ${
-                    myReferrals.length > 0
-                      ? 'border-emerald-300 bg-emerald-50/70 hover:border-emerald-400'
-                      : 'border-gray-200/90 bg-[#FAF9F6] hover:border-[#F0B323] hover:bg-[#FFFDF4]'
-                  }`}
-                >
-                  <span aria-hidden="true" className="text-sm leading-none">🕯️</span>
-                  <span className="line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#8C6400]">
-                    Pass on the Light
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setVigilOpen(true)}
-                  className={`group flex h-full min-h-0 min-w-0 cursor-pointer flex-col justify-center gap-1 rounded-xl border text-left transition-all active:scale-[0.98] ${
-                    isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
-                  } ${
-                    myVigilHoursCount > 0
-                      ? 'border-emerald-300 bg-emerald-50/70 hover:border-emerald-400'
-                      : 'border-gray-200/90 bg-[#FAF9F6] hover:border-[#F0B323] hover:bg-[#FFFDF4]'
-                  }`}
-                >
-                  <span aria-hidden="true" className="text-sm leading-none">🙏</span>
-                  <span className="line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#8C6400]">
-                    Pray for the Weekend
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPrayerCoupleOpen(true)}
-                  className={`group flex h-full min-h-0 min-w-0 cursor-pointer flex-col justify-center gap-1 rounded-xl border text-left transition-all active:scale-[0.98] ${
-                    isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
-                  } ${
-                    myOffer
-                      ? 'border-emerald-300 bg-emerald-50/70 hover:border-emerald-400'
-                      : 'border-gray-200/90 bg-[#FAF9F6] hover:border-[#CB333B]/60 hover:bg-[#FFF7F7]'
-                  }`}
-                >
-                  <span aria-hidden="true" className="text-sm leading-none">💌</span>
-                  <span className="line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#CB333B]">
-                    Pray for a Couple
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setClearTheWayOpen(true)}
-                  className={`group flex h-full min-h-0 min-w-0 cursor-pointer flex-col justify-center gap-1 rounded-xl border text-left transition-all active:scale-[0.98] ${
-                    isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
-                  } ${
-                    myLogisticsOffers.length > 0
-                      ? 'border-emerald-300 bg-emerald-50/70 hover:border-emerald-400'
-                      : 'border-gray-200/90 bg-[#FAF9F6] hover:border-[#00A3AD]/60 hover:bg-[#F0FAFB]'
-                  }`}
-                >
-                  <span aria-hidden="true" className="text-sm leading-none">🚗</span>
-                  <span className="line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#007a82]">
-                    Clear the Way
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setKeepDreamAliveOpen(true)}
-                  className={`group flex h-full min-h-0 min-w-0 cursor-pointer flex-col justify-center gap-1 rounded-xl border text-left transition-all active:scale-[0.98] ${
-                    isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
-                  } ${
-                    myGiftsForWeekend.length > 0
-                      ? 'border-emerald-300 bg-emerald-50/70 hover:border-emerald-400'
-                      : 'border-gray-200/90 bg-[#FAF9F6] hover:border-[#F0B323] hover:bg-[#FFFDF4]'
-                  }`}
-                >
-                  <span aria-hidden="true" className="text-sm leading-none">💛</span>
-                  <span className="line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#8C6400]">
-                    Keep the Dream Alive
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleOneTapSalubongClick()}
-                  className={`group flex h-full min-h-0 min-w-0 cursor-pointer flex-col justify-center gap-1 rounded-xl border text-left transition-all active:scale-[0.98] ${
-                    isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
-                  } ${
-                    isSalubongGoing
-                      ? 'border-emerald-300 bg-emerald-50/70 hover:border-emerald-400'
-                      : 'border-gray-200/90 bg-[#FAF9F6] hover:border-[#CB333B]/60 hover:bg-[#FFF7F7]'
-                  }`}
-                >
-                  <span aria-hidden="true" className="text-sm leading-none">🕊️</span>
-                  <span className="line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#CB333B]">
-                    Join the Salubong
-                  </span>
-                </button>
-              </div>
-            </section>
-          ) : (
-          /* All Screen Sizes (Phone, Tablet & Desktop): Always Show All 6 Sustain Effort Buttons */
+          {/* All Screen Sizes (Phone, Tablet & Desktop): Always Show All 6 Sustain Effort Buttons */}
           <section
             aria-label="Sustain the Next Weekend"
             className={
@@ -1324,7 +1181,6 @@ export function SustainWeekendCard({
               </div>
             )}
           </section>
-          )}
 
           {/* Mobile "Quick Glance" Modal containing all 6 Companioning Efforts */}
           <MobileQuickGlanceModal

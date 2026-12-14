@@ -1,7 +1,6 @@
 import { format, parseISO } from 'date-fns';
 import { SEED_WEEKENDS } from '@/lib/seed-data';
 import { formatWeekendName } from '@/lib/utils';
-import { formatCoupleName } from '@/lib/formatters';
 import type { MemberPortalEventItem } from '@/components/calendar/MemberEventsCalendarModal';
 import type {
   CommunityEvent,
@@ -40,9 +39,6 @@ export interface PresentingTeamEncouragementState {
   nextBooked: PresentingTeamAssignmentInfo | null;
   defaultRoleLabel: string;
   isClergy: boolean;
-  isPriest: boolean;
-  hasWrittenTalks: boolean;
-  priestTalkStatus: 'has_talks' | 'needs_talks' | null;
   qualifiedSets: ('set_1' | 'set_2' | 'set_3')[];
   ao2019UpdatedSets: ('set_1' | 'set_2' | 'set_3')[];
   isWorkshopper: boolean;
@@ -77,39 +73,10 @@ export interface EncounteredMemberLoveCircleState {
 export interface ResolvedMemberPortalContext {
   tier: MemberPortalTier;
   isClergy: boolean;
-  isPriest: boolean;
   displayName: string;
   presentingTeam: PresentingTeamEncouragementState;
   preTeam: PreTeamFormationStepState;
   encountered: EncounteredMemberLoveCircleState;
-}
-
-/**
- * WWME Governance Rule:
- * Every ordained Priest (`vocation === 'priest'` or diocesan/religious priest profile)
- * is automatically classified as Presenting Team (Tier A) — never Tier B (Pre-Team)
- * or Tier C (Non-Discerned Encountered).
- */
-export function isPriestVocation(
-  profile: CommunityProfile | null | undefined,
-  activeRole?: UserRole
-): boolean {
-  if (activeRole === 'zet_priest') return true;
-  if (!profile) return false;
-  if (profile.vocation === 'priest') return true;
-  if (
-    profile.religiousVocation === 'diocesan_priest' ||
-    profile.religiousVocation === 'religious_priest'
-  ) {
-    return true;
-  }
-  if (profile.entityType === 'clergy_religious') {
-    const titleOrName = `${profile.clergyNickname ?? ''} ${profile.displayName ?? ''} ${profile.clergyFullName ?? ''}`.toLowerCase();
-    if (/\b(fr\.?|rev\.?\s*fr\.?|msgr\.?|bishop|cardinal|priest)\b/.test(titleOrName)) {
-      return true;
-    }
-  }
-  return false;
 }
 
 export function formatTeamRoleLabel(roleType: TeamRoleType): string {
@@ -266,15 +233,13 @@ export function resolveMemberPortalContext(params: {
     originalWeekend,
   } = params;
 
-  const isPriest = isPriestVocation(profile, activeRole);
   const isClergy =
-    isPriest || profile?.entityType === 'clergy_religious' || activeRole === 'zet_priest';
-  const displayName = formatCoupleName(
+    profile?.entityType === 'clergy_religious' || activeRole === 'zet_priest';
+  const displayName =
     profile?.displayName ||
-      profile?.clergyFullName ||
-      profile?.clergyNickname ||
-      'WWME Member'
-  );
+    profile?.clergyFullName ||
+    profile?.clergyNickname ||
+    'WWME Member';
 
   // Match records in Pillar 2 collections
   const manifestRecord =
@@ -347,30 +312,8 @@ export function resolveMemberPortalContext(params: {
     ? 'Set 2'
     : 'Set 1';
 
-  // Determine whether talks have already been written (especially relevant for Priests)
-  const hasWrittenTalks =
-    typeof profile?.hasWrittenTalks === 'boolean'
-      ? profile.hasWrittenTalks
-      : Boolean(
-          lastServed ||
-            nextBooked ||
-            manifestRecord?.status === 'active_presenter' ||
-            (manifestRecord?.talksCompletedCount ?? 0) > 0 ||
-            ao2019UpdatedSets.length > 0 ||
-            profile?.memberStatus === 'presenter'
-        );
-
-  const priestTalkStatus: 'has_talks' | 'needs_talks' | null = isPriest
-    ? hasWrittenTalks
-      ? 'has_talks'
-      : 'needs_talks'
-    : null;
-
   // Determine Presenting Team status
-  // Automatic Priest Rule: All priests are ALWAYS Presenting Team (Tier A),
-  // never Tier B (Discerned Pre-Team) or Tier C (Non-Discerned Encountered).
   const isCommissionedPresenter =
-    isPriest ||
     activeRole === 'presenting_team' ||
     profile?.memberStatus === 'presenter' ||
     profile?.presentingTeamStatus === 'active_dop' ||
@@ -385,9 +328,8 @@ export function resolveMemberPortalContext(params: {
         a.roleType === 'presenting_priest'
     );
 
-  // Determine Discerned Pre-Team status (Priests bypass Pre-Team and go directly to Presenting Team)
+  // Determine Discerned Pre-Team status
   const isDiscernedPreTeam =
-    !isPriest &&
     !isCommissionedPresenter &&
     (profile?.presentingTeamStatus === 'pre_team' ||
       Boolean(profile?.preTeamStatus) ||
@@ -402,48 +344,20 @@ export function resolveMemberPortalContext(params: {
 
   const tier: MemberPortalTier =
     forcedTier ??
-    (isPriest || isCommissionedPresenter
+    (isCommissionedPresenter
       ? 'presenting_team'
       : isDiscernedPreTeam
       ? 'discerned_pre_team'
       : 'encountered_member');
 
-  // Build Tier A Encouragement Copy across Couple and Priest states
+  // Build Tier A Encouragement Copy across the 3 real-life states
   let ptVariant: PresentingTeamEncouragementState['variant'];
-  let ptHeadline: string;
   let ptCopy: string;
   let bookedPill: string | null = null;
 
-  if (isPriest && !hasWrittenTalks) {
-    ptVariant = nextBooked ? 'booked_upcoming' : 'rookie_commissioned';
-    bookedPill = nextBooked
-      ? `Booked: ${nextBooked.shortDateLabel} · ${nextBooked.roleLabel}`
-      : null;
-    ptHeadline = 'begin writing your weekend talks';
-    ptCopy =
-      'Welcome to the WWME Presenting Team, Father! As an encountered priest, you are automatically part of our Presenting Team family. Start writing your Weekend talks and connect with our Pillar 2 formation & workshopping team whenever you are ready.';
-  } else if (isPriest && hasWrittenTalks) {
-    if (nextBooked) {
-      ptVariant = 'booked_upcoming';
-      bookedPill = `Booked: ${nextBooked.shortDateLabel} · ${nextBooked.roleLabel}`;
-      ptHeadline = 'your upcoming weekend ministry';
-      ptCopy = lastServed
-        ? `Thank you for serving as Presenting Priest last ${lastServed.dateLabel}, Father! Review AO 2019 talk updates before your upcoming Weekend or volunteer for another date.`
-        : 'Thank you for saying yes to serve as Presenting Priest, Father! Review your AO 2019 talk updates and prepare for your upcoming Weekend.';
-    } else if (lastServed) {
-      ptVariant = 'past_presenter';
-      ptHeadline = 'refresh your talks & serve a weekend';
-      ptCopy = `Thank you for serving as Presenting Priest last ${lastServed.dateLabel}, Father! Take time to update your current talks with the latest AO 2019 outlines and volunteer for an upcoming WWME DOP Weekend.`;
-    } else {
-      ptVariant = 'past_presenter';
-      ptHeadline = 'refresh your talks & volunteer';
-      ptCopy =
-        'Thank you for your gift of priesthood in WWME, Father! Keep your current Weekend talks refreshed with the AO 2019 updates and volunteer as Presenting Priest for an upcoming Diocese of Parañaque Weekend.';
-    }
-  } else if (nextBooked) {
+  if (nextBooked) {
     ptVariant = 'booked_upcoming';
     bookedPill = `Booked: ${nextBooked.shortDateLabel} · ${nextBooked.roleLabel}`;
-    ptHeadline = 'your upcoming weekend ministry';
     if (lastServed) {
       ptCopy = `Thanks for giving the Weekend last ${lastServed.dateLabel} as ${lastServed.roleLabel}! You're all set for your next Weekend—manage your prep or volunteer for another date.`;
     } else {
@@ -451,26 +365,25 @@ export function resolveMemberPortalContext(params: {
     }
   } else if (lastServed) {
     ptVariant = 'past_presenter';
-    ptHeadline = 'thank you for sharing your story';
     ptCopy = `Thanks for giving the Weekend last ${lastServed.dateLabel} as ${lastServed.roleLabel}! Book another Weekend.`;
   } else {
     ptVariant = 'rookie_commissioned';
-    ptHeadline = 'ready for your rookie weekend';
     ptCopy = `You're commissioned and ready to share your story! Book your first Weekend as ${defaultRoleLabel}.`;
   }
 
   const presentingTeam: PresentingTeamEncouragementState = {
     variant: ptVariant,
-    headline: ptHeadline,
+    headline: nextBooked
+      ? 'your upcoming weekend ministry'
+      : lastServed
+      ? 'thank you for sharing your story'
+      : 'ready for your rookie weekend',
     encouragementCopy: ptCopy,
     bookedPill,
     lastServed,
     nextBooked,
     defaultRoleLabel,
     isClergy,
-    isPriest,
-    hasWrittenTalks,
-    priestTalkStatus,
     qualifiedSets,
     ao2019UpdatedSets,
     isWorkshopper,
@@ -648,7 +561,6 @@ export function resolveMemberPortalContext(params: {
   return {
     tier,
     isClergy,
-    isPriest,
     displayName,
     presentingTeam,
     preTeam,
@@ -765,7 +677,7 @@ export function buildMemberCalendarEvents(
       venueName: dw.venueName || 'National Venue',
       subtitle:
         dw.notes ||
-        `Presented by ${formatCoupleName(dw.presentingCoupleName)} with ${dw.presentingPriestName} (${dw.endorsingNetLabel})`,
+        `Presented by ${dw.presentingCoupleName} & ${dw.presentingPriestName} (${dw.endorsingNetLabel})`,
       eventType: 'enrichment_session',
     });
   }

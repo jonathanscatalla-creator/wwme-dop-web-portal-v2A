@@ -44,7 +44,7 @@ export function computePrayerCoupleCrossChecks(
     const candidateLabel =
       reg.applicantType === 'priest' || !reg.wifeName.trim()
         ? reg.husbandName
-        : `${reg.husbandNickname || reg.husbandName.split(' ')[0]} ❤️ ${reg.wifeNickname || reg.wifeName.split(' ')[0]}`;
+        : `${reg.husbandNickname || reg.husbandName.split(' ')[0]} & ${reg.wifeNickname || reg.wifeName.split(' ')[0]}`;
 
     const pcName = reg.prayerCoupleName.trim();
     if (!pcName) {

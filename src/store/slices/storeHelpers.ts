@@ -1,4 +1,3 @@
-import type { TestingRolePresetId } from '@/lib/testing-auth';
 import type { StateStorage } from 'zustand/middleware';
 
 const memoryStorageFallback = new Map<string, string>();
@@ -344,9 +343,6 @@ export interface CommunioState {
   activeRole: UserRole;
   setActiveRole: (role: UserRole) => void;
   resetActiveRoleToAuthenticated: () => void;
-  testingRolePresetId: TestingRolePresetId;
-  testingProfileOverride: CommunityProfile | null;
-  selectTestingRolePreset: (presetId: TestingRolePresetId) => void;
 
   // Append-Only Tamper-Evident Cryptographic Audit Log (INSERT & SELECT only)
   auditLogs: AuditLogEntry[];
@@ -1259,39 +1255,8 @@ export interface CommunioState {
   ) => void;
   toggleWorkshoppingApproval: (id: string) => void;
 
-  // Transient Hub Modal Slice (Radix UI Dialogs across Pillar Workspaces)
-  activeModal: HubModalId | null;
-  openModal: (modalId: HubModalId) => void;
-  closeModal: () => void;
-
   resetDemoData: () => void;
 }
-
-export type HubModalId =
-  | 'pre_teams'
-  | 'workshopping'
-  | 'team_heartbeat'
-  | 'outlines_library'
-  | 'presenting_teams_roster'
-  | 'dialogue_sacred_space'
-  | 'add_pre_team'
-  | 'assign_workshopper'
-  | 'rookie_tracker'
-  | 'sustain_weekend'
-  // Pillar 3 — Community Life Modals
-  | 'love_circles'
-  | 'add_love_circle'
-  | 'bridging_welcome'
-  | 'pastoral_care'
-  | 'roster_photos'
-  | 'upload_photo'
-  // Pillar 4 — Structure & Finance Modals
-  | 'secretariat_claims'
-  | 'governance_care'
-  | 'audit_retention'
-  | 'finance_ledger'
-  | 'log_transaction'
-  | 'issue_claim_link';
 
 
 

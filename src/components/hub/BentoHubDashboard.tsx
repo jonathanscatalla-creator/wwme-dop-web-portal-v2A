@@ -4,7 +4,6 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
   Building2,
   CalendarDays,
@@ -30,11 +29,6 @@ import { WeekendDetailModal } from '@/components/weekend/WeekendDetailModal';
 import { PastWeekendsDirectory } from '@/components/weekend/PastWeekendsDirectory';
 import { DailyDialogueGeneratorCard } from '@/components/portal/DailyDialogueGeneratorCard';
 import { UnifiedMemberPortalView } from '@/components/portal/UnifiedMemberPortalView';
-import { Pillar1OperationalDashboard } from '@/components/hub/Pillar1OperationalDashboard';
-import { Pillar2TeamsDashboard } from '@/components/hub/Pillar2TeamsDashboard';
-import { Pillar3CommunityDashboard } from '@/components/hub/Pillar3CommunityDashboard';
-import { Pillar4StructureDashboard } from '@/components/hub/Pillar4StructureDashboard';
-import { BentoThreePanelShell } from '@/components/hub/BentoThreePanelShell';
 import { SustainWeekendCard } from '@/components/SustainWeekendCard';
 import { AdaptiveWidgetCard } from '@/components/AdaptiveWidgetCard';
 import {
@@ -43,13 +37,11 @@ import {
   type MobileLauncherMetric,
 } from '@/components/ui/MobileQuickGlanceModal';
 import { useFirebaseAuth } from '@/components/providers/FirebaseProvider';
-import { useScreenAdaptation } from '@/components/providers/ScreenAdaptationProvider';
 import { useCommunioStore } from '@/store/useCommunioStore';
 import { SEED_WEEKENDS } from '@/lib/seed-data';
 import {
   canAccessConfidentialVault,
   getAccessTier,
-  isStructureRole,
   ROLE_METADATA,
 } from '@/lib/rbac';
 import {
@@ -61,10 +53,8 @@ import {
   buildHydratedVigilGrid,
   filterWeekendGiftsForRole,
 } from '@/lib/sustain-weekend-sync';
-import { BYPASS_AUTH_FOR_TESTING, isZetSuperAdminRole } from '@/lib/testing-auth';
 import {
   formatPHP,
-  formatProfileDirectoryName,
   formatWeekendName,
   getDaysUntilWeekend,
   getNextUpcomingWeekend,
@@ -72,20 +62,6 @@ import {
 } from '@/lib/utils';
 
 const TARGET_COUPLES_CAPACITY = 15;
-const PHONE_PILLAR_TILE_IDS: readonly HubSpokeTileId[] = [
-  'pillar_weekend',
-  'pillar_teams',
-  'pillar_community',
-  'pillar_structure',
-];
-const ZET_MODAL_HUB_TILE_IDS: readonly HubSpokeTileId[] = [
-  'pillar_weekend',
-  'pillar_teams',
-  'pillar_community',
-  'pillar_structure',
-  'presenting_team_home',
-  'community_love_circle',
-];
 
 /**
  * Central Hub Bento UI Dashboard (rendered on `/` when authenticated and on `/member-portal`).
@@ -100,17 +76,11 @@ const ZET_MODAL_HUB_TILE_IDS: readonly HubSpokeTileId[] = [
  */
 export function BentoHubDashboard() {
   const { firebaseUser } = useFirebaseAuth();
-  const { screenMode } = useScreenAdaptation();
-  const isPhonePortrait = screenMode === 'phone';
-  const isTabletPortrait = screenMode === 'tablet-portrait';
-  const isDesktopMode = screenMode === 'desktop';
 
   const activeRole = useCommunioStore((s) => s.activeRole);
-  const authenticatedRole = useCommunioStore((s) => s.authenticatedRole);
   const weekends = useCommunioStore((s) => s.weekends);
   const communityProfiles = useCommunioStore((s) => s.communityProfiles);
   const claimedProfileId = useCommunioStore((s) => s.claimedProfileId);
-  const testingProfileOverride = useCommunioStore((s) => s.testingProfileOverride);
   const candidates = useCommunioStore((s) => s.candidates);
   const candidatePrayerMatches = useCommunioStore((s) => s.candidatePrayerMatches);
   const prayerCoupleOffers = useCommunioStore((s) => s.prayerCoupleOffers);
@@ -145,11 +115,6 @@ export function BentoHubDashboard() {
 
   // Resolve active user profile
   const myProfile = useMemo(() => {
-    const canUseTestingOverride =
-      BYPASS_AUTH_FOR_TESTING || isZetSuperAdminRole(authenticatedRole);
-    if (canUseTestingOverride && testingProfileOverride) {
-      return testingProfileOverride;
-    }
     if (claimedProfileId) {
       const found = communityProfiles.find((p) => p.id === claimedProfileId);
       if (found) return found;
@@ -170,12 +135,10 @@ export function BentoHubDashboard() {
       if (priest) return priest;
     }
     return communityProfiles[0] ?? null;
-  }, [authenticatedRole, testingProfileOverride, claimedProfileId, communityProfiles, firebaseUser, activeRole]);
+  }, [claimedProfileId, communityProfiles, firebaseUser, activeRole]);
 
   const isClergyOrReligious =
-    activeRole === 'zet_priest' ||
-    myProfile?.vocation === 'priest' ||
-    myProfile?.entityType === 'clergy_religious';
+    activeRole === 'zet_priest' || myProfile?.entityType === 'clergy_religious';
 
   // Resolve user's Original Weekend
   const myOriginalWeekend = useMemo(() => {
@@ -629,7 +592,7 @@ export function BentoHubDashboard() {
             WWME Philippines · Diocese of Parañaque
           </p>
           <h2 className="font-heading text-lg font-medium lowercase text-[#53565A]">
-            welcome home{myProfile ? `, ${formatProfileDirectoryName(myProfile).toLowerCase()}` : ''}
+            welcome home{myProfile?.displayName ? `, ${myProfile.displayName.toLowerCase()}` : ''}
           </h2>
           <p className="text-xs font-montserrat-light leading-relaxed text-[#53565A]/80">
             Stay rooted in your daily 10/10 dialogue, stay connected with your Love Circle, and pay forward the gift of the Weekend.
@@ -754,7 +717,7 @@ export function BentoHubDashboard() {
           mobileTitle: 'The Weekend Workspace',
           category: 'Pillar 1 · The Weekend',
           icon: <CalendarHeart className="h-5 w-5" />,
-          iconContainerClass: 'bg-[#00A3AD]/12 text-[#007a82]',
+          iconContainerClass: 'bg-[#CB333B]/10 text-[#CB333B]',
           primaryHref: '/weekends',
           primaryCtaLabel: 'Enter Weekend Workspace',
           secondaryHref: '/weekend-admin-report',
@@ -858,40 +821,16 @@ export function BentoHubDashboard() {
 
       case 'presenting_team_home':
         return {
-          mobileTitle: isZet ? 'Presenting Teams Perspective' : 'Presenting Team Home',
-          category: isZet ? 'Non-Board Perspective · Tier A Ministry' : 'Assigned Ministry',
+          mobileTitle: 'Presenting Team Home',
+          category: 'Assigned Ministry',
           icon: <HeartHandshake className="h-5 w-5" />,
           iconContainerClass: 'bg-[#00A3AD]/12 text-[#007a82]',
           primaryHref: '/team-portal',
           primaryCtaLabel: 'Open Presenting Team Home',
-          secondaryHref: isZet ? '/teams' : undefined,
-          secondaryCtaLabel: isZet ? 'Teams & Formation Studio' : undefined,
           body: (
-            <div className="space-y-3">
-              <div className="grid grid-cols-3 gap-2.5 text-xs tabular-nums">
-                <div className="rounded-xl border border-gray-100 bg-[#FAF9F6] p-2.5">
-                  <p className="text-[11px] text-[#53565A]/70">Active Teams</p>
-                  <p className="mt-0.5 font-heading text-lg font-semibold text-[#007a82]">
-                    {live.activeTeamsCount}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-gray-100 bg-[#FAF9F6] p-2.5">
-                  <p className="text-[11px] text-[#53565A]/70">Workshopping</p>
-                  <p className="mt-0.5 font-heading text-lg font-semibold text-[#A6780D]">
-                    {live.workshoppingCount}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-gray-100 bg-[#FAF9F6] p-2.5">
-                  <p className="text-[11px] text-[#53565A]/70">AO 2019</p>
-                  <p className="mt-0.5 font-heading text-lg font-semibold text-[#53565A]">
-                    {live.outlineDocsCount}
-                  </p>
-                </div>
-              </div>
-              <p className="text-xs font-normal leading-relaxed text-[#53565A]/85">
-                Presenting Couples and Presenting Priests see their assigned Weekend companions, talk schedules, AO 2019 outlines, and volunteering actions—with financial reports strictly hidden.
-              </p>
-            </div>
+            <p className="text-sm font-montserrat-light leading-relaxed text-[#53565A]/85">
+              View your assigned Weekend companions, talk schedules, volunteering opportunities, and team check-ins.
+            </p>
           ),
         };
 
@@ -934,7 +873,7 @@ export function BentoHubDashboard() {
           mobileTitle: 'Community Home',
           category: 'Pillar 3 · Community Home',
           icon: <HeartHandshake className="h-5 w-5" />,
-          iconContainerClass: 'bg-[#E06D5E]/15 text-[#C25344]',
+          iconContainerClass: 'bg-[#00A3AD]/12 text-[#007a82]',
           primaryHref: '/community',
           primaryCtaLabel: 'Enter Community Home',
           body: (
@@ -976,7 +915,7 @@ export function BentoHubDashboard() {
           mobileTitle: 'Structure & Stewardship',
           category: 'Pillar 4 · Shared 3-Couple Home',
           icon: <Building2 className="h-5 w-5" />,
-          iconContainerClass: 'bg-[#CB333B]/10 text-[#CB333B]',
+          iconContainerClass: 'bg-[#F0B323]/20 text-[#A6780D]',
           primaryHref: '/structure',
           primaryCtaLabel: 'Open Pillar 4 Home',
           secondaryHref: '/audit-log',
@@ -1040,47 +979,13 @@ export function BentoHubDashboard() {
 
       case 'community_love_circle':
         return {
-          mobileTitle: isZet ? 'Encountered Users Perspective' : 'Love Circles',
-          category: isZet ? 'Non-Board Perspective · Tiers B & C' : 'Community Life',
+          mobileTitle: 'Love Circles',
+          category: 'Community Life',
           icon: <Heart className="h-5 w-5" />,
           iconContainerClass: 'bg-[#CB333B]/10 text-[#CB333B]',
-          primaryHref: isZet ? '/member-portal' : '/community',
-          primaryCtaLabel: isZet ? 'Open Encountered Member Portal' : 'Explore Love Circles',
-          secondaryHref: isZet ? '/community' : undefined,
-          secondaryCtaLabel: isZet ? 'Open Community Home' : undefined,
-          body: isZet ? (
-            <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-2.5 text-xs tabular-nums">
-                <div className="rounded-xl border border-gray-100 bg-[#FAF9F6] p-2.5">
-                  <p className="text-[11px] text-[#53565A]/70">Encountered Members</p>
-                  <p className="mt-0.5 font-heading text-lg font-semibold text-[#53565A]">
-                    {live.totalProfiles}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-gray-100 bg-[#FAF9F6] p-2.5">
-                  <p className="text-[11px] text-[#53565A]/70">Active Love Circles</p>
-                  <p className="mt-0.5 font-heading text-lg font-semibold text-[#CB333B]">
-                    {loveCircles.length}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-gray-100 bg-[#FAF9F6] p-2.5">
-                  <p className="text-[11px] text-[#53565A]/70">Discerned Pre-Teams</p>
-                  <p className="mt-0.5 font-heading text-lg font-semibold text-[#A6780D]">
-                    {live.preTeamsCount}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-gray-100 bg-[#FAF9F6] p-2.5">
-                  <p className="text-[11px] text-[#53565A]/70">Awaiting Bridging</p>
-                  <p className="mt-0.5 font-heading text-lg font-semibold text-[#007a82]">
-                    {live.unbridgedGraduates}
-                  </p>
-                </div>
-              </div>
-              <p className="text-xs font-normal leading-relaxed text-[#53565A]/85">
-                Encountered couples access their Original Weekend banner, Daily 10/10 Dialogue, Love Circle fellowship, and Sustain the Next Weekend gifts—with zero board financial exposure.
-              </p>
-            </div>
-          ) : live.myLoveCircle ? (
+          primaryHref: '/community',
+          primaryCtaLabel: 'Explore Love Circles',
+          body: live.myLoveCircle ? (
             <div className="space-y-2 text-sm text-[#53565A]/85">
               <p className="font-heading font-semibold text-[#53565A]">
                 {live.myLoveCircle.name}
@@ -2081,768 +1986,79 @@ export function BentoHubDashboard() {
     return <UnifiedMemberPortalView />;
   }
 
-  // Pillar 1 (Weekend Experience) renders its own dedicated Operational Workspace
-  // across Phone Portrait, Tablet Portrait, Tablet Landscape, and Desktop.
-  if (activeRole === 'pillar_weekend') {
-    return <Pillar1OperationalDashboard myProfile={myProfile} />;
-  }
-
-  // Pillar 2 (Teams & Formation) renders its own dedicated Bento Workspace
-  // across Phone Portrait, Tablet Portrait, Tablet Landscape, and Desktop.
-  if (activeRole === 'pillar_teams') {
-    return <Pillar2TeamsDashboard myProfile={myProfile} />;
-  }
-
-  // Pillar 3 (Community Life) renders its own dedicated Bento Workspace
-  // across Phone Portrait, Tablet Portrait, Tablet Landscape, and Desktop.
-  if (activeRole === 'pillar_community') {
-    return <Pillar3CommunityDashboard myProfile={myProfile} />;
-  }
-
-  // Pillar 4 (Structure & Finance — all portfolios) renders its own dedicated
-  // Bento Workspace across Phone Portrait, Tablet Portrait, Tablet Landscape, and Desktop.
-  if (isStructureRole(activeRole)) {
-    return <Pillar4StructureDashboard myProfile={myProfile} />;
-  }
-
-  const formattedWelcomeName = myProfile
-    ? formatProfileDirectoryName(myProfile)
-    : roleMeta.shortLabel;
-
-  const canSeeFinanceTotals = canEditStructurePortfolioOnHub(activeRole, 'finance');
-  const nextWeekendCompactLabel = nextWeekend
-    ? formatWeekendName(nextWeekend.startDate).replace(/^WWME DOP\s*/i, '')
-    : 'Upcoming';
-
-  const phonePillarCards = [
-    {
-      tileId: 'pillar_weekend' as const,
-      eyebrow: 'Pillar 1',
-      title: 'weekend experience',
-      shortTitle: 'weekend',
-      metric: `${live.confirmedCandidates} Couples`,
-      subtitle: `${nextWeekendCompactLabel} · ${live.batchCandidatesCount} signed up`,
-      statusPill:
-        live.pendingPrayerPairings > 0
-          ? `${live.pendingPrayerPairings} Prayer Pairs`
-          : 'Vigil Ready',
-      icon: <CalendarHeart className="h-4 w-4" aria-hidden="true" />,
-      cardClass: 'bg-white text-[#53565A] border border-[#00A3AD]/35 hover:border-[#00A3AD] hover:bg-[#F7FCFD]',
-      badgeClass: 'bg-[#00A3AD]/12 text-[#007a82]',
-      arrowClass: 'text-[#007a82]',
-      eyebrowClass: 'text-[#007a82]',
-      subtitleClass: 'text-[#53565A]/75',
-      pillClass: 'bg-[#00A3AD]/10 text-[#007a82]',
-    },
-    {
-      tileId: 'pillar_teams' as const,
-      eyebrow: 'Pillar 2',
-      title: 'teams & formation',
-      shortTitle: 'teams',
-      metric: `${live.activeTeamsCount} Teams`,
-      subtitle: `${live.preTeamsCount} Pre-Teams · ${live.outlineDocsCount} Outlines`,
-      statusPill:
-        live.workshoppingCount > 0
-          ? `${live.workshoppingCount} Workshopping`
-          : 'Formation Active',
-      icon: <Flame className="h-4 w-4" aria-hidden="true" />,
-      cardClass: 'bg-white text-[#53565A] border border-[#F0B323]/55 hover:border-[#D89E1A] hover:bg-[#FFFDF5]',
-      badgeClass: 'bg-[#F0B323]/18 text-[#8C6400]',
-      arrowClass: 'text-[#8C6400]',
-      eyebrowClass: 'text-[#8C6400]',
-      subtitleClass: 'text-[#53565A]/75',
-      pillClass: 'bg-[#F0B323]/18 text-[#8C6400]',
-    },
-    {
-      tileId: 'pillar_community' as const,
-      eyebrow: 'Pillar 3',
-      title: 'community life',
-      shortTitle: 'community',
-      metric: `${loveCircles.length} Circles`,
-      subtitle: `${live.totalProfiles} Members · ${live.openVigilHours}h Vigil`,
-      statusPill:
-        live.unbridgedGraduates > 0
-          ? `${live.unbridgedGraduates} New Grads`
-          : 'All Welcomed',
-      icon: <HeartHandshake className="h-4 w-4" aria-hidden="true" />,
-      cardClass: 'bg-white text-[#53565A] border border-[#E06D5E]/40 hover:border-[#E06D5E] hover:bg-[#FFF9F8]',
-      badgeClass: 'bg-[#E06D5E]/15 text-[#B84A3B]',
-      arrowClass: 'text-[#B84A3B]',
-      eyebrowClass: 'text-[#B84A3B]',
-      subtitleClass: 'text-[#53565A]/75',
-      pillClass: 'bg-[#E06D5E]/12 text-[#B84A3B]',
-    },
-    {
-      tileId: 'pillar_structure' as const,
-      eyebrow: 'Pillar 4',
-      title: 'structure & finance',
-      shortTitle: 'structure',
-      metric: canSeeFinanceTotals
-        ? formatPHP(live.netBalance)
-        : live.netBalance >= 0
-          ? 'Healthy'
-          : 'Review',
-      subtitle: `${live.unclaimedProfilesCount} Claims · ${live.auditedReportsCount} Audited`,
-      statusPill: `${live.compliantAuditsCount}/${live.totalAuditsCount} Safe Env`,
-      icon: <Building2 className="h-4 w-4" aria-hidden="true" />,
-      cardClass: 'bg-white text-[#53565A] border border-[#CB333B]/35 hover:border-[#CB333B] hover:bg-[#FFF8F8]',
-      badgeClass: 'bg-[#CB333B]/10 text-[#CB333B]',
-      arrowClass: 'text-[#CB333B]',
-      eyebrowClass: 'text-[#CB333B]',
-      subtitleClass: 'text-[#53565A]/75',
-      pillClass: 'bg-[#CB333B]/10 text-[#CB333B]',
-    },
-  ];
-
-  const nonPillarPermittedTiles = permittedTileIds.filter((id) =>
-    isZet
-      ? !ZET_MODAL_HUB_TILE_IDS.includes(id)
-      : !PHONE_PILLAR_TILE_IDS.includes(id)
-  );
-
-  const desktopSpokeTiles = isZet
-    ? permittedTileIds.filter((id) => !ZET_MODAL_HUB_TILE_IDS.includes(id))
-    : permittedTileIds;
-
-  const zetNonBoardPerspectiveCards = [
-    {
-      tileId: 'presenting_team_home' as const,
-      eyebrow: 'Non-Board Perspective',
-      title: 'presenting teams',
-      metric: `${live.activeTeamsCount} Active Teams`,
-      subtitle: `${live.outlineDocsCount} AO 2019 Outlines · Tier A Ministry`,
-      badge: 'Modal Preview',
-      icon: <HeartHandshake className="h-4 w-4" aria-hidden="true" />,
-      accentBorder: 'border-[#00A3AD]/35 hover:border-[#00A3AD]',
-      iconBg: 'bg-[#00A3AD]/12 text-[#007a82]',
-      badgeBg: 'bg-[#00A3AD]/10 text-[#007a82]',
-    },
-    {
-      tileId: 'community_love_circle' as const,
-      eyebrow: 'Non-Board Perspective',
-      title: 'encountered users',
-      metric: `${live.totalProfiles} Members`,
-      subtitle: `${loveCircles.length} Love Circles · ${live.preTeamsCount} Pre-Teams`,
-      badge: 'Modal Preview',
-      icon: <Users className="h-4 w-4" aria-hidden="true" />,
-      accentBorder: 'border-[#E06D5E]/40 hover:border-[#E06D5E]',
-      iconBg: 'bg-[#E06D5E]/15 text-[#C25344]',
-      badgeBg: 'bg-[#E06D5E]/12 text-[#C25344]',
-    },
-  ];
-
-  const zetBannerSummaryStats = [
-    ...(nextWeekend
-      ? [
-          {
-            value: `${getDaysUntilWeekend(nextWeekend.startDate)}d`,
-            label: nextWeekendCompactLabel,
-          },
-        ]
-      : []),
-    {
-      value: `${live.confirmedCandidates}/${TARGET_COUPLES_CAPACITY}`,
-      label: 'Confirmed Couples',
-    },
-    {
-      value: live.activeTeamsCount,
-      label: 'Active Teams',
-    },
-    {
-      value: loveCircles.length,
-      label: 'Love Circles',
-    },
-    {
-      value: `${live.compliantAuditsCount}/${live.totalAuditsCount}`,
-      label: 'Safe Env Audits',
-    },
-  ];
-
-  const isTabletLandscape = screenMode === 'tablet-landscape';
-  const usePortraitBentoLayout = isPhonePortrait || (isTabletPortrait && isZet);
-  const useZetDesktopThreeZone = isZet && (isDesktopMode || isTabletLandscape);
-
-  const coveredVigilHours = Math.max(0, 48 - live.openVigilHours);
-  const nextWeekendPresentingCouplesCount = nextWeekend
-    ? [
-        nextWeekend.presentingCouple1,
-        nextWeekend.presentingCouple2,
-        nextWeekend.presentingCouple3,
-      ].filter(Boolean).length || 3
-    : 3;
-  const nextWeekendHasPriest = Boolean(nextWeekend?.presentingPriest) || true;
-  const nextWeekendDisplayHeading = nextWeekend?.batchNumber
-    ? `upcoming weekend #${nextWeekend.batchNumber}`
-    : `upcoming ${nextWeekendCompactLabel.toLowerCase()}`;
-
-  const zetTopRightUpcomingWeekendCard = (
-    <button
-      type="button"
-      onClick={() => {
-        if (nextWeekend) {
-          setDetailWeekendId(nextWeekend.id);
-        } else {
-          setActiveMobileTileId('pillar_weekend');
-        }
-      }}
-      aria-label={`Open ${nextWeekendDisplayHeading} overview`}
-      className={`group flex h-full min-h-0 w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[#00A3AD]/45 bg-white text-left shadow-xs transition-all hover:border-[#00A3AD] hover:shadow-sm active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3AD] ${
-        isTabletLandscape ? 'gap-2 p-3' : 'gap-2.5 p-3.5 xl:p-4'
-      }`}
-    >
-      <div className="flex shrink-0 min-w-0 items-start justify-between gap-2">
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
-            <CalendarHeart className="h-4 w-4 shrink-0 text-[#00A3AD]" aria-hidden="true" />
-            <h2 className="truncate font-heading text-sm font-medium lowercase text-[#53565A] transition-colors group-hover:text-[#007a82]">
-              {nextWeekendDisplayHeading}
-            </h2>
-          </div>
-          <p className="mt-0.5 truncate text-[11px] font-normal text-[#53565A]/80">
-            {nextWeekend
-              ? `${formatWeekendName(nextWeekend.startDate)} • ${
-                  nextWeekend.venueName?.split(',')[0] || 'Diocese of Parañaque'
-                }`
-              : 'Diocese of Parañaque Staging'}
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          {nextWeekend && (
-            <span className="rounded-full border border-[#00A3AD]/35 bg-[#F0FAFB] px-2 py-0.5 text-[10px] font-semibold tabular-nums text-[#007a82]">
-              {getDaysUntilWeekend(nextWeekend.startDate)}d
-            </span>
-          )}
-          <ArrowUpRight
-            className="h-4 w-4 shrink-0 text-[#00A3AD] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            aria-hidden="true"
-          />
-        </div>
-      </div>
-
-      {/* 3 Side-by-Side Sub-Cards: Candidates · Presenting Team · Prayer Vigil */}
-      <div className={`grid min-h-0 min-w-0 flex-1 grid-cols-3 ${isTabletLandscape ? 'gap-1.5' : 'gap-2.5'}`}>
-        <div
-          className={`flex h-full min-h-0 min-w-0 flex-col justify-center gap-1 rounded-xl border border-[#00A3AD]/25 bg-[#F4FBFB] ${
-            isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
-          }`}
-        >
-          <p className="truncate text-[10px] font-medium text-[#007a82]">Candidates</p>
-          <p className="truncate font-heading text-base font-semibold leading-tight text-[#53565A] tabular-nums">
-            {live.confirmedCandidates}/{TARGET_COUPLES_CAPACITY}
-          </p>
-          <p className="truncate text-[10px] font-normal text-[#53565A]/75">
-            {live.batchCandidatesCount} in pipeline
-          </p>
-        </div>
-
-        <div
-          className={`flex h-full min-h-0 min-w-0 flex-col justify-center gap-1 rounded-xl border border-[#F0B323]/40 bg-[#FFFDF4] ${
-            isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
-          }`}
-        >
-          <p className="truncate text-[10px] font-medium text-[#8C6400]">Presenting Team</p>
-          <p className="truncate font-heading text-base font-semibold leading-tight text-[#53565A] tabular-nums">
-            {nextWeekendPresentingCouplesCount}C + {nextWeekendHasPriest ? '1P' : '0P'}
-          </p>
-          <p className="truncate text-[10px] font-normal text-[#53565A]/75">
-            {live.activeTeamsCount} active roster
-          </p>
-        </div>
-
-        <div
-          className={`flex h-full min-h-0 min-w-0 flex-col justify-center gap-1 rounded-xl border border-[#CB333B]/25 bg-[#FFF7F7] ${
-            isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
-          }`}
-        >
-          <p className="truncate text-[10px] font-medium text-[#CB333B]">Prayer Vigil</p>
-          <p className="truncate font-heading text-base font-semibold leading-tight text-[#53565A] tabular-nums">
-            {coveredVigilHours}/48
-          </p>
-          <p className="truncate text-[10px] font-normal text-[#53565A]/75">
-            {live.openVigilHours} hrs open
-          </p>
-        </div>
-      </div>
-    </button>
-  );
-
   return (
-    <div
-      className={
-        isTabletPortrait && isZet
-          ? 'mx-auto min-w-0 max-w-3xl space-y-5 overflow-x-clip px-2'
-          : useZetDesktopThreeZone
-            ? 'min-w-0 overflow-x-clip'
-            : 'min-w-0 space-y-3 overflow-x-clip sm:space-y-5 lg:space-y-6'
-      }
-    >
+    <div className="min-w-0 space-y-2.5 sm:space-y-5 lg:space-y-6">
       {/* ================================================================= */}
-      {/* TOP FULL-WIDTH MERGED BANNER (Portrait & Non-3-Panel Fallback)    */}
+      {/* TOP FULL-WIDTH ORIGINAL WEEKEND BANNER                            */}
       {/* ================================================================= */}
-      {!useZetDesktopThreeZone && myOriginalWeekend && (
+      {myOriginalWeekend && (
         <OriginalWeekendBanner
           originalWeekend={myOriginalWeekend}
           profile={myProfile}
-          roleLabel={roleMeta.shortLabel}
-          variant={usePortraitBentoLayout ? 'compact-merged' : 'auto'}
-          scaledForTabletPortrait={isTabletPortrait}
           onOpenWeekendDetail={(id) => setDetailWeekendId(id)}
         />
       )}
 
-      {usePortraitBentoLayout ? (
-        <>
-          {/* =============================================================== */}
-          {/* PHONE PORTRAIT & ZET TABLET PORTRAIT: 2x2 PILLAR MATRIX         */}
-          {/* Phone uses half-height tiles; Tablet Portrait scales square     */}
-          {/* =============================================================== */}
-          <section
-            aria-label="Four Pillars Quick Glance Matrix"
-            className={
-              isTabletPortrait
-                ? 'phone-pillar-matrix grid min-w-0 grid-cols-2 gap-4'
-                : 'phone-pillar-matrix grid min-w-0 grid-cols-2 gap-2'
-            }
+      {/* ================================================================= */}
+      {/* A. TOP HERO ROW (1 col on mobile/tablet/narrow sidebar, 7/5 xl)   */}
+      {/* Left Column (Role Welcome) + Right 10/10 DQ Card                  */}
+      {/* ================================================================= */}
+      <div className="grid grid-cols-1 items-start gap-2.5 sm:gap-4 lg:gap-6 xl:grid-cols-12">
+        {/* Left Hero Column: Role Welcome Card (minimalist bordered widget on phone/tablet, inline on desktop) */}
+        <div className="flex min-w-0 flex-col gap-4 xl:col-span-7">
+          <AdaptiveWidgetCard
+            title={`welcome, ${myProfile?.displayName ?? roleMeta.shortLabel}`}
+            category={`WWME DOP · ${roleMeta.shortLabel}`}
+            subtitle="Tap for your role snapshot, quick links, and diocesan pulse"
+            icon={<Heart className="h-5 w-5" />}
+            iconContainerClass="bg-[#CB333B]/10 text-[#CB333B]"
+            accent="gold"
+            metrics={[
+              ...(nextWeekend
+                ? [
+                    {
+                      value: `${getDaysUntilWeekend(nextWeekend.startDate)}d`,
+                      label: formatWeekendName(nextWeekend.startDate),
+                      tone: 'red' as const,
+                    },
+                  ]
+                : []),
+              {
+                value: `${live.confirmedCandidates}/${TARGET_COUPLES_CAPACITY}`,
+                label: 'Confirmed',
+                tone: 'teal',
+              },
+            ]}
+            modalMaxWidthClass="sm:max-w-2xl"
+            inlineClassName="rounded-3xl border border-gray-200/85 bg-white shadow-none"
           >
-            {phonePillarCards.map((card) =>
-              isTabletPortrait ? (
-                <button
-                  key={card.tileId}
-                  type="button"
-                  onClick={() => setActiveMobileTileId(card.tileId)}
-                  aria-label={`${card.eyebrow} ${card.title}: ${card.metric}`}
-                  className={`group flex aspect-square min-h-[196px] w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl p-5 text-left shadow-xs transition-transform duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53565A] focus-visible:ring-offset-2 ${card.cardClass}`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <span
-                      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl [&>svg]:h-5 [&>svg]:w-5 ${card.badgeClass}`}
-                    >
-                      {card.icon}
-                    </span>
-                    <ArrowUpRight
-                      className={`h-5 w-5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${card.arrowClass}`}
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <div className="min-w-0 space-y-1">
-                    <p className={`truncate text-xs font-medium leading-tight ${card.eyebrowClass}`}>
-                      {card.eyebrow} · <span className="lowercase">{card.title}</span>
-                    </p>
-                    <p className="truncate font-heading text-2xl font-semibold leading-tight tracking-tight tabular-nums">
-                      {card.metric}
-                    </p>
-                    <p className={`truncate text-xs font-normal leading-snug ${card.subtitleClass}`}>
-                      {card.subtitle}
-                    </p>
-                  </div>
-                  <div className="min-w-0 pt-1">
-                    <span
-                      className={`inline-flex max-w-full items-center truncate rounded-full px-3 py-1 text-xs font-medium tabular-nums ${card.pillClass}`}
-                    >
-                      {card.statusPill}
-                    </span>
-                  </div>
-                </button>
-              ) : (
-                <button
-                  key={card.tileId}
-                  type="button"
-                  onClick={() => setActiveMobileTileId(card.tileId)}
-                  aria-label={`${card.eyebrow} ${card.shortTitle}: ${card.metric}`}
-                  className={`group flex min-h-[76px] w-full min-w-0 cursor-pointer flex-col justify-between gap-1.5 overflow-hidden rounded-xl px-2.5 py-2 text-left shadow-xs transition-transform duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53565A] focus-visible:ring-offset-2 ${card.cardClass}`}
-                >
-                  <div className="flex min-w-0 items-center justify-between gap-1.5">
-                    <div className="flex min-w-0 items-center gap-1.5">
-                      <span
-                        className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg [&>svg]:h-3.5 [&>svg]:w-3.5 ${card.badgeClass}`}
-                      >
-                        {card.icon}
-                      </span>
-                      <p className={`truncate text-[10px] font-medium leading-tight ${card.eyebrowClass}`}>
-                        {card.eyebrow} · <span className="lowercase">{card.shortTitle}</span>
-                      </p>
-                    </div>
-                    <ArrowUpRight
-                      className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${card.arrowClass}`}
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <div className="flex min-w-0 items-end justify-between gap-1.5">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-heading text-sm font-semibold leading-tight tracking-tight tabular-nums">
-                        {card.metric}
-                      </p>
-                      <p className={`truncate text-[10px] font-normal leading-tight ${card.subtitleClass}`}>
-                        {card.subtitle}
-                      </p>
-                    </div>
-                    <span
-                      className={`inline-flex max-w-[48%] shrink-0 items-center truncate rounded-full px-1.5 py-0.5 text-[9px] font-medium tabular-nums ${card.pillClass}`}
-                    >
-                      {card.statusPill}
-                    </span>
-                  </div>
-                </button>
-              )
-            )}
-          </section>
-
-          {/* Daily 10/10 Dialogue Question Generator (visible on first screen) */}
-          <section
-            aria-label="Daily 10/10 Dialogue Question Generator"
-            className="min-w-0"
-          >
-            <DailyDialogueGeneratorCard myProfile={myProfile} compactOnPhone />
-          </section>
-
-          {/* ZET Non-Board Perspective Modals (Presenting Teams & Encountered Users) */}
-          {isZet && (
             <section
-              aria-label="Non-Board Perspectives"
-              className={
-                isTabletPortrait
-                  ? 'phone-pillar-matrix grid min-w-0 grid-cols-2 gap-4'
-                  : 'phone-pillar-matrix grid min-w-0 grid-cols-2 gap-2'
-              }
+              aria-label="Role Welcome and Snapshot"
+              className="min-w-0 overflow-hidden p-4 sm:p-6"
             >
-              {zetNonBoardPerspectiveCards.map((card) => (
-                <button
-                  key={card.tileId}
-                  type="button"
-                  onClick={() => setActiveMobileTileId(card.tileId)}
-                  className={`group flex w-full min-w-0 cursor-pointer flex-col justify-between gap-1.5 rounded-2xl border bg-white text-left shadow-2xs transition-colors active:scale-[0.98] ${
-                    isTabletPortrait ? 'min-h-[104px] p-4' : 'min-h-[72px] px-2.5 py-2'
-                  } ${card.accentBorder}`}
-                >
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span
-                      className={`inline-flex shrink-0 items-center justify-center rounded-lg ${
-                        isTabletPortrait
-                          ? 'h-9 w-9 [&>svg]:h-4 [&>svg]:w-4'
-                          : 'h-6 w-6 [&>svg]:h-3.5 [&>svg]:w-3.5'
-                      } ${card.iconBg}`}
-                    >
-                      {card.icon}
-                    </span>
-                    <ArrowUpRight
-                      className="h-4 w-4 shrink-0 text-[#53565A]/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#CB333B]"
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <p
-                      className={`truncate font-heading font-semibold lowercase leading-tight text-[#53565A] ${
-                        isTabletPortrait ? 'text-sm' : 'text-xs'
-                      }`}
-                    >
-                      {card.title}
-                    </p>
-                    <p
-                      className={`truncate font-medium text-[#53565A]/80 tabular-nums ${
-                        isTabletPortrait ? 'text-xs' : 'text-[10px]'
-                      }`}
-                    >
-                      {card.metric}
-                    </p>
-                  </div>
-                </button>
-              ))}
+              {renderRoleWelcomeSummary()}
             </section>
-          )}
+          </AdaptiveWidgetCard>
+        </div>
 
-          {/* Universal Sustain Card + Remaining Spoke Launchers */}
-          <div className="grid min-w-0 grid-cols-1 gap-3 sm:gap-4">
-            <div className="h-full min-w-0">
-              <SustainWeekendCard profile={myProfile} bentoMode />
-            </div>
-            {nonPillarPermittedTiles.map((tileId) => renderSpokeTile(tileId))}
-          </div>
-        </>
-      ) : useZetDesktopThreeZone ? (
-        /* ================================================================= */
-        /* ZET DESKTOP & TABLET LANDSCAPE: STRICT 6×2 BENTO GRID             */
-        /* Left (2×2): Four Pillars Matrix (4 unit 1×1 cards)                */
-        /* Middle (2×2): Full-height Daily 10/10 DQ Widget                   */
-        /* Right (2×1 + 2×1): Upcoming Weekend (Top) + Sustain 3×2 (Bottom)  */
-        /* ================================================================= */
-        <BentoThreePanelShell
-          screenMode={screenMode}
-          ariaLabel="ZET Unified 6x2 Bento Grid"
-          banner={
-            myOriginalWeekend ? (
-              <OriginalWeekendBanner
-                originalWeekend={myOriginalWeekend}
-                profile={myProfile}
-                roleLabel={roleMeta.shortLabel}
-                variant="zet-desktop-merged"
-                summaryStats={zetBannerSummaryStats}
-                onOpenWeekendDetail={(id) => setDetailWeekendId(id)}
-              />
-            ) : null
-          }
-          leftPanel={
-            <div
-              className={`grid h-full min-h-0 min-w-0 flex-1 grid-cols-2 grid-rows-2 ${
-                isTabletLandscape ? 'gap-3' : 'gap-4'
-              }`}
-            >
-              {phonePillarCards.map((card) => (
-                <button
-                  key={card.tileId}
-                  type="button"
-                  onClick={() => setActiveMobileTileId(card.tileId)}
-                  aria-label={`Open ${card.eyebrow} ${card.title} modal`}
-                  className={`group flex h-full min-h-0 w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl text-left shadow-xs transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53565A] focus-visible:ring-offset-2 ${
-                    isTabletLandscape ? 'p-3' : 'p-3.5 xl:p-4'
-                  } ${card.cardClass}`}
-                >
-                  <div className="flex shrink-0 items-start justify-between gap-2">
-                    <span
-                      className={`inline-flex shrink-0 items-center justify-center rounded-xl ${
-                        isTabletLandscape
-                          ? 'h-8 w-8 [&>svg]:h-4 [&>svg]:w-4'
-                          : 'h-8 w-8 xl:h-9 xl:w-9 [&>svg]:h-4 [&>svg]:w-4'
-                      } ${card.badgeClass}`}
-                    >
-                      {card.icon}
-                    </span>
-                    <ArrowUpRight
-                      className={`h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${card.arrowClass}`}
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <div className="min-w-0 space-y-0.5">
-                    <p
-                      className={`truncate font-medium ${
-                        isTabletLandscape ? 'text-[11px]' : 'text-xs'
-                      } ${card.eyebrowClass}`}
-                    >
-                      {card.eyebrow} · <span className="lowercase">{card.title}</span>
-                    </p>
-                    <p
-                      className={`truncate font-heading font-semibold leading-tight tracking-tight tabular-nums ${
-                        isTabletLandscape ? 'text-lg' : 'text-xl xl:text-2xl'
-                      }`}
-                    >
-                      {card.metric}
-                    </p>
-                    <p
-                      className={`line-clamp-2 font-normal leading-snug ${
-                        isTabletLandscape ? 'text-[10.5px]' : 'text-[11px]'
-                      } ${card.subtitleClass}`}
-                    >
-                      {card.subtitle}
-                    </p>
-                  </div>
-                  <div className="min-w-0 shrink-0">
-                    <span
-                      className={`inline-flex max-w-full items-center truncate rounded-full font-medium tabular-nums ${
-                        isTabletLandscape ? 'px-2.5 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[10.5px]'
-                      } ${card.pillClass}`}
-                    >
-                      {card.statusPill}
-                    </span>
-                  </div>
-                </button>
-              ))}
-            </div>
-          }
-          middlePanel={
-            <DailyDialogueGeneratorCard myProfile={myProfile} compactOnPhone={false} />
-          }
-          topRightPanel={zetTopRightUpcomingWeekendCard}
-          bottomRightPanel={<SustainWeekendCard profile={myProfile} pillarDesktop3x2 />}
-          belowGrid={
-            <>
-              {/* ZET Non-Board Perspective Modal Triggers (Presenting Teams & Encountered Users) */}
-              <div
-                className={`grid min-w-0 grid-cols-2 ${isTabletLandscape ? 'gap-3' : 'gap-4'}`}
-              >
-                {zetNonBoardPerspectiveCards.map((card) => (
-                  <button
-                    key={card.tileId}
-                    type="button"
-                    onClick={() => setActiveMobileTileId(card.tileId)}
-                    aria-label={`Open ${card.title} perspective modal`}
-                    className={`group flex min-h-[74px] w-full min-w-0 cursor-pointer items-center justify-between gap-3 rounded-2xl border bg-white px-4 py-3 text-left shadow-2xs transition-all hover:shadow-sm ${card.accentBorder}`}
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span
-                        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${card.iconBg}`}
-                      >
-                        {card.icon}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-medium text-[#53565A]/70">
-                          {card.eyebrow}
-                        </p>
-                        <p className="truncate font-heading text-sm font-medium lowercase text-[#53565A] transition-colors group-hover:text-[#CB333B]">
-                          {card.title}
-                        </p>
-                        <p className="truncate text-[11px] font-normal text-[#53565A]/80 tabular-nums">
-                          {card.metric}
-                        </p>
-                      </div>
-                    </div>
-                    <ArrowUpRight
-                      className="h-4 w-4 shrink-0 text-[#53565A]/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#CB333B]"
-                      aria-hidden="true"
-                    />
-                  </button>
-                ))}
-              </div>
+        {/* Right Hero Column: Fixed 10/10 Dialogue Question Generator */}
+        <section
+          aria-label="Daily 10/10 Dialogue Question Generator"
+          className="min-w-0 xl:col-span-5"
+        >
+          <DailyDialogueGeneratorCard myProfile={myProfile} />
+        </section>
+      </div>
 
-              {/* Additional ZET Spoke Tiles below the 3-Panel Hero Bento */}
-              {desktopSpokeTiles.length > 0 && (
-                <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-                  {desktopSpokeTiles.map((tileId) => renderSpokeTile(tileId))}
-                </div>
-              )}
-            </>
-          }
-        />
-      ) : (
-        <>
-          {/* ================================================================= */}
-          {/* TABLET LANDSCAPE & OTHER BOARD ROLES: HERO + SPOKE BENTO GRID     */}
-          {/* ================================================================= */}
-          <div className="grid grid-cols-1 items-start gap-2.5 sm:gap-4 lg:gap-6 xl:grid-cols-12">
-            <div className="flex min-w-0 flex-col gap-4 xl:col-span-7">
-              <AdaptiveWidgetCard
-                title={`welcome, ${formattedWelcomeName}`}
-                category={`WWME DOP · ${roleMeta.shortLabel}`}
-                subtitle="Tap for your role snapshot, quick links, and diocesan pulse"
-                icon={<Heart className="h-5 w-5" />}
-                iconContainerClass="bg-[#CB333B]/10 text-[#CB333B]"
-                accent="gold"
-                metrics={[
-                  ...(nextWeekend
-                    ? [
-                        {
-                          value: `${getDaysUntilWeekend(nextWeekend.startDate)}d`,
-                          label: formatWeekendName(nextWeekend.startDate),
-                          tone: 'red' as const,
-                        },
-                      ]
-                    : []),
-                  {
-                    value: `${live.confirmedCandidates}/${TARGET_COUPLES_CAPACITY}`,
-                    label: 'Confirmed',
-                    tone: 'teal',
-                  },
-                ]}
-                modalMaxWidthClass="sm:max-w-2xl"
-                inlineClassName="rounded-3xl border border-gray-200/85 bg-white shadow-none"
-              >
-                <section
-                  aria-label="Role Welcome and Snapshot"
-                  className="min-w-0 overflow-hidden p-4 sm:p-6"
-                >
-                  {renderRoleWelcomeSummary()}
-                </section>
-              </AdaptiveWidgetCard>
-            </div>
-
-            <section
-              aria-label="Daily 10/10 Dialogue Question Generator"
-              className="min-w-0 xl:col-span-5"
-            >
-              <DailyDialogueGeneratorCard myProfile={myProfile} />
-            </section>
-          </div>
-
-          {isZet && (
-            <section
-              aria-label="ZET Four Pillars and Community Perspective Modals"
-              className="space-y-3"
-            >
-              <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                {phonePillarCards.map((card) => (
-                  <button
-                    key={card.tileId}
-                    type="button"
-                    onClick={() => setActiveMobileTileId(card.tileId)}
-                    aria-label={`Open ${card.eyebrow} ${card.title} modal`}
-                    className={`group flex min-h-[156px] w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl p-4 text-left shadow-xs transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53565A] focus-visible:ring-offset-2 ${card.cardClass}`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <span
-                        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${card.badgeClass}`}
-                      >
-                        {card.icon}
-                      </span>
-                      <ArrowUpRight
-                        className={`h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${card.arrowClass}`}
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <div className="min-w-0 space-y-0.5 py-2">
-                      <p className={`text-[11px] font-medium ${card.eyebrowClass}`}>
-                        {card.eyebrow} · <span className="lowercase">{card.title}</span>
-                      </p>
-                      <p className="truncate font-heading text-xl font-semibold leading-tight tabular-nums">
-                        {card.metric}
-                      </p>
-                      <p className={`truncate text-xs font-normal ${card.subtitleClass}`}>
-                        {card.subtitle}
-                      </p>
-                    </div>
-                    <div className="min-w-0">
-                      <span
-                        className={`inline-flex max-w-full items-center truncate rounded-full px-2.5 py-0.5 text-[11px] font-medium tabular-nums ${card.pillClass}`}
-                      >
-                        {card.statusPill}
-                      </span>
-                    </div>
-                  </button>
-                ))}
-              </div>
-
-              <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
-                {zetNonBoardPerspectiveCards.map((card) => (
-                  <button
-                    key={card.tileId}
-                    type="button"
-                    onClick={() => setActiveMobileTileId(card.tileId)}
-                    aria-label={`Open ${card.title} perspective modal`}
-                    className={`group flex min-h-[96px] w-full min-w-0 cursor-pointer items-center justify-between gap-3 rounded-2xl border bg-white p-4 text-left shadow-2xs transition-all hover:shadow-sm ${card.accentBorder}`}
-                  >
-                    <div className="flex min-w-0 items-center gap-3.5">
-                      <span
-                        className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${card.iconBg}`}
-                      >
-                        {card.icon}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-[11px] font-medium text-[#53565A]/70">
-                          {card.eyebrow}
-                        </p>
-                        <p className="truncate font-heading text-base font-semibold lowercase text-[#53565A] group-hover:text-[#CB333B] transition-colors">
-                          {card.title}
-                        </p>
-                        <p className="truncate text-xs font-normal text-[#53565A]/80 tabular-nums">
-                          {card.metric} · {card.subtitle}
-                        </p>
-                      </div>
-                    </div>
-                    <ArrowUpRight
-                      className="h-5 w-5 shrink-0 text-[#53565A]/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#CB333B]"
-                      aria-hidden="true"
-                    />
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-
-          <div className="grid grid-cols-1 gap-3 md:gap-4 md:grid-cols-2 xl:grid-cols-4 lg:gap-6">
-            <div className="h-full min-w-0 md:col-span-2">
-              <SustainWeekendCard profile={myProfile} bentoMode />
-            </div>
-            {desktopSpokeTiles.map((tileId) => renderSpokeTile(tileId))}
-          </div>
-        </>
-      )}
+      {/* ================================================================= */}
+      {/* B & C. UNIVERSAL SUSTAIN CARD + ROLE-SCOPED BENTO SPOKE GRID      */}
+      {/* ================================================================= */}
+      <div className="grid grid-cols-1 gap-3 md:gap-4 md:grid-cols-2 xl:grid-cols-4 lg:gap-6">
+        <div className="h-full min-w-0 md:col-span-2">
+          <SustainWeekendCard profile={myProfile} bentoMode />
+        </div>
+        {permittedTileIds.map((tileId) => renderSpokeTile(tileId))}
+      </div>
 
       {/* ================================================================= */}
       {/* D. PAST WEEKENDS ARCHIVE (GRID / LIST VIEW TOGGLE)                */}

@@ -95,11 +95,11 @@ export function WorkshopPairingModal(props: WorkshopPairingModalProps) {
       aria-modal="true"
       aria-label="Workshopping Pairing & Session Log"
       onClick={onClose}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 p-3 sm:p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative flex max-h-[90svh] w-[calc(100vw-1.5rem)] sm:w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl"
+        className="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl"
       >
         <WorkshopPairingBody
           key={props.pairing?.id ?? 'new-pairing'}

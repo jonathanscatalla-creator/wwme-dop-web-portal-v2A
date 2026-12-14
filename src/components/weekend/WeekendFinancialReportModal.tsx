@@ -601,17 +601,15 @@ function WeekendFinancialReportModalBody({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/65 p-3 sm:p-4 backdrop-blur-sm overflow-y-auto print:static print:bg-white print:p-0"
-      role="dialog"
-      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 p-2 sm:p-4 backdrop-blur-sm overflow-y-auto print:static print:bg-white print:p-0"
       onClick={onClose}
     >
       <div
-        className="relative my-auto flex max-h-[90svh] w-[calc(100vw-1.5rem)] sm:w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl border border-slate-200 print:max-h-none print:shadow-none print:border-0"
+        className="relative my-auto flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl border border-slate-200 print:max-h-none print:shadow-none print:border-0"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header — Close button pinned strictly at upper-right */}
-        <div className="relative bg-gradient-to-r from-[#CB333B] via-[#b82c34] to-[#53565A] pl-4 pr-14 py-3.5 sm:pl-5 sm:pr-16 sm:py-4 text-white shrink-0">
+        <div className="relative bg-gradient-to-r from-[#CB333B] via-[#b82c34] to-[#53565A] pl-5 pr-16 py-4 text-white shrink-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#F0B323]">
               <HeartHandshake className="h-3.5 w-3.5" />

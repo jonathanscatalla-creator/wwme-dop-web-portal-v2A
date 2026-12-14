@@ -45,10 +45,6 @@ import type {
 interface MemberEncouragementWidgetProps {
   context: ResolvedMemberPortalContext;
   profile: CommunityProfile | null | undefined;
-  /** When true (Desktop & Tablet Landscape 3-panel Bento), render full-height inline card rather than collapsing to a popup trigger */
-  inlineAlways?: boolean;
-  /** Tighter internal padding on Tablet Landscape */
-  compactPadding?: boolean;
 }
 
 type BookingRoleChoice =
@@ -68,8 +64,6 @@ const COUPLE_ROLE_OPTIONS: { value: BookingRoleChoice; label: string }[] = [
 export function MemberEncouragementWidget({
   context,
   profile,
-  inlineAlways = false,
-  compactPadding = false,
 }: MemberEncouragementWidgetProps) {
   const weekends = useCommunioStore((s) => s.weekends);
   const weekendTeams = useCommunioStore((s) => s.weekendTeams);
@@ -426,7 +420,7 @@ export function MemberEncouragementWidget({
             Participating Couple · Hospitality &amp; Rooming
           </p>
           <h3 className="mt-1 font-heading text-lg font-medium text-[#53565A] break-words">
-            {selectedCouple.husbandName} ❤️ {selectedCouple.wifeName}
+            {selectedCouple.husbandName} &amp; {selectedCouple.wifeName}
           </h3>
           <p className="text-xs font-montserrat-light text-[#53565A]/80">
             {selectedCouple.homeParish || 'Diocese of Parañaque'} · {assignedTitle}
@@ -583,7 +577,7 @@ export function MemberEncouragementWidget({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#CB333B]">
               <Sparkles className="h-3.5 w-3.5 shrink-0" />
-              {pt.isPriest ? 'Presenting Team · Priest Ministry' : 'Presenting Team Ministry'}
+              Presenting Team Ministry
             </span>
             {pt.bookedPill && (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
@@ -595,80 +589,10 @@ export function MemberEncouragementWidget({
           <h2 className="font-heading text-lg font-medium lowercase text-[#53565A] break-words">
             {pt.headline}
           </h2>
-          <p className="text-sm font-normal leading-relaxed text-[#53565A] break-words">
+          <p className="text-sm font-montserrat-light leading-relaxed text-[#53565A] break-words">
             {pt.encouragementCopy}
           </p>
         </div>
-
-        {/* Priest Presenting Team Talk-Writing & AO 2019 Guidance */}
-        {pt.isPriest && pt.priestTalkStatus === 'has_talks' && (
-          <div className="space-y-2.5 rounded-2xl border border-[#00A3AD]/35 bg-[#F4FBFB] p-3.5">
-            <div className="flex items-start gap-2.5">
-              <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-[#007a82]" />
-              <div className="min-w-0 flex-1 space-y-1">
-                <p className="text-xs font-semibold text-[#007a82]">
-                  Keep Your Priest Talks Fresh (AO 2019) &amp; Serve a Weekend
-                </p>
-                <p className="text-xs font-normal leading-relaxed text-[#53565A]">
-                  Review any AO 2019 outline refinements for your current Priest talks, refresh
-                  your personal reflections, and volunteer below for an upcoming Diocese of
-                  Parañaque Weekend.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href="/library"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#00A3AD]/45 bg-white px-3.5 py-2 text-xs font-semibold text-[#007a82] transition-colors hover:border-[#00A3AD] hover:bg-[#00A3AD] hover:text-white"
-              >
-                <BookOpen className="h-3.5 w-3.5 shrink-0" />
-                <span>Review AO 2019 Priest Outlines</span>
-              </Link>
-              <button
-                type="button"
-                onClick={() => setTierATab('book')}
-                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl bg-[#CB333B] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#a82830]"
-              >
-                <CalendarPlus className="h-3.5 w-3.5 shrink-0" />
-                <span>Volunteer for a Weekend</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {pt.isPriest && pt.priestTalkStatus === 'needs_talks' && (
-          <div className="space-y-2.5 rounded-2xl border border-[#F0B323]/60 bg-[#FFFDF2] p-3.5">
-            <div className="flex items-start gap-2.5">
-              <Pencil className="mt-0.5 h-4 w-4 shrink-0 text-[#B47E00]" />
-              <div className="min-w-0 flex-1 space-y-1">
-                <p className="text-xs font-semibold text-[#8C6400]">
-                  Start Writing Your Weekend Talks · Automatic Presenting Team Member
-                </p>
-                <p className="text-xs font-normal leading-relaxed text-[#53565A]">
-                  Every encountered priest is automatically part of the WWME Presenting Team.
-                  Download the AO 2019 Priest talk outlines to begin drafting your Weekend talks,
-                  and connect with our Pillar 2 formation &amp; workshopping team to accompany you.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href="/library"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#CB333B] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#a82830]"
-              >
-                <BookOpen className="h-3.5 w-3.5 shrink-0" />
-                <span>Start Writing · Priest Outlines</span>
-              </Link>
-              <Link
-                href="/teams"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#F0B323]/75 bg-white px-3.5 py-2 text-xs font-semibold text-[#8C6400] transition-colors hover:border-[#D49A14] hover:bg-[#F0B323]/15"
-              >
-                <Users className="h-3.5 w-3.5 shrink-0" />
-                <span>Connect with Workshopping Team</span>
-              </Link>
-            </div>
-          </div>
-        )}
 
         {/* Workspace Switcher Tabs: Book / Volunteer vs. My Assigned Weekend */}
         <div
@@ -767,28 +691,16 @@ export function MemberEncouragementWidget({
                     <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#D49A14]" />
                     <div className="min-w-0">
                       <p className="font-semibold text-[#8C6400]">
-                        {pt.isPriest && pt.priestTalkStatus === 'needs_talks'
-                          ? 'Preparing for Your First Presenting Weekend'
-                          : 'Rookie Weekend Milestone!'}
+                        Rookie Weekend Milestone!
                       </p>
-                      <p className="mt-0.5 font-normal leading-relaxed">
-                        {pt.isPriest && pt.priestTalkStatus === 'needs_talks' ? (
-                          <>
-                            Once you begin drafting and workshopping your talks with Pillar 2,
-                            you can reserve a target Weekend date below as{' '}
-                            <strong className="font-semibold">Presenting Priest</strong>.
-                          </>
-                        ) : (
-                          <>
-                            This will be your first time sharing as{' '}
-                            <strong className="font-semibold">
-                              {formatTeamRoleLabel(
-                                context.isClergy ? 'presenting_priest' : selectedRole
-                              )}
-                            </strong>
-                            . Pillar 2 will joyfully celebrate and accompany your Rookie Weekend!
-                          </>
-                        )}
+                      <p className="mt-0.5 font-montserrat-light leading-relaxed">
+                        This will be your first time sharing as{' '}
+                        <strong className="font-semibold">
+                          {formatTeamRoleLabel(
+                            context.isClergy ? 'presenting_priest' : selectedRole
+                          )}
+                        </strong>
+                        . Pillar 2 will joyfully celebrate and accompany your Rookie Weekend!
                       </p>
                     </div>
                   </div>
@@ -1100,7 +1012,7 @@ export function MemberEncouragementWidget({
                       {participatingCouples.map((c) => {
                         const nicknamePair = [c.husbandNickname, c.wifeNickname]
                           .filter(Boolean)
-                          .join(' ❤️ ');
+                          .join(' & ');
                         return (
                           <button
                             key={c.id}
@@ -1110,7 +1022,7 @@ export function MemberEncouragementWidget({
                           >
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-xs font-semibold text-[#53565A]">
-                                {nicknamePair || `${c.husbandName} ❤️ ${c.wifeName}`}
+                                {nicknamePair || `${c.husbandName} & ${c.wifeName}`}
                               </p>
                               <p className="truncate text-[11px] font-montserrat-light text-[#53565A]/75">
                                 {c.roomNumber ? `Room ${c.roomNumber}` : 'Room TBA'}
@@ -1145,7 +1057,7 @@ export function MemberEncouragementWidget({
     return (
       <AdaptiveWidgetCard
         title={pt.headline}
-        category={pt.isPriest ? 'Presenting Team · Priest' : 'Presenting Team'}
+        category="Presenting Team"
         subtitle={pt.encouragementCopy}
         icon={<HeartHandshake className="h-5 w-5" />}
         iconContainerClass="bg-[#CB333B]/10 text-[#CB333B]"
@@ -1157,18 +1069,6 @@ export function MemberEncouragementWidget({
                 label: pt.nextBooked?.roleLabel ?? 'Upcoming Weekend',
                 tone: 'emerald',
               }
-            : pt.isPriest && pt.priestTalkStatus === 'needs_talks'
-            ? {
-                value: 'Start Talks',
-                label: 'Priest Formation',
-                tone: 'gold',
-              }
-            : pt.isPriest && pt.priestTalkStatus === 'has_talks'
-            ? {
-                value: 'AO 2019',
-                label: pt.lastServed ? 'Refresh & Serve' : 'Ready to Serve',
-                tone: 'teal',
-              }
             : {
                 value: pt.lastServed ? pt.lastServed.roleLabel : pt.defaultRoleLabel,
                 label: pt.lastServed ? 'Last Given' : 'Ready to Book',
@@ -1176,14 +1076,7 @@ export function MemberEncouragementWidget({
               },
         ]}
         modalMaxWidthClass="sm:max-w-2xl"
-        mode={inlineAlways ? 'always-inline' : 'adaptive'}
-        inlineClassName={
-          inlineAlways
-            ? `flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-gray-200/85 bg-white shadow-xs ${
-                compactPadding ? 'p-3' : 'p-3.5 xl:p-4'
-              }`
-            : 'min-w-0 rounded-2xl bg-transparent p-0'
-        }
+        inlineClassName="min-w-0 rounded-2xl bg-transparent p-0"
         detailView={
           selectedCouple && coupleDetailView ? (
             coupleDetailView
@@ -1191,7 +1084,7 @@ export function MemberEncouragementWidget({
         }
         detailTitle={
           selectedCouple
-            ? `${selectedCouple.husbandNickname || selectedCouple.husbandName} ❤️ ${
+            ? `${selectedCouple.husbandNickname || selectedCouple.husbandName} & ${
                 selectedCouple.wifeNickname || selectedCouple.wifeName
               }`
             : undefined
@@ -1202,15 +1095,7 @@ export function MemberEncouragementWidget({
           if (!open) setSelectedCoupleId(null);
         }}
       >
-        <div
-          className={
-            inlineAlways
-              ? 'min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pr-0.5'
-              : 'min-w-0 p-1 sm:p-2'
-          }
-        >
-          {workspaceBody}
-        </div>
+        <div className="min-w-0 p-1 sm:p-2">{workspaceBody}</div>
       </AdaptiveWidgetCard>
     );
   }
@@ -1400,24 +1285,9 @@ export function MemberEncouragementWidget({
           },
         ]}
         modalMaxWidthClass="sm:max-w-2xl"
-        mode={inlineAlways ? 'always-inline' : 'adaptive'}
-        inlineClassName={
-          inlineAlways
-            ? `flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-gray-200/85 bg-white shadow-xs ${
-                compactPadding ? 'p-3' : 'p-3.5 xl:p-4'
-              }`
-            : 'min-w-0 rounded-2xl bg-transparent p-0'
-        }
+        inlineClassName="min-w-0 rounded-2xl bg-transparent p-0"
       >
-        <div
-          className={
-            inlineAlways
-              ? 'min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pr-0.5'
-              : 'min-w-0 p-1 sm:p-2'
-          }
-        >
-          {preTeamBody}
-        </div>
+        <div className="min-w-0 p-1 sm:p-2">{preTeamBody}</div>
       </AdaptiveWidgetCard>
     );
   }
@@ -1549,24 +1419,9 @@ export function MemberEncouragementWidget({
         },
       ]}
       modalMaxWidthClass="sm:max-w-2xl"
-      mode={inlineAlways ? 'always-inline' : 'adaptive'}
-      inlineClassName={
-        inlineAlways
-          ? `flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-gray-200/85 bg-white shadow-xs ${
-              compactPadding ? 'p-3' : 'p-3.5 xl:p-4'
-            }`
-          : 'min-w-0 rounded-2xl bg-transparent p-0'
-      }
+      inlineClassName="min-w-0 rounded-2xl bg-transparent p-0"
     >
-      <div
-        className={
-          inlineAlways
-            ? 'min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pr-0.5'
-            : 'min-w-0 p-1 sm:p-2'
-        }
-      >
-        {encounteredBody}
-      </div>
+      <div className="min-w-0 p-1 sm:p-2">{encounteredBody}</div>
     </AdaptiveWidgetCard>
   );
 }

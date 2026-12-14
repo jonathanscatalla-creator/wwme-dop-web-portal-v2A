@@ -5,33 +5,24 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { useShallow } from 'zustand/react/shallow';
 import type { CommunityProfile } from '@/types/communio';
 import {
-  BYPASS_AUTH_FOR_TESTING,
-  buildTestingProfileForPreset,
-  isZetSuperAdminRole,
-} from '@/lib/testing-auth';
-import {
   firebaseAuth,
   safePortalStorage,
   sanitizeProfileForPublic,
   type CommunioState,
-  type HubModalId,
 } from './slices/storeHelpers';
 import { createAuthSlice, type AuthSlice } from './slices/authSlice';
 import { createWeekendSlice, type WeekendSlice } from './slices/weekendSlice';
 import { createTeamsSlice, type TeamsSlice } from './slices/teamsSlice';
 import { createCommunitySlice, type CommunitySlice } from './slices/communitySlice';
 import { createStructureSlice, type StructureSlice } from './slices/structureSlice';
-import { createModalSlice, type ModalSlice } from './slices/modalSlice';
 
 export type {
   CommunioState,
-  HubModalId,
   AuthSlice,
   WeekendSlice,
   TeamsSlice,
   CommunitySlice,
   StructureSlice,
-  ModalSlice,
 };
 
 /**
@@ -54,60 +45,19 @@ export const useCommunioStore = create<CommunioState>()(
       ...createTeamsSlice(set, get, api),
       ...createCommunitySlice(set, get, api),
       ...createStructureSlice(set, get, api),
-      ...createModalSlice(set, get, api),
     }),
     {
       name: 'wwme-ph-portal-v2',
-      version: 3,
+      version: 2,
       storage: createJSONStorage(() => safePortalStorage),
-      migrate: (persistedState, version) => {
-        const persisted = (persistedState as Partial<CommunioState> | undefined) ?? {};
-        if (version < 3) {
-          // Clear any auth state saved during the testing-bypass phase so mandatory login applies
-          return {
-            ...persisted,
-            isAuthenticated: false,
-            authEmail: '',
-            authenticatedRole: 'encountered_member',
-            activeRole: 'encountered_member',
-            claimedProfileId: null,
-            testingRolePresetId: 'zet_couple',
-            testingProfileOverride: null,
-          };
-        }
-        return persisted;
-      },
       partialize: (state) => {
-        // Never persist client-side auth flags or role elevations in localStorage;
-        // real sessions are restored on reload strictly from Firebase Auth or the
-        // server-signed HttpOnly session cookie (/api/auth/session).
-        const transientAuthKeys = new Set([
-          'activeModal',
-          'isAuthenticated',
-          'authEmail',
-          'authenticatedRole',
-          'activeRole',
-          'claimedProfileId',
-          'testingRolePresetId',
-          'testingProfileOverride',
-        ]);
-
         // When signed into Firebase Auth (Single Source of Truth), strip confidential
         // financial, safeguarding, and private PII records from browser localStorage (RA 10173).
         const hasLiveFirebaseUser = Boolean(firebaseAuth.currentUser?.emailVerified);
-        if (!hasLiveFirebaseUser) {
-          const safeLocal: Record<string, unknown> = {};
-          for (const [k, v] of Object.entries(state)) {
-            if (typeof v === 'function') continue;
-            if (transientAuthKeys.has(k)) continue;
-            safeLocal[k] = v;
-          }
-          return safeLocal as unknown as CommunioState;
-        }
+        if (!hasLiveFirebaseUser) return state;
 
         const safeState: Record<string, unknown> = {};
         const excludedInCloud = new Set([
-          ...transientAuthKeys,
           'registeredAccounts',
           'ledgerEntries',
           'monthlyReconciliations',
@@ -264,31 +214,9 @@ export const useCommunioStore = create<CommunioState>()(
           ),
         ];
 
-        const resolvedTestingPresetId =
-          persisted.testingRolePresetId ?? currentState.testingRolePresetId;
-        const canRestoreTestingOverride =
-          BYPASS_AUTH_FOR_TESTING ||
-          (currentState.isAuthenticated &&
-            isZetSuperAdminRole(currentState.authenticatedRole));
-        const resolvedTestingProfile = BYPASS_AUTH_FOR_TESTING
-          ? persisted.testingProfileOverride ??
-            buildTestingProfileForPreset(resolvedTestingPresetId, mergedProfiles)
-          : canRestoreTestingOverride
-            ? currentState.testingProfileOverride
-            : null;
-
         return {
           ...currentState,
           ...persisted,
-          activeModal: null,
-          // Always preserve live in-memory auth state rather than trusting persisted storage
-          isAuthenticated: BYPASS_AUTH_FOR_TESTING ? true : currentState.isAuthenticated,
-          authEmail: BYPASS_AUTH_FOR_TESTING ? currentState.authEmail : currentState.authEmail,
-          authenticatedRole: currentState.authenticatedRole,
-          activeRole: currentState.activeRole,
-          claimedProfileId: currentState.claimedProfileId,
-          testingRolePresetId: resolvedTestingPresetId,
-          testingProfileOverride: resolvedTestingProfile,
           deletedWeekendIds: Array.from(deletedW),
           deletedProfileIds: Array.from(deletedP),
           weekends: mergedWeekends,

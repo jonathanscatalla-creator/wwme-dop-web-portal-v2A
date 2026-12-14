@@ -29,7 +29,6 @@ import {
   isMandateCurrentlyActive,
 } from '@/lib/leadership-seed';
 import { SEED_WEEKENDS } from '@/lib/seed-data';
-import { formatCoupleName } from '@/lib/formatters';
 import {
   formatProfileDirectoryName,
   formatWeekendName,
@@ -282,7 +281,7 @@ export function GlobalTagPopupHost() {
       }
 
       // Fallback profile modal for candidates / external presenters / classmates
-      const name = formatCoupleName(entry.displayName) || 'Community Member';
+      const name = entry.displayName || 'Community Member';
       const normName = normalizeKey(name);
       const presentedMatches = weekendTeams.filter(
         (wt) => normalizeKey(wt.coupleOrPriestName) === normName
@@ -364,9 +363,8 @@ export function GlobalTagPopupHost() {
       const targetMandate: EcclesialMandate | undefined = entry.mandateId
         ? ecclesialMandates.find((m) => m.id === entry.mandateId)
         : undefined;
-      const leaderName = formatCoupleName(
-        entry.displayName || targetMandate?.leaderDisplayName || 'Servant Leader'
-      );
+      const leaderName =
+        entry.displayName || targetMandate?.leaderDisplayName || 'Servant Leader';
       const normLeader = normalizeKey(leaderName);
       const leaderMandates = ecclesialMandates
         .filter(

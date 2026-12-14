@@ -1,17 +1,16 @@
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import { formatCoupleName as formatCoupleNameGlobal } from '@/lib/formatters';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatCoupleName(
-  husbandOrName?: string | null,
-  wife?: string | null,
-  surname?: string | null
-): string {
-  return formatCoupleNameGlobal(husbandOrName, wife, surname);
+export function formatCoupleName(husband: string, wife: string): string {
+  const h = (husband ?? '').trim();
+  const w = (wife ?? '').trim();
+  if (!w) return h;
+  if (!h) return w;
+  return `${h}❤️${w}`;
 }
 
 function normalizeFuzzy(str: string): string {
@@ -269,7 +268,7 @@ export function formatCoupleDisplayName(input: {
 
   if (hLast && wLast) {
     if (hLast.toLowerCase() === wLast.toLowerCase()) {
-      return `${hName} ❤️ ${wName} ${hLast}`;
+      return `${hName}❤️${wName} ${hLast}`;
     }
     return `${hName} ${hLast} ❤️ ${wName} ${wLast}`;
   }
@@ -279,7 +278,7 @@ export function formatCoupleDisplayName(input: {
   if (!hLast && wLast) {
     return `${hName} ❤️ ${wName} ${wLast}`;
   }
-  return `${hName} ❤️ ${wName}`;
+  return `${hName}❤️${wName}`;
 }
 
 /**
@@ -335,7 +334,7 @@ export function formatProfileDirectoryName(profile: {
       wifeLastName: profile.wifeLastName,
     });
   }
-  return formatCoupleNameGlobal(profile.displayName);
+  return profile.displayName;
 }
 
 /**
@@ -362,7 +361,7 @@ export function formatNametagLines(profile: {
       ? { primary: wName.toUpperCase(), secondary: `of †${hName}` }
       : { primary: hName.toUpperCase(), secondary: `of †${wName}` };
   }
-  return { primary: formatCoupleNameGlobal(profile.displayName), secondary: '' };
+  return { primary: profile.displayName, secondary: '' };
 }
 
 /**

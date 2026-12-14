@@ -185,22 +185,22 @@ function MemberEventsCalendarModalBody({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-3 sm:p-4 lg:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-0 sm:p-4 lg:p-5"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="WWME DOP Events Month Calendar"
     >
       <div
-        className="relative flex w-[calc(100vw-1.5rem)] sm:w-full max-w-6xl max-h-[90svh] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="relative flex w-full h-svh sm:h-auto max-w-6xl sm:max-h-[92svh] flex-col overflow-hidden rounded-none sm:rounded-2xl border-0 sm:border border-slate-200 bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Bar */}
-        <div className="relative shrink-0 flex flex-wrap items-start justify-between gap-2.5 sm:gap-3 border-b border-slate-200 bg-gradient-to-r from-[#00A3AD]/10 via-white to-[#CB333B]/10 pl-4 pr-14 py-3.5 sm:pl-6 sm:pr-16">
+        <div className="relative flex flex-wrap items-start justify-between gap-2.5 sm:gap-3 border-b border-slate-200 bg-gradient-to-r from-[#00A3AD]/10 via-white to-[#CB333B]/10 pl-3.5 pr-16 py-3 sm:pl-6 sm:pr-16 safe-pt">
           <button
             type="button"
             onClick={onClose}
-            className="absolute right-2.5 top-2.5 sm:right-4 sm:top-3 z-10 inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 hover:text-[#CB333B]"
+            className="absolute right-3 top-3 sm:right-4 sm:top-3 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 hover:text-[#CB333B]"
             aria-label="Close calendar"
           >
             <X className="h-5 w-5" />
@@ -211,8 +211,8 @@ function MemberEventsCalendarModalBody({
               <CalendarIcon className="h-4.5 w-4.5" />
             </div>
             <div className="min-w-0">
-              <h2 className="font-heading text-sm font-medium lowercase text-[#53565A] sm:text-base truncate">
-                wwme dop community calendar
+              <h2 className="font-heading text-sm font-semibold text-[#53565A] sm:text-base truncate">
+                WWME DOP Community Calendar
               </h2>
               <p className="hidden sm:block text-[11px] text-slate-500">
                 Includes 1:30 PM Pre-Salubong Enrichments, 3:30 PM Grand Salubong &amp; Community Gatherings
@@ -221,22 +221,22 @@ function MemberEventsCalendarModalBody({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="inline-flex items-center rounded-full border border-slate-200 bg-white p-0.5 shadow-2xs">
+            <div className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5 shadow-2xs">
               <button
                 type="button"
                 onClick={() => setCurrentMonth((m) => subMonths(m, 1))}
-                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full text-slate-600 hover:bg-slate-100"
+                className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100"
                 aria-label="Previous Month"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
-              <span className="min-w-[100px] sm:min-w-[126px] text-center text-xs font-semibold text-[#53565A] whitespace-nowrap">
+              <span className="min-w-[104px] sm:min-w-[126px] text-center text-xs font-semibold text-[#53565A]">
                 {format(currentMonth, 'MMM yyyy')}
               </span>
               <button
                 type="button"
                 onClick={() => setCurrentMonth((m) => addMonths(m, 1))}
-                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full text-slate-600 hover:bg-slate-100"
+                className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100"
                 aria-label="Next Month"
               >
                 <ChevronRight className="h-4 w-4" />

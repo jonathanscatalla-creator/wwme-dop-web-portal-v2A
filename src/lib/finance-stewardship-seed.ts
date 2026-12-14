@@ -383,7 +383,7 @@ export const SEED_FINANCE_CHECKBOOK: FinanceCheckbookSummary = {
   bankAccountLabel: 'BPI Parañaque — WWME DOP Stewardship Account (Checking)',
   openingBankBalancePhp: 142500,
   lastReconciledDate: '2026-08-20',
-  lastReconciledBy: 'Ramon ❤️ Cely Villanueva (Finance Couple)',
+  lastReconciledBy: 'Ramon & Cely Villanueva (Finance Couple)',
   outstandingChecksPhp: 8500,
   checkbookCustodian: 'Pillar 4 Finance Couple (Dual-Signatory with ZET Couple)',
 };
@@ -532,7 +532,7 @@ export const SEED_MONTHLY_RECONCILIATIONS: MonthlyAccountReconciliation[] = [
     variancePhp: 0,
     note: 'Matched against July 2026 BPI checking statement (NET interdependence remittance cleared).',
     reconciledAt: '2026-08-03T10:15:00.000Z',
-    reconciledByName: 'Ramon ❤️ Cely Villanueva',
+    reconciledByName: 'Ramon & Cely Villanueva',
     reconciledByRole: 'Pillar 4 Finance Couple',
   },
   {
@@ -547,7 +547,7 @@ export const SEED_MONTHLY_RECONCILIATIONS: MonthlyAccountReconciliation[] = [
     variancePhp: 0,
     note: 'Verified against July 2026 GCash chapter wallet statement.',
     reconciledAt: '2026-08-03T10:25:00.000Z',
-    reconciledByName: 'Ramon ❤️ Cely Villanueva',
+    reconciledByName: 'Ramon & Cely Villanueva',
     reconciledByRole: 'Pillar 4 Finance Couple',
   },
   {
@@ -562,7 +562,7 @@ export const SEED_MONTHLY_RECONCILIATIONS: MonthlyAccountReconciliation[] = [
     variancePhp: 0,
     note: 'Physical cash envelope counted by Finance Couple.',
     reconciledAt: '2026-08-03T10:35:00.000Z',
-    reconciledByName: 'Ramon ❤️ Cely Villanueva',
+    reconciledByName: 'Ramon & Cely Villanueva',
     reconciledByRole: 'Pillar 4 Finance Couple',
   },
 ];

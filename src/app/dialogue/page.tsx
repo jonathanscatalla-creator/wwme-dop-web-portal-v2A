@@ -7,8 +7,6 @@ import { useCommunioStore } from '@/store/useCommunioStore';
 import { useFirebaseAuth } from '@/components/providers/FirebaseProvider';
 import { getPortalHomeRoute } from '@/lib/entry-mode';
 import { detectDefaultDialogueVocation } from '@/lib/dialogue-questions';
-import { BYPASS_AUTH_FOR_TESTING, isZetSuperAdminRole } from '@/lib/testing-auth';
-import { formatCoupleName } from '@/lib/formatters';
 
 /**
  * Distraction-Free Standalone 10/10 Dialogue "Sacred Space" View (`/dialogue`).
@@ -18,25 +16,15 @@ import { formatCoupleName } from '@/lib/formatters';
  */
 export default function StandaloneDialoguePage() {
   const activeRole = useCommunioStore((s) => s.activeRole);
-  const authenticatedRole = useCommunioStore((s) => s.authenticatedRole);
   const communityProfiles = useCommunioStore((s) => s.communityProfiles);
   const claimedProfileId = useCommunioStore((s) => s.claimedProfileId);
-  const testingProfileOverride = useCommunioStore((s) => s.testingProfileOverride);
-  const testingRolePresetId = useCommunioStore((s) => s.testingRolePresetId);
   const { portalUser } = useFirebaseAuth();
 
-  const canUseTestingOverride =
-    BYPASS_AUTH_FOR_TESTING || isZetSuperAdminRole(authenticatedRole);
-  const myProfile =
-    (canUseTestingOverride && testingProfileOverride) ||
-    communityProfiles.find((p) => p.id === claimedProfileId) ||
-    null;
-  const vocation = detectDefaultDialogueVocation(myProfile, activeRole, testingRolePresetId);
+  const myProfile = communityProfiles.find((p) => p.id === claimedProfileId) ?? null;
+  const vocation = detectDefaultDialogueVocation(myProfile, activeRole);
   const portalHomeRoute = getPortalHomeRoute(activeRole);
 
-  const greetingName = formatCoupleName(
-    myProfile?.displayName?.trim() || portalUser?.displayName?.trim() || ''
-  );
+  const greetingName = myProfile?.displayName?.trim() || portalUser?.displayName?.trim() || '';
 
   return (
     <div className="flex min-h-svh flex-col overflow-x-clip bg-[#FAFAF8] text-[#53565A]">
@@ -69,9 +57,7 @@ export default function StandaloneDialoguePage() {
           {/* Calm header */}
           <div className="space-y-1.5 text-center">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#CB333B]/80">
-              {vocation === 'religious'
-                ? 'Sacred Space • For Priests & Religious'
-                : 'Sacred Space • For Couples'}
+              Sacred Space · Daily 10/10
             </p>
             <h1 className="font-heading text-2xl font-medium lowercase tracking-tight text-[#53565A] sm:text-3xl">
               tonight&apos;s 10/10 dialogue

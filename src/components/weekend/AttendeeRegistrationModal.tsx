@@ -720,7 +720,7 @@ export function AttendeeRegistrationModal(props: AttendeeRegistrationModalProps)
       : registration?.applicantType === 'priest'
         ? registration.husbandName
         : registration?.wifeName
-          ? `${registration.husbandName} ❤️ ${registration.wifeName}`
+          ? `${registration.husbandName} & ${registration.wifeName}`
           : registration?.husbandName || 'Attendee Registration';
 
   return (

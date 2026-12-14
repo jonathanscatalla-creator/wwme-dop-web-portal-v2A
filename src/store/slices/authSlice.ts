@@ -2,13 +2,6 @@
 // WWME DOP Web Portal V2 — Authentication, Session, RBAC Role Switching & Localization Slice
 // =============================================================================
 import type { StateCreator } from 'zustand';
-import {
-  BYPASS_AUTH_FOR_TESTING,
-  buildTestingProfileForPreset,
-  getTestingRolePreset,
-  isZetSuperAdminRole,
-  type TestingRolePresetId,
-} from '@/lib/testing-auth';
 import type {
   BoardAccountClaim,
   BoardActionItem,
@@ -192,78 +185,23 @@ import {
   type CommunioState,
 } from './storeHelpers';
 
-export type AuthSliceKeys = 'authenticatedRole' | 'activeRole' | 'setActiveRole' | 'resetActiveRoleToAuthenticated' | 'testingRolePresetId' | 'testingProfileOverride' | 'selectTestingRolePreset' | 'isAuthenticated' | 'authEmail' | 'isProfileCompleted' | 'registeredAccounts' | 'setAuthenticatedSession' | 'verifyLocalRegisteredAccount' | 'logout' | 'activeDialect' | 'setActiveDialect' | 'completeFirstTimeZetSetup' | 'claimedProfileId' | 'setClaimedProfileId' | 'resetDemoData';
+export type AuthSliceKeys = 'authenticatedRole' | 'activeRole' | 'setActiveRole' | 'resetActiveRoleToAuthenticated' | 'isAuthenticated' | 'authEmail' | 'isProfileCompleted' | 'registeredAccounts' | 'setAuthenticatedSession' | 'verifyLocalRegisteredAccount' | 'logout' | 'activeDialect' | 'setActiveDialect' | 'completeFirstTimeZetSetup' | 'claimedProfileId' | 'setClaimedProfileId' | 'resetDemoData';
 export type AuthSlice = Pick<CommunioState, AuthSliceKeys>;
 
 export const createAuthSlice: StateCreator<CommunioState, [], [], AuthSlice> = (set, get) => ({
-      authenticatedRole: BYPASS_AUTH_FOR_TESTING ? 'zet_couple' : 'encountered_member',
-      activeRole: BYPASS_AUTH_FOR_TESTING ? 'zet_couple' : 'encountered_member',
+      authenticatedRole: 'zet_couple',
+      activeRole: 'zet_couple',
       setActiveRole: (role) => {
-        const authRole = get().authenticatedRole;
-        if (!BYPASS_AUTH_FOR_TESTING && !isZetSuperAdminRole(authRole)) {
-          const allowed = getSwitchableRolesForAuthenticatedRole(authRole);
-          if (!allowed.includes(role)) return;
-        }
+        const allowed = getSwitchableRolesForAuthenticatedRole(get().authenticatedRole);
+        if (!allowed.includes(role)) return;
         set({ activeRole: role });
       },
       resetActiveRoleToAuthenticated: () =>
-        set((state) => ({
-          activeRole: state.authenticatedRole,
-          testingRolePresetId:
-            state.authenticatedRole === 'zet_priest' ? 'zet_priest' : 'zet_couple',
-          testingProfileOverride: null,
-        })),
-
-      testingRolePresetId: 'zet_couple' as TestingRolePresetId,
-      testingProfileOverride: BYPASS_AUTH_FOR_TESTING
-        ? buildTestingProfileForPreset('zet_couple')
-        : null,
-      selectTestingRolePreset: (presetId) => {
-        const state = get();
-        const canUseTestRole =
-          BYPASS_AUTH_FOR_TESTING ||
-          (state.isAuthenticated && isZetSuperAdminRole(state.authenticatedRole));
-        if (!canUseTestRole) return;
-
-        const preset = getTestingRolePreset(presetId);
-
-        if (BYPASS_AUTH_FOR_TESTING) {
-          const testingProfile = buildTestingProfileForPreset(
-            preset.id,
-            state.communityProfiles
-          );
-          set({
-            testingRolePresetId: preset.id,
-            testingProfileOverride: testingProfile,
-            isAuthenticated: true,
-            authEmail: preset.email,
-            authenticatedRole: preset.role,
-            activeRole: preset.role,
-            claimedProfileId: testingProfile.id,
-          });
-          return;
-        }
-
-        // For logged-in ZET Super Admins: preserve their real authenticatedRole, authEmail,
-        // and claimedProfileId so they keep ZET super admin identity and can return anytime.
-        const isReturningToOwnZetRole =
-          (preset.id === 'zet_couple' && state.authenticatedRole === 'zet_couple') ||
-          (preset.id === 'zet_priest' && state.authenticatedRole === 'zet_priest');
-
-        const testingProfile = isReturningToOwnZetRole
-          ? null
-          : buildTestingProfileForPreset(preset.id, state.communityProfiles);
-
-        set({
-          testingRolePresetId: preset.id,
-          testingProfileOverride: testingProfile,
-          activeRole: preset.role,
-        });
-      },
+        set((state) => ({ activeRole: state.authenticatedRole })),
 
       // Auth Session & Master ZET Onboarding (Master ZET credentials verified strictly server-side via /api/auth/login)
-      isAuthenticated: BYPASS_AUTH_FOR_TESTING,
-      authEmail: BYPASS_AUTH_FOR_TESTING ? 'jonathanedenwwmedop@gmail.com' : '',
+      isAuthenticated: false,
+      authEmail: '',
       isProfileCompleted: true,
       registeredAccounts: [],
       setAuthenticatedSession: ({ email, role, profileId }) =>
@@ -272,8 +210,6 @@ export const createAuthSlice: StateCreator<CommunioState, [], [], AuthSlice> = (
           authEmail: email,
           authenticatedRole: role,
           activeRole: role,
-          testingRolePresetId: role === 'zet_priest' ? 'zet_priest' : 'zet_couple',
-          testingProfileOverride: null,
           claimedProfileId: profileId || null,
           communityProfiles: profileId
             ? state.communityProfiles.map((p) =>
@@ -364,8 +300,6 @@ export const createAuthSlice: StateCreator<CommunioState, [], [], AuthSlice> = (
           authEmail: '',
           activeRole: 'encountered_member',
           authenticatedRole: 'encountered_member',
-          testingRolePresetId: 'zet_couple',
-          testingProfileOverride: null,
           claimedProfileId: null,
           communityProfiles: state.communityProfiles.map(sanitizeProfileForPublic),
           registeredAccounts: [],
@@ -415,7 +349,7 @@ export const createAuthSlice: StateCreator<CommunioState, [], [], AuthSlice> = (
               : p
           ),
         })),
-      claimedProfileId: BYPASS_AUTH_FOR_TESTING ? 'cp-master-zet' : null,
+      claimedProfileId: 'cp-master-zet',
       setClaimedProfileId: (id) => set({ claimedProfileId: id }),
 
       resetDemoData: () =>

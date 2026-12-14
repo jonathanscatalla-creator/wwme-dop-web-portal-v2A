@@ -773,8 +773,6 @@ export interface CommunityProfile {
   preTeamStatus?: PreTeamStage;
 
   // AO 2019 Presenting Team Status & Talk Set Readiness (WWME DOP Teams Roster)
-  vocation?: 'couple' | 'priest' | 'religious';
-  hasWrittenTalks?: boolean;
   presentingTeamStatus?: 'active_dop' | 'active_bicol' | 'pre_team' | 'non_active';
   qualifiedTalkSets?: ('set_1' | 'set_2' | 'set_3')[];
   writingTalkSet?: 'set_1' | 'set_2' | 'set_3';

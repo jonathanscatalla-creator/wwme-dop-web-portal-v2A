@@ -664,7 +664,7 @@ function MemberRosterVerificationContent() {
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <h3 className="font-heading text-lg font-semibold text-[#53565A]">
-                        {formatProfileDirectoryName(p)}
+                        {p.displayName}
                       </h3>
                       <p className="text-xs text-[#53565A]/75">
                         {p.entityType === 'couple' ? 'Conjugal Entry' : 'Clergy / Religious'} • {p.homeParish}
@@ -676,7 +676,7 @@ function MemberRosterVerificationContent() {
                         kind: 'info',
                         category: 'pending vetting',
                         title: `Review: ${reviewerPillar}`,
-                        subtitle: formatProfileDirectoryName(p),
+                        subtitle: p.displayName,
                         summary: `This registration is queued for verification by ${reviewerPillar}.`,
                       }}
                     >

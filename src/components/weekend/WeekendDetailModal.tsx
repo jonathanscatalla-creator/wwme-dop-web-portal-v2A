@@ -23,7 +23,6 @@ import { RosterNameAutocomplete } from '@/components/weekend/RosterNameAutocompl
 import { WeekendFinancialReportModal } from '@/components/weekend/WeekendFinancialReportModal';
 import { EventPhotoGallery } from '@/components/photos/EventPhotoGallery';
 import { EntityTagButton } from '@/components/ui/EntityTagButton';
-import { formatCoupleName } from '@/lib/formatters';
 import { getWeekendFinancialPermissions } from '@/lib/weekend-financial-report';
 import { SEED_WEEKENDS } from '@/lib/seed-data';
 import {
@@ -32,6 +31,7 @@ import {
   formatWeekendName,
 } from '@/lib/utils';
 import { WEEKEND_MODE_META, resolveWeekendMode } from '@/lib/weekend-modes';
+import { syncWeekendMutationToSheet } from '@/lib/sheets-client-sync';
 import type {
   TeamRoleType,
   WeekendBatch,
@@ -358,6 +358,21 @@ function WeekendDetailModalBody({
       formState.presentingPriest,
       formState.presentingPriestPhone
     );
+    void syncWeekendMutationToSheet({
+      action: 'UPDATE',
+      weekend: {
+        ...weekend,
+        title: formState.title,
+        format: formState.format,
+        sheetStatus: formState.sheetStatus,
+        startDate: formState.startDate,
+        endDate: formState.endDate,
+        venueName: formState.venueName,
+        venueAddress: formState.venueAddress,
+        notes: nextNotes,
+        mode: formState.conductedMode,
+      },
+    });
     setIsEditing(false);
   };
 
@@ -454,22 +469,20 @@ function WeekendDetailModalBody({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4"
-      role="dialog"
-      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="relative flex w-[calc(100vw-1.5rem)] sm:w-full max-w-3xl max-h-[90svh] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Sticky Header */}
-        <div className="relative shrink-0 flex flex-wrap items-start justify-between gap-2.5 border-b border-slate-200 bg-gradient-to-r from-[#53565A]/8 via-white to-[#00A3AD]/10 pl-4 pr-14 py-3.5 sm:pl-5 sm:pr-16 sm:py-4">
+        <div className="sticky top-0 z-10 flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 bg-gradient-to-r from-[#53565A]/8 via-white to-[#00A3AD]/10 pl-5 pr-16 py-4">
           <button
             type="button"
             onClick={onClose}
             aria-label="Close Weekend details"
-            className="absolute right-2.5 top-2.5 sm:right-3.5 sm:top-3.5 z-10 inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-[#CB333B]"
+            className="absolute right-3.5 top-3.5 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-[#CB333B]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -608,10 +621,9 @@ function WeekendDetailModalBody({
           </div>
         </div>
 
-        {/* Scrollable Body */}
-        <div className="flex-1 min-w-0 overflow-x-clip overflow-y-auto overscroll-contain break-words safe-pb">
+        {/* Body */}
         {!isEditing ? (
-          <div className="space-y-5 p-4 sm:p-5 text-xs">
+          <div className="space-y-5 p-5 text-xs">
             {quickRevisionNotice && (
               <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
@@ -795,11 +807,11 @@ function WeekendDetailModalBody({
                               showChevron
                               target={{
                                 kind: 'profile',
-                                displayName: formatCoupleName(slot.name),
+                                displayName: slot.name,
                                 fallbackSubtitle: `${slot.label} • ${weekendCode}`,
                               }}
                             >
-                              {formatCoupleName(slot.name)}
+                              {slot.name}
                             </EntityTagButton>
                           ) : (
                             <span className="text-xs italic text-slate-400">Not yet assigned</span>
@@ -1031,11 +1043,11 @@ function WeekendDetailModalBody({
                                 target={{
                                   kind: 'profile',
                                   profileId: entry.participantId,
-                                  displayName: formatCoupleName(entry.participantName),
+                                  displayName: entry.participantName,
                                   fallbackSubtitle: `${entry.role} • ${weekendCode}`,
                                 }}
                               >
-                                {formatCoupleName(entry.participantName)}
+                                {entry.participantName}
                               </EntityTagButton>
                             </td>
                             <td className="py-2 px-3">
@@ -1044,7 +1056,7 @@ function WeekendDetailModalBody({
                                 target={{
                                   kind: 'profile',
                                   profileId: entry.participantId,
-                                  displayName: formatCoupleName(entry.participantName),
+                                  displayName: entry.participantName,
                                   fallbackSubtitle: `${entry.participantType} • ${entry.role}`,
                                 }}
                               >
@@ -1057,18 +1069,18 @@ function WeekendDetailModalBody({
                                 variant={entry.attendanceStatus === 'Cancelled' ? 'crimson' : 'emerald'}
                                 target={{
                                   kind: 'info',
-                                  title: `${formatCoupleName(entry.participantName)} — ${entry.attendanceStatus}`,
+                                  title: `${entry.participantName} — ${entry.attendanceStatus}`,
                                   category: 'Roster Assignment',
                                   accentStrip: 'teal',
-                                  summary: `${formatCoupleName(entry.participantName)} is listed as ${entry.role} (${entry.attendanceStatus}) for ${weekendCode}.`,
+                                  summary: `${entry.participantName} is listed as ${entry.role} (${entry.attendanceStatus}) for ${weekendCode}.`,
                                   tags: [
                                     {
-                                      label: formatCoupleName(entry.participantName),
+                                      label: entry.participantName,
                                       variant: 'red',
                                       target: {
                                         kind: 'profile',
                                         profileId: entry.participantId,
-                                        displayName: formatCoupleName(entry.participantName),
+                                        displayName: entry.participantName,
                                       },
                                     },
                                   ],
@@ -1391,7 +1403,7 @@ function WeekendDetailModalBody({
                     <option value="">Select couple or priest...</option>
                     {communityProfiles.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {formatCoupleName(p.displayName)} (
+                        {p.displayName} (
                         {p.entityType === 'clergy_religious' ? 'Priest/Religious' : 'Couple'})
                       </option>
                     ))}
@@ -1560,7 +1572,6 @@ function WeekendDetailModalBody({
             </div>
           </form>
         )}
-        </div>
       </div>
 
       <WeekendFinancialReportModal

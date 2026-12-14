@@ -647,7 +647,7 @@ export function PillarFlaggedEffortsStrip({
                     {scopedData.referrals.slice(0, 5).map((ref) => {
                       const prospectLabel =
                         ref.prospectType === 'couple'
-                          ? `${ref.husbandName ?? ''} ❤️ ${ref.wifeName ?? ''}`
+                          ? `${ref.husbandName ?? ''} & ${ref.wifeName ?? ''}`
                           : ref.clergyName ?? 'Priest / Religious';
                       return (
                         <div

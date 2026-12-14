@@ -236,7 +236,7 @@ const FirebaseAuthContext = createContext<FirebaseAuthContextValue>({
   firebaseUser: null,
   portalUser: null,
   authReady: false,
-  defaultEntryMode: 'portal',
+  defaultEntryMode: 'ask',
   updateDefaultEntryMode: async () => {},
   dqMode: 'feast_365',
   dqJourneyDay: 1,
@@ -366,44 +366,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
           queryClient.removeQueries({ queryKey: FIRESTORE_QUERY_KEYS.all });
         }
         setPortalUser(null);
-
-        // Restore verified server-signed HttpOnly portal session (e.g. Master ZET password login)
-        try {
-          const res = await fetch('/api/auth/session', {
-            credentials: 'same-origin',
-            cache: 'no-store',
-          });
-          if (active && res.ok) {
-            const data = (await res.json()) as {
-              ok?: boolean;
-              authenticated?: boolean;
-              session?: {
-                email?: string;
-                role?: UserRole;
-                profileId?: string | null;
-              } | null;
-            };
-            if (data.ok && data.authenticated && data.session?.email && data.session?.role) {
-              const store = useCommunioStore.getState();
-              if (
-                !store.isAuthenticated ||
-                store.authEmail.toLowerCase() !== data.session.email.toLowerCase()
-              ) {
-                store.setAuthenticatedSession({
-                  email: data.session.email,
-                  role: data.session.role,
-                  profileId: data.session.profileId ?? null,
-                });
-              }
-            }
-          }
-        } catch {
-          // Ignore network errors while checking cookie session
-        }
-
-        if (active) {
-          setAuthReady(true);
-        }
+        setAuthReady(true);
         return;
       }
 

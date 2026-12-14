@@ -40,7 +40,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={montserrat.variable} suppressHydrationWarning>
-      <body className="min-h-svh min-w-0 overflow-x-clip break-words bg-[#FAF9F6] font-sans font-normal text-[#53565A] antialiased">
+      <body className="min-h-svh min-w-0 overflow-x-clip break-words bg-[#FAF9F6] font-montserrat-light text-[#53565A] antialiased">
         <AppProviders>
           <Suspense fallback={<div className="min-h-svh bg-[#FAF9F6]" />}>
             <AppShell>{children}</AppShell>
