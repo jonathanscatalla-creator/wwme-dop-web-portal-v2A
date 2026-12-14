@@ -21,13 +21,14 @@ export default function StandaloneDialoguePage() {
   const communityProfiles = useCommunioStore((s) => s.communityProfiles);
   const claimedProfileId = useCommunioStore((s) => s.claimedProfileId);
   const testingProfileOverride = useCommunioStore((s) => s.testingProfileOverride);
+  const testingRolePresetId = useCommunioStore((s) => s.testingRolePresetId);
   const { portalUser } = useFirebaseAuth();
 
   const myProfile =
     (BYPASS_AUTH_FOR_TESTING && testingProfileOverride) ||
     communityProfiles.find((p) => p.id === claimedProfileId) ||
     null;
-  const vocation = detectDefaultDialogueVocation(myProfile, activeRole);
+  const vocation = detectDefaultDialogueVocation(myProfile, activeRole, testingRolePresetId);
   const portalHomeRoute = getPortalHomeRoute(activeRole);
 
   const greetingName = formatCoupleName(
@@ -65,7 +66,9 @@ export default function StandaloneDialoguePage() {
           {/* Calm header */}
           <div className="space-y-1.5 text-center">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#CB333B]/80">
-              Sacred Space · Daily 10/10
+              {vocation === 'religious'
+                ? 'Sacred Space • For Priests & Religious'
+                : 'Sacred Space • For Couples'}
             </p>
             <h1 className="font-heading text-2xl font-medium lowercase tracking-tight text-[#53565A] sm:text-3xl">
               tonight&apos;s 10/10 dialogue

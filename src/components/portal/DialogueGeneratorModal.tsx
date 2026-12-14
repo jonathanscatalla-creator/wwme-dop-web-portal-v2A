@@ -6,9 +6,8 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Church,
   Copy,
-  Heart,
+  Globe2,
   History,
   Info,
   Pause,
@@ -21,6 +20,8 @@ import {
 import { Button } from '@/components/ui/primitives';
 import { EntityTagButton } from '@/components/ui/EntityTagButton';
 import { UniversalCardModal } from '@/components/ui/UniversalCardModal';
+import { SUPPORTED_DIALECTS } from '@/lib/i18n/dialects';
+import type { SupportedDialect } from '@/types/communio';
 import {
   NINETY_DAY_ABBREVIATIONS,
   NINETY_DAY_GUARANTEE_QUESTIONS,
@@ -89,8 +90,9 @@ interface DialogueGeneratorModalProps {
   resolvedFeast: ResolvedLiturgicalDay;
   feastQuestionText: string;
   vocation: DialogueVocation;
-  onSwitchVocation: (v: DialogueVocation) => void;
   isWidowed: boolean;
+  activeDialect: SupportedDialect;
+  onChangeDialect: (dialect: SupportedDialect) => void;
   aspectLabels: Record<string, string>;
   selectedAspect: string;
   onSelectAspect: (aspect: string) => void;
@@ -132,8 +134,9 @@ export function DialogueGeneratorModal({
   resolvedFeast,
   feastQuestionText,
   vocation,
-  onSwitchVocation,
   isWidowed,
+  activeDialect,
+  onChangeDialect,
   aspectLabels,
   selectedAspect,
   onSelectAspect,
@@ -188,8 +191,10 @@ export function DialogueGeneratorModal({
       }
       entityCategory={
         vocation === 'couple'
-          ? '10/10 Daily Dialogue Focus · For Couples'
-          : '10/10 Daily Dialogue Focus · For Priests & Religious'
+          ? 'Sacred Space • For Couples'
+          : isWidowed
+            ? 'Sacred Space • Personal & Scripture'
+            : 'Sacred Space • For Priests & Religious'
       }
       title={dqHeading}
       subtitle={
@@ -199,44 +204,31 @@ export function DialogueGeneratorModal({
       }
       maxWidthClass="max-w-3xl"
     >
-      <div className="space-y-5">
-        {/* Universal Vocation Mode Switcher (Always 1 Row) */}
+      <div className="space-y-4">
+        {/* Compact Top Bar: WEDS Rhythm + 5-Dialect Selector (No Manual Vocation Toggle) */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex w-full sm:w-auto items-center gap-1 rounded-xl border border-gray-200 bg-[#FAFAF8] p-1">
-            <button
-              type="button"
-              onClick={() => onSwitchVocation('couple')}
-              className={`inline-flex flex-1 sm:flex-none min-h-[44px] sm:min-h-[38px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
-                vocation === 'couple'
-                  ? 'bg-[#CB333B] text-white shadow-2xs'
-                  : 'text-[#53565A] hover:text-[#CB333B]'
-              }`}
-            >
-              <Heart className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">For Couples</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onSwitchVocation('religious')}
-              className={`inline-flex flex-1 sm:flex-none min-h-[44px] sm:min-h-[38px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
-                vocation === 'religious'
-                  ? 'bg-[#00A3AD] text-white shadow-2xs'
-                  : 'text-[#53565A] hover:text-[#007a82]'
-              }`}
-            >
-              <Church className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">
-                {isWidowed ? 'Personal & Scripture' : 'Priests & Religious'}
-              </span>
-            </button>
-          </div>
-
-          <span className="text-xs font-montserrat-light text-[#53565A]/75">
+          <span className="text-xs font-normal text-[#53565A]/80">
             WEDS · Write · Exchange · Dialogue · Share
           </span>
+
+          <div className="flex items-center gap-1.5">
+            <Globe2 className="h-3.5 w-3.5 shrink-0 text-[#53565A]/65" aria-hidden="true" />
+            <select
+              aria-label="Select Dialogue Question Dialect"
+              value={activeDialect}
+              onChange={(e) => onChangeDialect(e.target.value as SupportedDialect)}
+              className="min-h-[44px] sm:min-h-[36px] cursor-pointer rounded-lg border border-gray-200 bg-[#FAFAF8] px-2.5 text-xs font-semibold text-[#53565A] focus:border-[#CB333B] focus:outline-none"
+            >
+              {SUPPORTED_DIALECTS.map((d) => (
+                <option key={d.code} value={d.code}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        {/* 3-Mode Switcher (Random Prompt | 90-Day Journey | 365-Day Feast Companion) */}
+        {/* 3-Mode Switcher (365-Day Feast | 90-Day Journey | Random) */}
         <div
           role="tablist"
           aria-label="Dialogue Question Generator Mode"

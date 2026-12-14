@@ -942,7 +942,7 @@ export function Pillar2TeamsDashboard({ myProfile }: Pillar2TeamsDashboardProps)
           {quickOperationsStrip}
 
           {/* Bottom Anchor Widget: Daily 10/10 Dialogue Question (Above the Fold) */}
-          <DailyDialogueGeneratorCard compactOnPhone />
+          <DailyDialogueGeneratorCard myProfile={myProfile} compactOnPhone />
 
           {/* Below-the-fold Presenting Teams Roster & Sustain Card */}
           <div className="space-y-4 pt-1">
@@ -967,7 +967,11 @@ export function Pillar2TeamsDashboard({ myProfile }: Pillar2TeamsDashboardProps)
             {/* MIDDLE ZONE: 1 Pillar Wide × 2 Pillars Tall Daily 10/10 DQ Widget */}
             <div className="min-w-0 lg:col-span-1 flex flex-col">
               <div className="h-full flex-1 flex flex-col [&>*]:h-full [&>*]:flex-1">
-                <DailyDialogueGeneratorCard compactOnPhone={false} borderlessDesktop={false} />
+                <DailyDialogueGeneratorCard
+                  myProfile={myProfile}
+                  compactOnPhone={false}
+                  borderlessDesktop={false}
+                />
               </div>
             </div>
 
