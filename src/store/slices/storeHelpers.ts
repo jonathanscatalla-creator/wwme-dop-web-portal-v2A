@@ -1277,7 +1277,21 @@ export type HubModalId =
   | 'add_pre_team'
   | 'assign_workshopper'
   | 'rookie_tracker'
-  | 'sustain_weekend';
+  | 'sustain_weekend'
+  // Pillar 3 — Community Life Modals
+  | 'love_circles'
+  | 'add_love_circle'
+  | 'bridging_welcome'
+  | 'pastoral_care'
+  | 'roster_photos'
+  | 'upload_photo'
+  // Pillar 4 — Structure & Finance Modals
+  | 'secretariat_claims'
+  | 'governance_care'
+  | 'audit_retention'
+  | 'finance_ledger'
+  | 'log_transaction'
+  | 'issue_claim_link';
 
 
 

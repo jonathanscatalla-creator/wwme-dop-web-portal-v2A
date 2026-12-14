@@ -32,6 +32,8 @@ import { DailyDialogueGeneratorCard } from '@/components/portal/DailyDialogueGen
 import { UnifiedMemberPortalView } from '@/components/portal/UnifiedMemberPortalView';
 import { Pillar1OperationalDashboard } from '@/components/hub/Pillar1OperationalDashboard';
 import { Pillar2TeamsDashboard } from '@/components/hub/Pillar2TeamsDashboard';
+import { Pillar3CommunityDashboard } from '@/components/hub/Pillar3CommunityDashboard';
+import { Pillar4StructureDashboard } from '@/components/hub/Pillar4StructureDashboard';
 import { SustainWeekendCard } from '@/components/SustainWeekendCard';
 import { AdaptiveWidgetCard } from '@/components/AdaptiveWidgetCard';
 import {
@@ -46,6 +48,7 @@ import { SEED_WEEKENDS } from '@/lib/seed-data';
 import {
   canAccessConfidentialVault,
   getAccessTier,
+  isStructureRole,
   ROLE_METADATA,
 } from '@/lib/rbac';
 import {
@@ -2084,6 +2087,18 @@ export function BentoHubDashboard() {
   // across Phone Portrait, Tablet Portrait, Tablet Landscape, and Desktop.
   if (activeRole === 'pillar_teams') {
     return <Pillar2TeamsDashboard myProfile={myProfile} />;
+  }
+
+  // Pillar 3 (Community Life) renders its own dedicated Bento Workspace
+  // across Phone Portrait, Tablet Portrait, Tablet Landscape, and Desktop.
+  if (activeRole === 'pillar_community') {
+    return <Pillar3CommunityDashboard myProfile={myProfile} />;
+  }
+
+  // Pillar 4 (Structure & Finance — all portfolios) renders its own dedicated
+  // Bento Workspace across Phone Portrait, Tablet Portrait, Tablet Landscape, and Desktop.
+  if (isStructureRole(activeRole)) {
+    return <Pillar4StructureDashboard myProfile={myProfile} />;
   }
 
   const formattedWelcomeName = myProfile
