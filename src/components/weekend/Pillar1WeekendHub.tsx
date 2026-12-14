@@ -90,6 +90,10 @@ import {
   extractCandidateFirstNamesOnly,
   matchPrayerCoupleOfferInFirestore,
 } from '@/lib/sustain-weekend-sync';
+import {
+  syncRegistrationModalToSheet,
+  syncWeekendMutationToSheet,
+} from '@/lib/sheets-client-sync';
 import { computeWeekendFeeHandoffSummary } from '@/lib/finance-stewardship-seed';
 import {
   cn,
@@ -808,6 +812,12 @@ export function Pillar1WeekendHub({ routeWeekendId }: { routeWeekendId?: string 
         // Optimistic local state preserved if offline or rules pending
       }
     }
+    void syncRegistrationModalToSheet({
+      weekend: activeWeekend,
+      registration: updated,
+      actorEmail: firebaseUser?.email,
+      googleAccessToken,
+    });
     flashNotice('Attendee registration saved.');
   }
 
@@ -1378,6 +1388,12 @@ export function Pillar1WeekendHub({ routeWeekendId }: { routeWeekendId?: string 
         // Store state already updated
       }
     }
+    void syncWeekendMutationToSheet({
+      action: 'UPDATE',
+      weekend: updatedWeekend,
+      actorEmail: firebaseUser?.email,
+      googleAccessToken,
+    });
     flashNotice('Weekend info and team assignments saved.');
   }
 

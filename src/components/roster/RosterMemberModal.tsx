@@ -6,6 +6,7 @@ import { Button, Input } from '@/components/ui/primitives';
 import { PhoneInputWithCountryCode } from '@/components/ui/PhoneInputWithCountryCode';
 import { ProfileWeekendsServedEditor } from '@/components/profiles/ProfileWeekendsServedEditor';
 import { useCommunioStore } from '@/store/useCommunioStore';
+import { syncRosterMutationToSheet } from '@/lib/sheets-client-sync';
 import {
   formatCoupleDisplayName,
   formatClergyDisplayName,
@@ -174,6 +175,10 @@ function RosterMemberModalBody({
       };
       if (editingProfile) {
         updateCommunityProfile(editingProfile.id, payload);
+        void syncRosterMutationToSheet({
+          action: 'UPDATE',
+          profile: { ...editingProfile, ...payload, id: editingProfile.id },
+        });
         onSubmittedForApproval?.(
           `Saved changes to ${displayName} — synced across the Community Roster, linked Weekends, and Change History.`
         );
@@ -231,6 +236,10 @@ function RosterMemberModalBody({
       };
       if (editingProfile) {
         updateCommunityProfile(editingProfile.id, payload);
+        void syncRosterMutationToSheet({
+          action: 'UPDATE',
+          profile: { ...editingProfile, ...payload, id: editingProfile.id },
+        });
         onSubmittedForApproval?.(
           `Saved changes to ${displayName} — synced across the Community Roster, linked Weekends, and Change History.`
         );

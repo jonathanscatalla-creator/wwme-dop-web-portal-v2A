@@ -55,7 +55,7 @@ All 24 top-level Firestore collections + nested subcollections match V1 (`firest
 ### Spreadsheet IDs & Tabs (`src/lib/google-sheets-server.ts`)
 | Spreadsheet | ID | Tabs & Purpose | `valueInputOption` & Sanitization |
 |---|---|---|---|
-| **WWME DOP Master Directory** (Active Target) | `1tC1xQafdNBzkeD7PRVjUK5OjXYob3QVsbBBuv4rfCM8` | `Form responses 1` (22-col `/apply` export), `Couples Directory`, `Priests & Religious`, `Weekends`, `Weekend_Rosters`, `Couple_Registrations`, `Clergy_Registrations`, `Audit_Logs` | `USER_ENTERED` on `Form responses 1`, `Couple_Registrations`, `Clergy_Registrations` with [`sanitizeUserEnteredCellValue`](src/lib/google-sheets-server.ts) blocking leading `=`, `+`, `-`, `@` formula injection and preserving `09xx` leading zeros; `RAW` on internal ledger/directory tabs |
+| **WWME DOP Master Directory** (Active Target) | `1tC1xQafdNBzkeD7PRVjUK5OjXYob3QVsbBBuv4rfCM8` | `Form responses 1` (22-col `/apply` & `AttendeeRegistrationModal` upsert), `Couples Directory`, `Priests & Religious`, `Weekends`, `Weekend_Rosters`, `Couple_Registrations`, `Clergy_Registrations`, `Audit_Logs` | `USER_ENTERED` on `Form responses 1`, `Couple_Registrations`, `Clergy_Registrations` with [`sanitizeUserEnteredCellValue`](src/lib/google-sheets-server.ts) blocking leading `=`, `+`, `-`, `@` formula injection and preserving `09xx` leading zeros; `PUT B{row}:V{row}` in-place upsert on modal edits via [`syncRegistrationModalToSheet`](src/lib/sheets-client-sync.ts) |
 | **Legacy 2026–2028 Responses Sheet** (Retired) | `1s5fwHXHgq70BkTBZxhXl1HvYj-Wfiik6Bot4LRtwZbM` | No longer written to (consolidated into Master Directory `Form responses 1` to match native Google Forms rows) | N/A |
 
 ### Environment Variables (`.env.example`)

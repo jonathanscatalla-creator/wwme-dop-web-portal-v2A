@@ -1345,6 +1345,7 @@ export async function readCommunityProfilesFromSheet(
 
 export interface GoogleFormsRegistrationRow {
   id: string;
+  sheetRowNumber?: number;
   submittedAt: string;
   consentGiven: boolean;
   registeredBy: string;
@@ -1519,6 +1520,7 @@ export async function readGoogleFormsRegistrationsFromSheet(
 
     rows.push({
       id: `gforms-${i + 2}-${slug || 'row'}`,
+      sheetRowNumber: i + 2,
       submittedAt,
       consentGiven: Boolean(consentText),
       registeredBy: registeredBy || husbandName || wifeName || 'Google Forms Applicant',
@@ -1557,9 +1559,11 @@ export interface FormsRegistrationAppendItem {
  */
 export async function appendPortalRegistrationsToFormsSheet(
   items: FormsRegistrationAppendItem[],
-  accessToken?: string | null
+  accessToken?: string | null,
+  options?: { upsertExisting?: boolean }
 ): Promise<{
   appendedCount: number;
+  updatedCount?: number;
   skippedDuplicates: number;
   accessDenied: boolean;
   httpStatus?: number;
@@ -1572,6 +1576,7 @@ export async function appendPortalRegistrationsToFormsSheet(
   if (!existing.configured || existing.accessDenied) {
     return {
       appendedCount: 0,
+      updatedCount: 0,
       skippedDuplicates: 0,
       accessDenied: Boolean(existing.accessDenied),
       httpStatus: existing.httpStatus,
@@ -1582,76 +1587,102 @@ export async function appendPortalRegistrationsToFormsSheet(
   }
 
   const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  const seenScopedKeys = new Set<string>();
-  const seenUnscopedKeys = new Set<string>();
-  const seenAnyNameKeys = new Set<string>();
+  const seenScopedRow = new Map<string, number>();
+  const seenUnscopedRow = new Map<string, number>();
+  const seenAnyNameRow = new Map<string, number>();
 
   for (const row of existing.rows) {
     const nameKey = norm(`${row.husbandName} ${row.wifeName}`);
-    if (!nameKey) continue;
-    seenAnyNameKeys.add(nameKey);
+    if (!nameKey || !row.sheetRowNumber) continue;
+    seenAnyNameRow.set(nameKey, row.sheetRowNumber);
     if (row.scheduleYearMonth) {
-      seenScopedKeys.add(`${row.scheduleYearMonth}::${nameKey}`);
+      seenScopedRow.set(`${row.scheduleYearMonth}::${nameKey}`, row.sheetRowNumber);
     } else {
-      seenUnscopedKeys.add(nameKey);
+      seenUnscopedRow.set(nameKey, row.sheetRowNumber);
     }
   }
 
   const rowsToAppend: string[][] = [];
+  const rowsToUpdate: Array<{ rowNumber: number; values: string[] }> = [];
   let skippedDuplicates = 0;
 
   for (const item of items) {
     if (!Array.isArray(item.formsRowValues) || item.formsRowValues.length === 0) continue;
     const nameKey = norm(`${item.husbandName} ${item.wifeName ?? ''}`);
     const ym = item.scheduleYearMonth?.trim() || '';
-    const isDuplicate = nameKey
+    const existingRowNumber = nameKey
       ? ym
-        ? seenScopedKeys.has(`${ym}::${nameKey}`) || seenUnscopedKeys.has(nameKey)
-        : seenAnyNameKeys.has(nameKey)
-      : false;
+        ? seenScopedRow.get(`${ym}::${nameKey}`) ?? seenUnscopedRow.get(nameKey)
+        : seenAnyNameRow.get(nameKey)
+      : undefined;
 
-    if (isDuplicate) {
-      skippedDuplicates += 1;
+    const padded = item.formsRowValues
+      .slice(0, 22)
+      .map((v, idx) => sanitizeUserEnteredCellValue(v, idx === 0));
+    while (padded.length < 22) padded.push('');
+
+    if (existingRowNumber) {
+      if (options?.upsertExisting) {
+        rowsToUpdate.push({ rowNumber: existingRowNumber, values: padded });
+      } else {
+        skippedDuplicates += 1;
+      }
       continue;
     }
 
     if (nameKey) {
-      seenAnyNameKeys.add(nameKey);
+      seenAnyNameRow.set(nameKey, -1);
       if (ym) {
-        seenScopedKeys.add(`${ym}::${nameKey}`);
+        seenScopedRow.set(`${ym}::${nameKey}`, -1);
       } else {
-        seenUnscopedKeys.add(nameKey);
+        seenUnscopedRow.set(nameKey, -1);
       }
     }
 
-    const sanitizeUserEnteredCell = (raw: unknown, colIndex: number): string => {
-      const str = String(raw ?? '');
-      // Column A (index 0) is the portal-generated timestamp ("M/D/YYYY H:mm:ss") —
-      // let Google Sheets parse it into a native Date serial matching native Form rows.
-      if (colIndex === 0) return str;
-      const trimmed = str.trim();
-      if (!trimmed) return str;
-      // Prevent formula injection (=, +, -, @) and preserve leading zeros on mobile numbers (09xx...)
-      if (/^[=+\-@]/.test(trimmed) || /^0\d{6,}$/.test(trimmed)) {
-        return `'${str}`;
-      }
-      return str;
-    };
-
-    const padded = item.formsRowValues
-      .slice(0, 22)
-      .map((v, idx) => sanitizeUserEnteredCell(v, idx));
-    while (padded.length < 22) padded.push('');
     rowsToAppend.push(padded);
   }
 
   const firstTabTitle = existing.firstTabTitle || FORMS_REGISTRATIONS_TAB_TITLE;
+  let updatedCount = 0;
+  let lastUpdatedRange: string | undefined;
+
+  for (const upd of rowsToUpdate) {
+    const updRes = await sheetsFetchForSpreadsheetDetailed<{
+      updatedRange?: string;
+    }>(
+      existing.spreadsheetId,
+      `/values/${encodeURIComponent(
+        `${quoteSheetTab(firstTabTitle)}!B${upd.rowNumber}:V${upd.rowNumber}`
+      )}?valueInputOption=USER_ENTERED`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({ values: [upd.values.slice(1, 22)] }),
+      },
+      accessToken
+    );
+    if (!updRes.ok) {
+      return {
+        appendedCount: 0,
+        updatedCount,
+        skippedDuplicates,
+        accessDenied: true,
+        httpStatus: updRes.status,
+        errorDetail: updRes.errorMessage,
+        firstTabTitle,
+        spreadsheetId: existing.spreadsheetId,
+      };
+    }
+    updatedCount += 1;
+    lastUpdatedRange = updRes.data?.updatedRange ?? lastUpdatedRange;
+  }
 
   if (rowsToAppend.length === 0) {
     return {
       appendedCount: 0,
+      updatedCount,
       skippedDuplicates,
       accessDenied: false,
+      updatedRange: lastUpdatedRange,
       firstTabTitle,
       spreadsheetId: existing.spreadsheetId,
     };
@@ -1672,6 +1703,7 @@ export async function appendPortalRegistrationsToFormsSheet(
   if (!appendRes.ok) {
     return {
       appendedCount: 0,
+      updatedCount,
       skippedDuplicates,
       accessDenied: true,
       httpStatus: appendRes.status,
@@ -1683,9 +1715,10 @@ export async function appendPortalRegistrationsToFormsSheet(
 
   return {
     appendedCount: rowsToAppend.length,
+    updatedCount,
     skippedDuplicates,
     accessDenied: false,
-    updatedRange: appendRes.data?.updates?.updatedRange,
+    updatedRange: appendRes.data?.updates?.updatedRange ?? lastUpdatedRange,
     firstTabTitle,
     spreadsheetId: existing.spreadsheetId,
   };

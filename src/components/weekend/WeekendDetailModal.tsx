@@ -31,6 +31,7 @@ import {
   formatWeekendName,
 } from '@/lib/utils';
 import { WEEKEND_MODE_META, resolveWeekendMode } from '@/lib/weekend-modes';
+import { syncWeekendMutationToSheet } from '@/lib/sheets-client-sync';
 import type {
   TeamRoleType,
   WeekendBatch,
@@ -357,6 +358,21 @@ function WeekendDetailModalBody({
       formState.presentingPriest,
       formState.presentingPriestPhone
     );
+    void syncWeekendMutationToSheet({
+      action: 'UPDATE',
+      weekend: {
+        ...weekend,
+        title: formState.title,
+        format: formState.format,
+        sheetStatus: formState.sheetStatus,
+        startDate: formState.startDate,
+        endDate: formState.endDate,
+        venueName: formState.venueName,
+        venueAddress: formState.venueAddress,
+        notes: nextNotes,
+        mode: formState.conductedMode,
+      },
+    });
     setIsEditing(false);
   };
 
