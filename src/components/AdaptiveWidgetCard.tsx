@@ -217,7 +217,7 @@ export function AdaptiveWidgetCard({
   );
 
   return (
-    <div id={id} className="min-w-0">
+    <div id={id} className={cn('min-w-0', mode === 'always-inline' && 'flex h-full flex-col')}>
       {/* Compact Border-Signaled Pop-Up Widget (< lg in adaptive mode, or always in always-widget mode) */}
       {mode !== 'always-inline' && widgetTrigger}
 

@@ -30,6 +30,7 @@ import {
   MobileQuickGlanceModal,
 } from '@/components/ui/MobileQuickGlanceModal';
 import { useFirebaseAuth } from '@/components/providers/FirebaseProvider';
+import { useScreenAdaptation } from '@/components/providers/ScreenAdaptationProvider';
 import { useCommunioStore } from '@/store/useCommunioStore';
 import {
   buildHydratedVigilGrid,
@@ -104,6 +105,8 @@ export function SustainWeekendCard({
   pillarDesktop3x2 = false,
 }: SustainWeekendCardProps) {
   const { firebaseUser } = useFirebaseAuth();
+  const { screenMode } = useScreenAdaptation();
+  const isTabletLandscape = screenMode === 'tablet-landscape';
 
   const weekends = useCommunioStore((s) => s.weekends);
   const communityProfiles = useCommunioStore((s) => s.communityProfiles);
@@ -1071,7 +1074,9 @@ export function SustainWeekendCard({
           {pillarDesktop3x2 ? (
             <section
               aria-label="Sustain the Next Weekend"
-              className="relative flex h-full min-w-0 flex-col justify-between gap-3 overflow-hidden rounded-2xl border border-[#F0B323]/60 bg-white p-4 shadow-xs transition-shadow hover:border-[#F0B323] hover:shadow-sm"
+              className={`relative flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#F0B323]/60 bg-white shadow-xs transition-shadow hover:border-[#F0B323] hover:shadow-sm ${
+                isTabletLandscape ? 'gap-2.5 p-3.5' : 'gap-3 p-4'
+              }`}
             >
               <div className="flex min-w-0 items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -1097,12 +1102,18 @@ export function SustainWeekendCard({
                 </span>
               </div>
 
-              {/* 3×2 Grid of 6 Sustain Mini-Widgets */}
-              <div className="grid min-w-0 grid-cols-2 sm:grid-cols-3 gap-2">
+              {/* Strict 3×2 Grid of 6 Sustain Mini-Widgets */}
+              <div className={`grid min-w-0 flex-1 grid-cols-3 ${isTabletLandscape ? 'gap-1.5' : 'gap-2'}`}>
                 <button
                   type="button"
                   onClick={() => setInviteOpen(true)}
-                  className="group flex min-h-[60px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border border-gray-200/90 bg-[#FAF9F6] p-2.5 text-left transition-all hover:border-[#F0B323] hover:bg-[#FFFDF4] active:scale-[0.98]"
+                  className={`group flex min-h-[58px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border text-left transition-all active:scale-[0.98] ${
+                    isTabletLandscape ? 'p-2' : 'p-2.5'
+                  } ${
+                    myReferrals.length > 0
+                      ? 'border-emerald-300 bg-emerald-50/70 hover:border-emerald-400'
+                      : 'border-gray-200/90 bg-[#FAF9F6] hover:border-[#F0B323] hover:bg-[#FFFDF4]'
+                  }`}
                 >
                   <span aria-hidden="true" className="text-sm leading-none">🕯️</span>
                   <span className="mt-1 line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#8C6400]">
@@ -1112,7 +1123,13 @@ export function SustainWeekendCard({
                 <button
                   type="button"
                   onClick={() => setVigilOpen(true)}
-                  className="group flex min-h-[60px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border border-gray-200/90 bg-[#FAF9F6] p-2.5 text-left transition-all hover:border-[#F0B323] hover:bg-[#FFFDF4] active:scale-[0.98]"
+                  className={`group flex min-h-[58px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border text-left transition-all active:scale-[0.98] ${
+                    isTabletLandscape ? 'p-2' : 'p-2.5'
+                  } ${
+                    myVigilHoursCount > 0
+                      ? 'border-emerald-300 bg-emerald-50/70 hover:border-emerald-400'
+                      : 'border-gray-200/90 bg-[#FAF9F6] hover:border-[#F0B323] hover:bg-[#FFFDF4]'
+                  }`}
                 >
                   <span aria-hidden="true" className="text-sm leading-none">🙏</span>
                   <span className="mt-1 line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#8C6400]">
@@ -1122,7 +1139,13 @@ export function SustainWeekendCard({
                 <button
                   type="button"
                   onClick={() => setPrayerCoupleOpen(true)}
-                  className="group flex min-h-[60px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border border-gray-200/90 bg-[#FAF9F6] p-2.5 text-left transition-all hover:border-[#CB333B]/60 hover:bg-[#FFF7F7] active:scale-[0.98]"
+                  className={`group flex min-h-[58px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border text-left transition-all active:scale-[0.98] ${
+                    isTabletLandscape ? 'p-2' : 'p-2.5'
+                  } ${
+                    myOffer
+                      ? 'border-emerald-300 bg-emerald-50/70 hover:border-emerald-400'
+                      : 'border-gray-200/90 bg-[#FAF9F6] hover:border-[#CB333B]/60 hover:bg-[#FFF7F7]'
+                  }`}
                 >
                   <span aria-hidden="true" className="text-sm leading-none">💌</span>
                   <span className="mt-1 line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#CB333B]">
@@ -1132,7 +1155,13 @@ export function SustainWeekendCard({
                 <button
                   type="button"
                   onClick={() => setClearTheWayOpen(true)}
-                  className="group flex min-h-[60px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border border-gray-200/90 bg-[#FAF9F6] p-2.5 text-left transition-all hover:border-[#00A3AD]/60 hover:bg-[#F0FAFB] active:scale-[0.98]"
+                  className={`group flex min-h-[58px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border text-left transition-all active:scale-[0.98] ${
+                    isTabletLandscape ? 'p-2' : 'p-2.5'
+                  } ${
+                    myLogisticsOffers.length > 0
+                      ? 'border-emerald-300 bg-emerald-50/70 hover:border-emerald-400'
+                      : 'border-gray-200/90 bg-[#FAF9F6] hover:border-[#00A3AD]/60 hover:bg-[#F0FAFB]'
+                  }`}
                 >
                   <span aria-hidden="true" className="text-sm leading-none">🚗</span>
                   <span className="mt-1 line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#007a82]">
@@ -1142,7 +1171,13 @@ export function SustainWeekendCard({
                 <button
                   type="button"
                   onClick={() => setKeepDreamAliveOpen(true)}
-                  className="group flex min-h-[60px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border border-gray-200/90 bg-[#FAF9F6] p-2.5 text-left transition-all hover:border-[#F0B323] hover:bg-[#FFFDF4] active:scale-[0.98]"
+                  className={`group flex min-h-[58px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border text-left transition-all active:scale-[0.98] ${
+                    isTabletLandscape ? 'p-2' : 'p-2.5'
+                  } ${
+                    myGiftsForWeekend.length > 0
+                      ? 'border-emerald-300 bg-emerald-50/70 hover:border-emerald-400'
+                      : 'border-gray-200/90 bg-[#FAF9F6] hover:border-[#F0B323] hover:bg-[#FFFDF4]'
+                  }`}
                 >
                   <span aria-hidden="true" className="text-sm leading-none">💛</span>
                   <span className="mt-1 line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#8C6400]">
@@ -1152,7 +1187,13 @@ export function SustainWeekendCard({
                 <button
                   type="button"
                   onClick={() => void handleOneTapSalubongClick()}
-                  className="group flex min-h-[60px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border border-gray-200/90 bg-[#FAF9F6] p-2.5 text-left transition-all hover:border-[#CB333B]/60 hover:bg-[#FFF7F7] active:scale-[0.98]"
+                  className={`group flex min-h-[58px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border text-left transition-all active:scale-[0.98] ${
+                    isTabletLandscape ? 'p-2' : 'p-2.5'
+                  } ${
+                    isSalubongGoing
+                      ? 'border-emerald-300 bg-emerald-50/70 hover:border-emerald-400'
+                      : 'border-gray-200/90 bg-[#FAF9F6] hover:border-[#CB333B]/60 hover:bg-[#FFF7F7]'
+                  }`}
                 >
                   <span aria-hidden="true" className="text-sm leading-none">🕊️</span>
                   <span className="mt-1 line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#CB333B]">

@@ -26,6 +26,7 @@ import { EntityTagButton } from '@/components/ui/EntityTagButton';
 import { CLICKABLE_CARD_CLASS } from '@/components/ui/UniversalCardModal';
 import { DialogueGeneratorModal } from '@/components/portal/DialogueGeneratorModal';
 import { useFirebaseAuth } from '@/components/providers/FirebaseProvider';
+import { useScreenAdaptation } from '@/components/providers/ScreenAdaptationProvider';
 import { useCommunioStore } from '@/store/useCommunioStore';
 import {
   COUPLE_ASPECT_LABELS,
@@ -100,6 +101,8 @@ export function DailyDialogueGeneratorCard({
   const claimedProfileId = useCommunioStore((s) => s.claimedProfileId);
   const communityProfiles = useCommunioStore((s) => s.communityProfiles);
   const { dqMode, dqJourneyDay, updateDqPreferences } = useFirebaseAuth();
+  const { screenMode } = useScreenAdaptation();
+  const isTabletLandscape = screenMode === 'tablet-landscape';
   const dialectCopy = getDialectCopy(activeDialect);
 
   // Resolve active user profile from prop, active Testing Role preset, or claimed profile
@@ -425,10 +428,10 @@ export function DailyDialogueGeneratorCard({
             : CLICKABLE_CARD_CLASS
         }`}
       >
-        <CardHeader className="py-3 sm:py-3.5">
+        <CardHeader className={isTabletLandscape ? 'px-3 py-2.5' : 'py-3 sm:py-3.5'}>
           <div className="flex flex-wrap items-start justify-between gap-2">
-            <div className="min-w-0 space-y-0.5">
-              <CardTitle className="flex items-center gap-1.5 text-base font-heading font-medium lowercase text-[#53565A]">
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <CardTitle className="flex items-center gap-1.5 text-sm xl:text-base font-heading font-medium lowercase text-[#53565A]">
                 <MessageCircleHeart className="h-4 w-4 shrink-0 text-[#CB333B]" />
                 <span className="truncate">{dialectCopy.dqHeading}</span>
                 <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#CB333B]/80" aria-hidden="true" />
@@ -440,7 +443,7 @@ export function DailyDialogueGeneratorCard({
 
             {/* Dialect Switcher (English · Taglish · Cebuano · Hiligaynon · Bikol) */}
             <div
-              className="flex shrink-0 items-center gap-1.5"
+              className="flex shrink-0 items-center gap-1"
               onClick={(e) => e.stopPropagation()}
             >
               <Globe2 className="h-3.5 w-3.5 shrink-0 text-[#53565A]/65" aria-hidden="true" />
@@ -448,7 +451,7 @@ export function DailyDialogueGeneratorCard({
                 aria-label="Select Dialogue Question Dialect"
                 value={activeDialect}
                 onChange={(e) => setActiveDialect(e.target.value as SupportedDialect)}
-                className="min-h-[44px] sm:min-h-[36px] cursor-pointer rounded-lg border border-gray-200 bg-[#FAFAF8] px-2.5 text-xs font-semibold text-[#53565A] focus:border-[#CB333B] focus:outline-none"
+                className="min-h-[36px] max-w-[104px] cursor-pointer rounded-lg border border-gray-200 bg-[#FAFAF8] px-2 text-[11px] font-semibold text-[#53565A] focus:border-[#CB333B] focus:outline-none"
               >
                 {SUPPORTED_DIALECTS.map((d) => (
                   <option key={d.code} value={d.code}>
@@ -460,12 +463,16 @@ export function DailyDialogueGeneratorCard({
           </div>
         </CardHeader>
 
-        <CardContent className="flex flex-1 min-w-0 flex-col gap-2.5 p-3.5 sm:p-4">
+        <CardContent
+          className={`flex flex-1 min-w-0 flex-col gap-2.5 ${
+            isTabletLandscape ? 'p-3' : 'p-3.5 sm:p-4'
+          }`}
+        >
           {/* 3-Mode Selector (Always 1 Row via flex) */}
           <div
             role="tablist"
             aria-label="Dialogue Companion Mode"
-            className="flex w-full items-center gap-1 rounded-xl bg-slate-100 p-1"
+            className="flex w-full min-w-0 items-center gap-1 rounded-xl bg-slate-100 p-1"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -473,37 +480,35 @@ export function DailyDialogueGeneratorCard({
               role="tab"
               aria-selected={dqMode === 'feast_365'}
               onClick={() => handleModeChange('feast_365')}
-              className={`inline-flex flex-1 min-w-0 min-h-[44px] sm:min-h-[40px] cursor-pointer items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors ${
+              className={`inline-flex flex-1 min-w-0 min-h-[38px] cursor-pointer items-center justify-center gap-1 rounded-lg px-1.5 py-1 text-[10.5px] font-semibold whitespace-nowrap transition-colors ${
                 dqMode === 'feast_365'
                   ? 'bg-[#CB333B] text-white shadow-2xs'
                   : 'text-[#53565A] hover:text-[#CB333B]'
               }`}
             >
               <CalendarDays className="h-3 w-3 shrink-0" />
-              <span className="min-[390px]:hidden">365 Feast</span>
-              <span className="hidden min-[390px]:inline truncate">365-Day Feast</span>
+              <span className="truncate">365-Day</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={dqMode === 'journey_90'}
               onClick={() => handleModeChange('journey_90')}
-              className={`inline-flex flex-1 min-w-0 min-h-[44px] sm:min-h-[40px] cursor-pointer items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors ${
+              className={`inline-flex flex-1 min-w-0 min-h-[38px] cursor-pointer items-center justify-center gap-1 rounded-lg px-1.5 py-1 text-[10.5px] font-semibold whitespace-nowrap transition-colors ${
                 dqMode === 'journey_90'
                   ? 'bg-[#53565A] text-white shadow-2xs'
                   : 'text-[#53565A] hover:text-[#CB333B]'
               }`}
             >
               <Sparkles className="h-3 w-3 shrink-0" />
-              <span className="min-[390px]:hidden">90-Day</span>
-              <span className="hidden min-[390px]:inline truncate">90-Day Journey</span>
+              <span className="truncate">90-Day</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={dqMode === 'random'}
               onClick={() => handleModeChange('random')}
-              className={`inline-flex flex-1 min-w-0 min-h-[44px] sm:min-h-[40px] cursor-pointer items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors ${
+              className={`inline-flex flex-1 min-w-0 min-h-[38px] cursor-pointer items-center justify-center gap-1 rounded-lg px-1.5 py-1 text-[10.5px] font-semibold whitespace-nowrap transition-colors ${
                 dqMode === 'random'
                   ? 'bg-[#00A3AD] text-white shadow-2xs'
                   : 'text-[#53565A] hover:text-[#007a82]'

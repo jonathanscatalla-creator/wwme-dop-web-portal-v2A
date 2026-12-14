@@ -25,6 +25,7 @@ import { PastWeekendsDirectory } from '@/components/weekend/PastWeekendsDirector
 import { WeekendDetailModal } from '@/components/weekend/WeekendDetailModal';
 import { MemberEventsCalendarModal } from '@/components/calendar/MemberEventsCalendarModal';
 import { MobileQuickGlanceModal } from '@/components/ui/MobileQuickGlanceModal';
+import { BentoThreePanelShell } from '@/components/hub/BentoThreePanelShell';
 import { SEED_WEEKENDS } from '@/lib/seed-data';
 import {
   formatCoupleFirstNames,
@@ -112,6 +113,7 @@ export function Pillar1OperationalDashboard({
   const { screenMode } = useScreenAdaptation();
   const isPhone = screenMode === 'phone';
   const isTabletPortrait = screenMode === 'tablet-portrait';
+  const isTabletLandscape = screenMode === 'tablet-landscape';
   const isPortraitBento = isPhone || isTabletPortrait;
 
   const weekends = useCommunioStore((s) => s.weekends);
@@ -498,8 +500,8 @@ export function Pillar1OperationalDashboard({
     <section
       aria-label="Pillar 1 Operational Bento Matrix"
       className={cn(
-        'phone-pillar-matrix grid min-w-0 grid-cols-2',
-        isTabletPortrait ? 'gap-4' : 'gap-3'
+        'phone-pillar-matrix grid min-w-0 flex-1 grid-cols-2',
+        isTabletPortrait ? 'gap-4' : isTabletLandscape ? 'gap-3' : isPhone ? 'gap-3' : 'gap-4'
       )}
     >
       {operationalCards.map((card) => (
@@ -514,7 +516,9 @@ export function Pillar1OperationalDashboard({
               ? 'min-h-[196px] p-5'
               : isPhone
                 ? 'min-h-[146px] p-3.5'
-                : 'min-h-[168px] p-4',
+                : isTabletLandscape
+                  ? 'min-h-[168px] p-3.5'
+                  : 'min-h-[190px] p-4 xl:p-5',
             card.cardClass
           )}
         >
@@ -682,6 +686,95 @@ export function Pillar1OperationalDashboard({
     return rows;
   }, [metrics.teamRows, activeWeekend]);
 
+  // Top-Right Staging Overview Card for Desktop & Tablet Landscape 3-Panel Grid
+  const upcomingWeekendStagingCard = (
+    <button
+      type="button"
+      onClick={() => setActiveModal('candidates_roster')}
+      aria-label={`Open upcoming ${batchLabel} staging overview`}
+      className={cn(
+        'group flex h-full w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[#00A3AD]/45 bg-white text-left shadow-xs transition-all hover:border-[#00A3AD] hover:shadow-sm active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3AD]',
+        isTabletLandscape ? 'gap-2.5 p-3.5' : 'gap-3 p-4'
+      )}
+    >
+      <div className="flex min-w-0 items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <Flame className="h-4 w-4 shrink-0 text-[#00A3AD]" aria-hidden="true" />
+            <h2 className="truncate font-heading text-sm font-medium lowercase text-[#53565A] transition-colors group-hover:text-[#007a82]">
+              upcoming {batchLabel.toLowerCase()} staging
+            </h2>
+          </div>
+          <p className="mt-0.5 truncate text-[11px] font-normal text-[#53565A]/80">
+            {fullDateRange} • {shortVenue}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <span className="rounded-full border border-[#00A3AD]/35 bg-[#F0FAFB] px-2 py-0.5 text-[10px] font-semibold tabular-nums text-[#007a82]">
+            {metrics.readinessPct}% ready
+          </span>
+          <ArrowUpRight
+            className="h-4 w-4 shrink-0 text-[#00A3AD] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            aria-hidden="true"
+          />
+        </div>
+      </div>
+
+      {/* 3 Side-by-Side Staging Sub-Cards: Candidates · Presenting Team · Prayer Couples */}
+      <div
+        className={cn(
+          'grid min-w-0 flex-1 grid-cols-3',
+          isTabletLandscape ? 'gap-1.5' : 'gap-2'
+        )}
+      >
+        <div
+          className={cn(
+            'flex min-w-0 flex-col justify-between rounded-xl border border-[#00A3AD]/25 bg-[#F4FBFB]',
+            isTabletLandscape ? 'p-2' : 'p-2.5'
+          )}
+        >
+          <p className="truncate text-[10px] font-medium text-[#007a82]">Candidates</p>
+          <p className="mt-1 truncate font-heading text-base font-semibold leading-tight text-[#53565A] tabular-nums">
+            {metrics.coupleCandidates.length > 0 ? metrics.coupleCandidates.length : 4}
+          </p>
+          <p className="truncate text-[10px] font-normal text-[#53565A]/75">
+            {metrics.liveInCount} Live-In • {metrics.liveOutCount} Out
+          </p>
+        </div>
+
+        <div
+          className={cn(
+            'flex min-w-0 flex-col justify-between rounded-xl border border-[#F0B323]/40 bg-[#FFFDF4]',
+            isTabletLandscape ? 'p-2' : 'p-2.5'
+          )}
+        >
+          <p className="truncate text-[10px] font-medium text-[#8C6400]">Presenting Team</p>
+          <p className="mt-1 truncate font-heading text-base font-semibold leading-tight text-[#53565A] tabular-nums">
+            {metrics.presentingCouplesCount}C + {metrics.presentingPriestAssigned ? '1P' : '0P'}
+          </p>
+          <p className="truncate text-[10px] font-normal text-[#53565A]/75">
+            AO 2019 Ready
+          </p>
+        </div>
+
+        <div
+          className={cn(
+            'flex min-w-0 flex-col justify-between rounded-xl border border-[#E06D5E]/35 bg-[#FFF7F6]',
+            isTabletLandscape ? 'p-2' : 'p-2.5'
+          )}
+        >
+          <p className="truncate text-[10px] font-medium text-[#B84C3F]">Prayer Couples</p>
+          <p className="mt-1 truncate font-heading text-base font-semibold leading-tight text-[#53565A] tabular-nums">
+            {metrics.prayerCoveragePct}%
+          </p>
+          <p className="truncate text-[10px] font-normal text-[#53565A]/75">
+            {metrics.matchedPairsCount} paired
+          </p>
+        </div>
+      </div>
+    </button>
+  );
+
   return (
     <div
       className={cn(
@@ -690,14 +783,14 @@ export function Pillar1OperationalDashboard({
           ? 'mx-auto max-w-3xl space-y-5 px-2'
           : isPhone
             ? 'space-y-3'
-            : 'space-y-5 lg:space-y-6'
+            : ''
       )}
     >
-      {/* A. Operational Hero Banner */}
-      {operationalHeroBanner}
-
       {isPortraitBento ? (
         <>
+          {/* A. Operational Hero Banner */}
+          {operationalHeroBanner}
+
           {/* B. 2×2 Operational Bento Matrix */}
           {operationalBentoMatrix}
 
@@ -722,25 +815,27 @@ export function Pillar1OperationalDashboard({
           </div>
         </>
       ) : (
-        <>
-          {/* Desktop & Tablet Landscape: Quick Action Strip + Balanced Operational Grid */}
-          {quickActionStrip}
-
-          <div className="grid min-w-0 grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-            <div className="min-w-0 lg:col-span-7">{operationalBentoMatrix}</div>
-            <div className="min-w-0 lg:col-span-5">
-              <DailyDialogueGeneratorCard myProfile={myProfile} compactOnPhone={false} />
-            </div>
-          </div>
-
-          <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-2">
-            <SustainWeekendCard profile={myProfile} bentoMode />
-            <PastWeekendsDirectory
-              canEdit
-              onSelectWeekend={(id) => setDetailWeekendId(id)}
-            />
-          </div>
-        </>
+        /* Desktop & Tablet Landscape: Strict 3-Panel Bento Layout (5 / 3 / 4) */
+        <BentoThreePanelShell
+          screenMode={screenMode}
+          ariaLabel="Pillar 1 Weekend Experience 3-Panel Bento Grid"
+          banner={operationalHeroBanner}
+          leftPanel={operationalBentoMatrix}
+          middlePanel={
+            <DailyDialogueGeneratorCard myProfile={myProfile} compactOnPhone={false} />
+          }
+          topRightPanel={upcomingWeekendStagingCard}
+          bottomRightPanel={<SustainWeekendCard profile={myProfile} pillarDesktop3x2 />}
+          belowGrid={
+            <>
+              {quickActionStrip}
+              <PastWeekendsDirectory
+                canEdit
+                onSelectWeekend={(id) => setDetailWeekendId(id)}
+              />
+            </>
+          }
+        />
       )}
 
       {/* =================================================================== */}

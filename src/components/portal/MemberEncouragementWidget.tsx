@@ -45,6 +45,10 @@ import type {
 interface MemberEncouragementWidgetProps {
   context: ResolvedMemberPortalContext;
   profile: CommunityProfile | null | undefined;
+  /** When true (Desktop & Tablet Landscape 3-panel Bento), render full-height inline card rather than collapsing to a popup trigger */
+  inlineAlways?: boolean;
+  /** Tighter internal padding on Tablet Landscape */
+  compactPadding?: boolean;
 }
 
 type BookingRoleChoice =
@@ -64,6 +68,8 @@ const COUPLE_ROLE_OPTIONS: { value: BookingRoleChoice; label: string }[] = [
 export function MemberEncouragementWidget({
   context,
   profile,
+  inlineAlways = false,
+  compactPadding = false,
 }: MemberEncouragementWidgetProps) {
   const weekends = useCommunioStore((s) => s.weekends);
   const weekendTeams = useCommunioStore((s) => s.weekendTeams);
@@ -1170,7 +1176,14 @@ export function MemberEncouragementWidget({
               },
         ]}
         modalMaxWidthClass="sm:max-w-2xl"
-        inlineClassName="min-w-0 rounded-2xl bg-transparent p-0"
+        mode={inlineAlways ? 'always-inline' : 'adaptive'}
+        inlineClassName={
+          inlineAlways
+            ? `flex h-full min-w-0 flex-col rounded-2xl border border-gray-200/85 bg-white shadow-xs ${
+                compactPadding ? 'p-3.5' : 'p-4 xl:p-5'
+              }`
+            : 'min-w-0 rounded-2xl bg-transparent p-0'
+        }
         detailView={
           selectedCouple && coupleDetailView ? (
             coupleDetailView
@@ -1189,7 +1202,9 @@ export function MemberEncouragementWidget({
           if (!open) setSelectedCoupleId(null);
         }}
       >
-        <div className="min-w-0 p-1 sm:p-2">{workspaceBody}</div>
+        <div className={inlineAlways ? 'min-w-0 flex-1' : 'min-w-0 p-1 sm:p-2'}>
+          {workspaceBody}
+        </div>
       </AdaptiveWidgetCard>
     );
   }
@@ -1379,9 +1394,18 @@ export function MemberEncouragementWidget({
           },
         ]}
         modalMaxWidthClass="sm:max-w-2xl"
-        inlineClassName="min-w-0 rounded-2xl bg-transparent p-0"
+        mode={inlineAlways ? 'always-inline' : 'adaptive'}
+        inlineClassName={
+          inlineAlways
+            ? `flex h-full min-w-0 flex-col rounded-2xl border border-gray-200/85 bg-white shadow-xs ${
+                compactPadding ? 'p-3.5' : 'p-4 xl:p-5'
+              }`
+            : 'min-w-0 rounded-2xl bg-transparent p-0'
+        }
       >
-        <div className="min-w-0 p-1 sm:p-2">{preTeamBody}</div>
+        <div className={inlineAlways ? 'min-w-0 flex-1' : 'min-w-0 p-1 sm:p-2'}>
+          {preTeamBody}
+        </div>
       </AdaptiveWidgetCard>
     );
   }
@@ -1513,9 +1537,18 @@ export function MemberEncouragementWidget({
         },
       ]}
       modalMaxWidthClass="sm:max-w-2xl"
-      inlineClassName="min-w-0 rounded-2xl bg-transparent p-0"
+      mode={inlineAlways ? 'always-inline' : 'adaptive'}
+      inlineClassName={
+        inlineAlways
+          ? `flex h-full min-w-0 flex-col rounded-2xl border border-gray-200/85 bg-white shadow-xs ${
+              compactPadding ? 'p-3.5' : 'p-4 xl:p-5'
+            }`
+          : 'min-w-0 rounded-2xl bg-transparent p-0'
+      }
     >
-      <div className="min-w-0 p-1 sm:p-2">{encounteredBody}</div>
+      <div className={inlineAlways ? 'min-w-0 flex-1' : 'min-w-0 p-1 sm:p-2'}>
+        {encounteredBody}
+      </div>
     </AdaptiveWidgetCard>
   );
 }

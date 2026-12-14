@@ -24,6 +24,7 @@ import { useScreenAdaptation } from '@/components/providers/ScreenAdaptationProv
 import { DailyDialogueGeneratorCard } from '@/components/portal/DailyDialogueGeneratorCard';
 import { SustainWeekendCard } from '@/components/SustainWeekendCard';
 import { MobileQuickGlanceModal } from '@/components/ui/MobileQuickGlanceModal';
+import { BentoThreePanelShell } from '@/components/hub/BentoThreePanelShell';
 import {
   formatCoupleFirstNames,
   formatCoupleName,
@@ -79,6 +80,7 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
   const { screenMode } = useScreenAdaptation();
   const isPhone = screenMode === 'phone';
   const isTabletPortrait = screenMode === 'tablet-portrait';
+  const isTabletLandscape = screenMode === 'tablet-landscape';
   const isPortraitBento = isPhone || isTabletPortrait;
 
   // Zustand Modal Slice
@@ -491,8 +493,14 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
     <section
       aria-label="Pillar 4 Structure and Finance Bento Matrix"
       className={cn(
-        'phone-pillar-matrix grid min-w-0 grid-cols-2',
-        isTabletPortrait ? 'gap-4' : isPhone ? 'gap-3' : 'gap-4 h-full'
+        'phone-pillar-matrix grid min-w-0 flex-1 grid-cols-2',
+        isTabletPortrait
+          ? 'gap-4'
+          : isPhone
+            ? 'gap-3'
+            : isTabletLandscape
+              ? 'gap-3 h-full'
+              : 'gap-4 h-full'
       )}
     >
       {matrixCards.map((card) => (
@@ -507,7 +515,9 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
               ? 'min-h-[196px] p-5'
               : isPhone
                 ? 'min-h-[146px] p-3.5'
-                : 'min-h-[172px] p-4',
+                : isTabletLandscape
+                  ? 'min-h-[164px] p-3.5'
+                  : 'min-h-[186px] p-4 xl:p-5',
             card.cardClass
           )}
         >
@@ -637,7 +647,10 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
         }
       }}
       aria-label="Open Financial Ledger and Claims Queue"
-      className="group flex h-full min-w-0 cursor-pointer flex-col justify-between gap-3 rounded-2xl border border-[#CB333B]/30 bg-white p-4 text-left shadow-xs transition-all hover:border-[#CB333B] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CB333B]"
+      className={cn(
+        'group flex h-full min-w-0 cursor-pointer flex-col justify-between rounded-2xl border border-[#CB333B]/30 bg-white text-left shadow-xs transition-all hover:border-[#CB333B] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CB333B]',
+        isTabletLandscape ? 'gap-2.5 p-3.5' : 'gap-3 p-4'
+      )}
     >
       <div className="flex min-w-0 items-start justify-between gap-2">
         <div className="min-w-0">
@@ -657,33 +670,53 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
         />
       </div>
 
-      <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-3">
-        <div className="min-w-0 rounded-xl border border-[#CB333B]/25 bg-[#FFF7F7] p-2.5">
+      <div
+        className={cn(
+          'grid min-w-0 flex-1',
+          isPortraitBento ? 'grid-cols-1 gap-2 sm:grid-cols-3' : isTabletLandscape ? 'grid-cols-3 gap-1.5' : 'grid-cols-3 gap-2'
+        )}
+      >
+        <div
+          className={cn(
+            'flex min-w-0 flex-col justify-between rounded-xl border border-[#CB333B]/25 bg-[#FFF7F7]',
+            isTabletLandscape ? 'p-2' : 'p-2.5'
+          )}
+        >
           <p className="truncate text-[10px] font-medium text-[#CB333B]">Reconciled Balance</p>
           <p className="mt-0.5 font-heading text-sm font-semibold tabular-nums text-[#53565A]">
             {metrics.collectedFormatted}
           </p>
-          <p className="mt-0.5 text-[11px] font-normal leading-snug text-[#53565A]/85 break-words">
+          <p className="mt-0.5 text-[10.5px] font-normal leading-snug text-[#53565A]/85 break-words">
             Balanced • {weekendFinancialReports.length} Weekend reports
           </p>
         </div>
 
-        <div className="min-w-0 rounded-xl border border-[#F0B323]/40 bg-[#FFFDF4] p-2.5">
+        <div
+          className={cn(
+            'flex min-w-0 flex-col justify-between rounded-xl border border-[#F0B323]/40 bg-[#FFFDF4]',
+            isTabletLandscape ? 'p-2' : 'p-2.5'
+          )}
+        >
           <p className="truncate text-[10px] font-medium text-[#8C6400]">Reimbursements</p>
           <p className="mt-0.5 font-heading text-sm font-semibold tabular-nums text-[#53565A]">
             {metrics.pendingReimbursementsCount} Pending
           </p>
-          <p className="mt-0.5 text-[11px] font-normal leading-snug text-[#53565A]/85 break-words">
+          <p className="mt-0.5 text-[10.5px] font-normal leading-snug text-[#53565A]/85 break-words">
             Receipt Vault &amp; RA 10173 proof retention ready
           </p>
         </div>
 
-        <div className="min-w-0 rounded-xl border border-[#00A3AD]/25 bg-[#F0FAFB] p-2.5">
+        <div
+          className={cn(
+            'flex min-w-0 flex-col justify-between rounded-xl border border-[#00A3AD]/25 bg-[#F0FAFB]',
+            isTabletLandscape ? 'p-2' : 'p-2.5'
+          )}
+        >
           <p className="truncate text-[10px] font-medium text-[#007a82]">Claim Link Queue</p>
           <p className="mt-0.5 font-heading text-sm font-semibold tabular-nums text-[#53565A]">
             {metrics.pendingClaimsCount} Ready
           </p>
-          <p className="mt-0.5 text-[11px] font-normal leading-snug text-[#53565A]/85 break-words">
+          <p className="mt-0.5 text-[10.5px] font-normal leading-snug text-[#53565A]/85 break-words">
             Single-use 7-day member onboarding links
           </p>
         </div>
@@ -699,7 +732,7 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
           ? 'mx-auto max-w-3xl space-y-4 px-6'
           : isPhone
             ? 'space-y-3'
-            : 'space-y-5'
+            : ''
       )}
     >
       {/* ================================================================= */}
@@ -722,39 +755,24 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
         </>
       ) : (
         /* ================================================================= */
-        /* DESKTOP & TABLET LANDSCAPE — STRICT 3-ZONE BENTO LAYOUT           */
+        /* DESKTOP & TABLET LANDSCAPE — STRICT 3-PANEL BENTO (5 / 3 / 4)     */
         /* ================================================================= */
-        <>
-          {desktopMergedBanner}
-
-          <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-5 items-stretch">
-            {/* LEFT ZONE: 2×2 Square Pillar 4 Matrix */}
-            <div className="min-w-0 lg:col-span-2 flex flex-col justify-between">
-              {squareBentoMatrix}
-            </div>
-
-            {/* MIDDLE ZONE: 1 Pillar Wide × 2 Pillars Tall Daily 10/10 DQ Widget */}
-            <div className="min-w-0 lg:col-span-1 flex flex-col">
-              <div className="h-full flex-1 flex flex-col [&>*]:h-full [&>*]:flex-1">
-                <DailyDialogueGeneratorCard
-                  myProfile={myProfile}
-                  compactOnPhone={false}
-                  borderlessDesktop={false}
-                />
-              </div>
-            </div>
-
-            {/* RIGHT ZONE: 2 Pillars Wide × 2 Pillars Tall Stacked */}
-            <div className="min-w-0 lg:col-span-2 flex flex-col gap-4">
-              <div className="min-w-0 flex-1">{financialClaimsWidget}</div>
-              <div className="min-w-0 flex-1">
-                <SustainWeekendCard profile={myProfile} pillarDesktop3x2 />
-              </div>
-            </div>
-          </div>
-
-          {quickActionStrip}
-        </>
+        <BentoThreePanelShell
+          screenMode={screenMode}
+          ariaLabel="Pillar 4 Structure and Finance 3-Panel Bento Grid"
+          banner={desktopMergedBanner}
+          leftPanel={squareBentoMatrix}
+          middlePanel={
+            <DailyDialogueGeneratorCard
+              myProfile={myProfile}
+              compactOnPhone={false}
+              borderlessDesktop={false}
+            />
+          }
+          topRightPanel={financialClaimsWidget}
+          bottomRightPanel={<SustainWeekendCard profile={myProfile} pillarDesktop3x2 />}
+          belowGrid={quickActionStrip}
+        />
       )}
 
       {/* =================================================================== */}

@@ -175,9 +175,12 @@ html[data-device="bar-phone-landscape"] {
   --base-font-size: 18px;
 }
 
-html[data-device="tablet"],
+html[data-device="tablet"] {
+  --base-font-size: 16px;
+}
+
 html[data-screen-mode="tablet-landscape"] {
-  --base-font-size: 20px;
+  --base-font-size: 15px;
 }
 
 html[data-device="tablet"][data-orientation="portrait"],
@@ -593,6 +596,14 @@ html[data-screen-mode="tablet-landscape"] .app-mobile-bottom-nav,
 html[data-view-mode="tablet"][data-orientation="landscape"] .app-mobile-menu-btn,
 html[data-view-mode="tablet"][data-orientation="landscape"] .app-mobile-bottom-nav {
   display: none !important;
+}
+
+/* Unified 3-Panel 5/3/4 Bento Grid: Always 12-column on Desktop & Tablet Landscape */
+html[data-screen-mode="tablet-landscape"] .bento-3panel-grid,
+html[data-screen-mode="desktop"] .bento-3panel-grid {
+  display: grid !important;
+  grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
 }
 
 @media (min-width: 640px) {
