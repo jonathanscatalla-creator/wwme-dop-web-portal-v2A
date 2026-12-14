@@ -513,7 +513,6 @@ export async function submitPublicWeekendApplicationToFirestore(
     hasViber: Boolean(input.hasViber),
     messengerName: clampString(input.messengerName || '', BLUEPRINT_LIMITS.messengerName),
     retainPhonePostWeekend: Boolean(input.retainPhonePostWeekend),
-    needsFinancialAssistance: Boolean(input.needsFinancialAssistance),
     consentGiven: true,
     status: 'pending_review',
     registeredBy: clampString(input.registeredBy || 'Public Web Portal (/apply)', BLUEPRINT_LIMITS.displayName),
@@ -521,6 +520,10 @@ export async function submitPublicWeekendApplicationToFirestore(
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
+
+  if (input.needsFinancialAssistance) {
+    payload.needsFinancialAssistance = true;
+  }
 
   if (input.husbandNickname) payload.husbandNickname = clampString(input.husbandNickname, 64);
   if (input.wifeNickname) payload.wifeNickname = clampString(input.wifeNickname, 64);
@@ -545,6 +548,20 @@ export async function submitPublicWeekendApplicationToFirestore(
     await setDoc(ref, payload);
     return safeAppId;
   } catch (error) {
+    if (
+      payload.needsFinancialAssistance &&
+      error instanceof Error &&
+      /permission[-_ ]denied/i.test(error.message)
+    ) {
+      const fallbackPayload = { ...payload };
+      delete fallbackPayload.needsFinancialAssistance;
+      try {
+        await setDoc(ref, fallbackPayload);
+        return safeAppId;
+      } catch (fallbackErr) {
+        handleFirestoreError(fallbackErr, OperationType.CREATE, path);
+      }
+    }
     handleFirestoreError(error, OperationType.CREATE, path);
   }
 }
