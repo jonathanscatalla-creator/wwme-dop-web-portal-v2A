@@ -1,0 +1,1174 @@
+{
+  "entities": {
+    "PortalUser": {
+      "title": "PortalUser",
+      "description": "Authenticated WWME DOP member account and canonical portal role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Verified email address from Google Sign-In."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Couple or Priest/Religious display name."
+        },
+        "profileId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "Linked communityProfiles document ID (empty if unlinked)."
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "encountered_member",
+            "candidate_couple",
+            "presenting_team",
+            "presenting_couple",
+            "presenting_priest",
+            "weekend_admin",
+            "pillar_weekend",
+            "pillar_teams",
+            "pillar_community",
+            "pillar_structure",
+            "pillar_structure_secretariat",
+            "pillar_structure_finance",
+            "pillar_structure_governance",
+            "zet_couple",
+            "zet_priest"
+          ],
+          "description": "Canonical portal stewardship role."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "pending_verification", "suspended"],
+          "description": "Account verification status."
+        },
+        "defaultEntryMode": {
+          "type": "string",
+          "enum": ["ask", "dialogue", "portal"],
+          "description": "Preferred post-login entry view (ask each time, standalone 10/10 Dialogue, or full portal)."
+        },
+        "dqMode": {
+          "type": "string",
+          "enum": ["random", "journey_90", "feast_365"],
+          "description": "Preferred 10/10 Dialogue Question generator mode (Random Prompt, 90-Day Journey, or 365-Day Feast Companion)."
+        },
+        "dqJourneyDay": {
+          "type": "integer",
+          "description": "Current day (1-90) in the user's structured 90-Day Dialogue Journey."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of account creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": ["uid", "email", "displayName", "profileId", "role", "status", "createdAt", "updatedAt"]
+    },
+    "CommunityProfilePublic": {
+      "title": "CommunityProfilePublic",
+      "description": "Non-PII WWME DOP community directory profile (names, parish, batch, Love Circle, public status).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "Firebase Auth UID of the member who claimed this profile, or empty string."
+        },
+        "entityType": {
+          "type": "string",
+          "enum": ["couple", "clergy_religious"]
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "homeParish": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "batchNumber": {
+          "type": "number"
+        },
+        "loveCircleId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "memberStatus": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "approvalStatus": {
+          "type": "string",
+          "enum": ["pending_review", "approved", "rejected"]
+        },
+        "activeBoardRole": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "isClaimed": {
+          "type": "boolean"
+        },
+        "claimedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "Firebase Auth UID of the member who redeemed a leadership claim invite."
+        },
+        "claimedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the placeholder was claimed."
+        },
+        "redeemedInviteId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 tokenHash of the single-use invite redeemed to claim this profile."
+        },
+        "directoryOptIn": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "entityType",
+        "displayName",
+        "homeParish",
+        "memberStatus",
+        "approvalStatus",
+        "isClaimed",
+        "directoryOptIn",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommunityProfilePrivate": {
+      "title": "CommunityProfilePrivate",
+      "description": "Strictly isolated RA 10173 opt-in PII, contact provenance flags, health/dietary notes, and emergency contacts for a community profile. Phone numbers and home addresses are never required and are strictly user-submitted opt-in only.",
+      "type": "object",
+      "properties": {
+        "profileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "weekendId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "husbandEmail": { "type": "string", "maxLength": 200 },
+        "wifeEmail": { "type": "string", "maxLength": 200 },
+        "clergyEmail": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "mobile": { "type": "string", "maxLength": 40 },
+        "husbandPhone": { "type": "string", "maxLength": 40 },
+        "wifePhone": { "type": "string", "maxLength": 40 },
+        "clergyPhone": { "type": "string", "maxLength": 40 },
+        "homeAddress": { "type": "string", "maxLength": 300 },
+        "userProvidedPhone": { "type": "boolean" },
+        "userProvidedAddress": { "type": "boolean" },
+        "phoneConsentTimestamp": { "type": "string", "format": "date-time" },
+        "addressConsentTimestamp": { "type": "string", "format": "date-time" },
+        "retainPhonePostWeekend": { "type": "boolean" },
+        "dietaryRestrictions": { "type": "string", "maxLength": 300 },
+        "medicalMobilityNotes": { "type": "string", "maxLength": 400 },
+        "emergencyContactName": { "type": "string", "maxLength": 120 },
+        "emergencyContactPhone": { "type": "string", "maxLength": 40 },
+        "memorialNotes": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["profileId", "ownerUid", "updatedAt"]
+    },
+    "WeekendBatch": {
+      "title": "WeekendBatch",
+      "description": "Marriage Encounter Weekend schedule, venue, format, presenting teams, Salubong presenter, and pre-weekend operational finance.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "batchNumber": { "type": "number" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "formatMode": {
+          "type": "string",
+          "enum": ["Live-In (2-Day)", "Live-In (3-Day)", "Live-In (Weekday)", "Live-Out", "3RE", "Virtual"]
+        },
+        "venueName": { "type": "string", "maxLength": 160 },
+        "venueAddress": { "type": "string", "maxLength": 240 },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "endDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["planning", "open", "in_progress", "completed", "archived"] },
+        "visibility": { "type": "string", "enum": ["community", "leadership_only"] },
+        "presentingCouple1": { "type": "string", "maxLength": 140 },
+        "presentingCouple2": { "type": "string", "maxLength": 140 },
+        "presentingCouple3": { "type": "string", "maxLength": 140 },
+        "presentingPriest": { "type": "string", "maxLength": 140 },
+        "adminCouple": { "type": "string", "maxLength": 140 },
+        "pillar2Synced": { "type": "boolean" },
+        "salubongEnrichmentBy": { "type": "string", "maxLength": 140 },
+        "sundayTakeReportStatus": { "type": "string", "enum": ["pending", "submitted_to_finance"] },
+        "operationalFinance": {
+          "type": "object",
+          "properties": {
+            "perCoupleRate": { "type": "number" },
+            "venueDepositPaid": { "type": "number" },
+            "venueBalanceDue": { "type": "number" },
+            "suppliesBudget": { "type": "number" },
+            "paraphernaliaBudget": { "type": "number" },
+            "marketingBudget": { "type": "number" },
+            "notes": { "type": "string", "maxLength": 600 }
+          }
+        },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "batchNumber", "title", "status", "visibility", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "WeekendFinancialReport": {
+      "title": "WeekendFinancialReport",
+      "description": "Confidential WWME Weekend Take Report and Financial Summary certified by the Presenting Team and audited by Structure Finance.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekendId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekendCode": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "team_certified", "submitted", "audited_approved", "returned_for_revision"]
+        },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array", "description": "Bounded list (max 20) of presenting team / finance UIDs allowed to view this report." },
+        "totalCashCollections": { "type": "number" },
+        "totalCheckCollections": { "type": "number" },
+        "totalPledges": { "type": "number" },
+        "totalExpenses": { "type": "number" },
+        "netCashPosition": { "type": "number" },
+        "reportPayload": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "weekendId",
+        "weekendCode",
+        "status",
+        "createdByUid",
+        "authorizedUids",
+        "totalCashCollections",
+        "totalExpenses",
+        "netCashPosition",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TreasuryLedgerEntry": {
+      "title": "TreasuryLedgerEntry",
+      "description": "Diocesan Structure Pillar financial ledger record (ZET & Finance Couple only).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekendId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "entryType": { "type": "string", "enum": ["inflow", "outflow"] },
+        "amount": { "type": "number" },
+        "entryDate": { "type": "string", "maxLength": 40 },
+        "paymentMethod": { "type": "string", "enum": ["cash", "gcash", "bank_transfer", "check", "other"] },
+        "referenceNumber": { "type": "string", "maxLength": 100 },
+        "fundraisingApprovalRef": { "type": "string", "maxLength": 160, "description": "Required ZET/Zone Board/Council approval reference when category is approved_fundraising (WWME Statutes Art. 9.3)." },
+        "notes": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["active", "voided"] },
+        "voidReason": { "type": "string", "maxLength": 300 },
+        "attachmentPaths": { "type": "array", "description": "Bounded list (max 10) of private finance_receipts/* paths served via /api/photos/view." },
+        "proofPurgedSummary": { "type": "string", "maxLength": 240, "description": "RA 10173 retention purge audit badge stored after raw images are deleted." },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "category", "description", "entryType", "amount", "entryDate", "createdByUid", "authorizedUids", "createdAt", "updatedAt"]
+    },
+    "SafeguardingIncident": {
+      "title": "SafeguardingIncident",
+      "description": "Confidential Safe Environment incident report accessible only to the reporter, ZET, and Structure safeguarding stewards.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stewardUids": { "type": "array" },
+        "summary": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "severity": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+        "status": { "type": "string", "enum": ["open", "under_review", "resolved", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reportedByUid", "stewardUids", "summary", "severity", "status", "createdAt", "updatedAt"]
+    },
+    "LoveCircle": {
+      "title": "LoveCircle",
+      "description": "Post-Weekend parish community circle for ongoing dialogue and fellowship.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "parishCluster": { "type": "string", "maxLength": 140 },
+        "leaderCouple": { "type": "string", "maxLength": 140 },
+        "leaderUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "vicariate": { "type": "string", "maxLength": 120 },
+        "hostCoupleProfileId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "meetingCadence": { "type": "string", "maxLength": 140 },
+        "nextGatheringDate": { "type": "string", "maxLength": 40 },
+        "currentLcdjTopic": { "type": "string", "maxLength": 240 },
+        "memberProfileIds": { "type": "array", "description": "Bounded list (max 80) of member communityProfile IDs in this Love Circle." },
+        "lastAttendanceMap": { "type": "object", "description": "Map of profileId to YYYY-MM-DD of last Love Circle gathering attended." },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "parishCluster", "leaderCouple", "leaderUid", "isActive", "createdAt", "updatedAt"]
+    },
+    "CommunityEvent": {
+      "title": "CommunityEvent",
+      "description": "Diocesan gathering, Community Enrichment, World Marriage Day, World Priest Day, Family Day, or Chapter Anniversary.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventType": {
+          "type": "string",
+          "enum": ["enrichment", "enrichment_session", "world_marriage_day", "world_priest_day", "anniversary", "family_day", "other"]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "eventDate": { "type": "string", "maxLength": 40 },
+        "venue": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "rsvpProfileIds": { "type": "array", "description": "Bounded list (max 200) of RSVP communityProfile IDs." },
+        "libraryResourceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "visibility": { "type": "string", "enum": ["community", "leadership_only"] },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "eventDate", "visibility", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "EventRsvp": {
+      "title": "EventRsvp",
+      "description": "Member RSVP linked to a parent CommunityEvent.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "coupleName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "attendingStatus": { "type": "string", "enum": ["attending", "maybe", "declined"] },
+        "headcount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "eventId", "userUid", "coupleName", "attendingStatus", "headcount", "createdAt", "updatedAt"]
+    },
+    "PrayerVigilSignup": {
+      "title": "PrayerVigilSignup",
+      "description": "Member Prayer Vigil hour commitment for an upcoming Marriage Encounter Weekend.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekendId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "profileId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "slotHour": { "type": "string", "maxLength": 64 },
+        "dayLabel": { "type": "string", "enum": ["Friday Night", "Saturday", "Sunday"] },
+        "timeSlot": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "displayName": { "type": "string", "maxLength": 140 },
+        "volunteerCouple": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "parishOrCircle": { "type": "string", "maxLength": 140 },
+        "confirmed": { "type": "boolean" },
+        "flaggedPillars": { "type": "array", "description": "Routed pillars: ['pillar_weekend', 'pillar_community']." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "weekendId", "userUid", "dayLabel", "timeSlot", "volunteerCouple", "confirmed", "createdAt", "updatedAt"]
+    },
+    "PrayerCoupleOffer": {
+      "title": "PrayerCoupleOffer",
+      "description": "1:1 Prayer Couple companion offer, Pillar 1 match (first names/nicknames only per RA 10173), Sunday Love Letter submission, and post-Weekend welcome call confirmation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekendId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "prayerProfileId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "prayerCoupleName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "canAttendSalubong": { "type": "boolean" },
+        "matchedCandidateId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "matchedCandidateFirstNames": { "type": "string", "maxLength": 140 },
+        "loveLetterMode": { "type": "string", "enum": ["none", "in_app", "handwritten"] },
+        "loveLetterText": { "type": "string", "maxLength": 5000 },
+        "loveLetterSubmittedAt": { "type": "string", "format": "date-time" },
+        "postWeekendCallDone": { "type": "boolean" },
+        "flaggedPillars": { "type": "array", "description": "Routed pillars: ['pillar_weekend', 'pillar_community']." },
+        "authorizedUids": { "type": "array", "description": "Bounded list (max 20) of Weekend Pillar / Presenting Team / ZET UIDs authorized to read this offer and Love Letter." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "weekendId", "userUid", "prayerProfileId", "prayerCoupleName", "canAttendSalubong", "loveLetterMode", "postWeekendCallDone", "authorizedUids", "createdAt", "updatedAt"]
+    },
+    "SalubongRsvp": {
+      "title": "SalubongRsvp",
+      "description": "One-tap member RSVP for Sunday Afternoon Grand Salubong, synced with Pillar 1 headcount and Pillar 3 Community board.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekendId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "profileId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "isPrayerCouple": { "type": "boolean" },
+        "attending": { "type": "boolean" },
+        "headcount": { "type": "number" },
+        "flaggedPillars": { "type": "array", "description": "Routed pillars: ['pillar_weekend', 'pillar_community']." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "weekendId", "userUid", "profileId", "displayName", "isPrayerCouple", "attending", "createdAt", "updatedAt"]
+    },
+    "WeekendLogisticsOffer": {
+      "title": "WeekendLogisticsOffer",
+      "description": "Clear the Way member offer for a ride to/from the Weekend venue (general parish/barangay only per RA 10173) or home/childcare support, flagging Pillar 1 and Pillar 3.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekendId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "profileId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "generalArea": { "type": "string", "minLength": 1, "maxLength": 140, "description": "General parish or barangay only (never residential street address)." },
+        "offerType": { "type": "string", "enum": ["ride_to_venue", "ride_home", "ride_both", "childcare_homecare"] },
+        "seats": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "matchedCandidateId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "flaggedPillars": { "type": "array", "description": "Always ['pillar_weekend', 'pillar_community']." },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "weekendId", "userUid", "profileId", "displayName", "generalArea", "offerType", "seats", "flaggedPillars", "authorizedUids", "createdAt", "updatedAt"]
+    },
+    "WeekendGift": {
+      "title": "WeekendGift",
+      "description": "Keep the Dream Alive sponsorship or Weekend support pledge. Named gifts flag Pillar 4 Finance and Pillar 1; anonymous gifts are strictly ZET-only (flaggedPillars: ['zet']).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekendId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "giftType": { "type": "string", "enum": ["sponsor_couple", "support_weekend"] },
+        "amountOrScope": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "estimatedAmountPhp": { "type": "number" },
+        "isAnonymous": { "type": "boolean" },
+        "donorProfileId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "donorDisplayName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "proofAttachmentPath": { "type": "string", "maxLength": 220, "description": "Private receipt screenshot path under zet_anon_gifts/* (if anonymous) or named_gifts/* (if named)." },
+        "status": { "type": "string", "enum": ["pledged", "confirmed"] },
+        "flaggedPillars": { "type": "array", "description": "Strictly ['zet'] if isAnonymous === true; ['pillar_structure_finance', 'pillar_weekend'] if false." },
+        "authorizedUids": { "type": "array" },
+        "confirmedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "weekendId", "userUid", "giftType", "amountOrScope", "isAnonymous", "donorProfileId", "donorDisplayName", "status", "flaggedPillars", "authorizedUids", "createdAt", "updatedAt"]
+    },
+    "WeekendAnonymousGiftSummary": {
+      "title": "WeekendAnonymousGiftSummary",
+      "description": "Unattributed ZET-confirmed accounting line item published for Pillar 4 Finance and Pillar 1 so the Weekend benefits and books balance without exposing anonymous donor identity.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekendId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "giftType": { "type": "string", "enum": ["sponsor_couple", "support_weekend"] },
+        "summaryLabel": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "amountOrScope": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "estimatedAmountPhp": { "type": "number" },
+        "confirmedByZetUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "weekendId", "giftType", "summaryLabel", "amountOrScope", "confirmedByZetUid", "authorizedUids", "createdAt", "updatedAt"]
+    },
+    "PortalModuleState": {
+      "title": "PortalModuleState",
+      "description": "Role-partitioned operational workspace document synced in real time across authorized devices.",
+      "type": "object",
+      "properties": {
+        "moduleId": {
+          "type": "string",
+          "enum": [
+            "community_life",
+            "weekend_ops",
+            "teams_formation",
+            "structure_governance",
+            "finance_collation",
+            "zet_stewardship"
+          ]
+        },
+        "visibilityTier": {
+          "type": "string",
+          "enum": [
+            "community",
+            "weekend_team",
+            "pillar_teams",
+            "pillar_structure",
+            "zet_only"
+          ]
+        },
+        "authorizedUids": { "type": "array" },
+        "payload": { "type": "object" },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["moduleId", "visibilityTier", "authorizedUids", "payload", "updatedByUid", "updatedAt"]
+    },
+    "ProfileClaimInvite": {
+      "title": "ProfileClaimInvite",
+      "description": "Single-use, 7-day expiring, 1-to-1 leadership-issued invite link for claiming an unclaimed placeholder in communityProfiles.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Matches tokenHash (SHA-256 hex digest of the raw invite token)."
+        },
+        "targetProfileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tokenHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "claimed", "revoked"]
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "issuedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "issuedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "issuedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "claimedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "claimedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "revokedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "revokedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "targetProfileId", "tokenHash", "status", "expiresAt", "issuedByUid", "issuedByName", "issuedAt"]
+    },
+    "ClaimInviteAdminMeta": {
+      "title": "ClaimInviteAdminMeta",
+      "description": "Leadership-only metadata tracking the latest invite status and expiration for a community profile without exposing token hashes publicly.",
+      "type": "object",
+      "properties": {
+        "profileId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "activeInviteId": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "status": { "type": "string", "enum": ["pending", "claimed", "revoked"] },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "issuedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "issuedByName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "issuedAt": { "type": "string", "format": "date-time" },
+        "revokedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "revokedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["profileId", "activeInviteId", "status", "expiresAt", "issuedByUid", "issuedByName", "issuedAt", "updatedAt"]
+    },
+    "WeekendRegistration": {
+      "title": "WeekendRegistration",
+      "description": "Prospective attendee dossier for an upcoming Weekend batch managed by Pillar 1 and ZET (zero residential address harvesting per RA 10173).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekendId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "registeredBy": { "type": "string", "maxLength": 140 },
+        "applicantType": { "type": "string", "enum": ["couple", "priest", "religious"] },
+        "husbandName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "husbandNickname": { "type": "string", "maxLength": 64 },
+        "wifeName": { "type": "string", "maxLength": 140 },
+        "wifeNickname": { "type": "string", "maxLength": 64 },
+        "anniversaryDate": { "type": "string", "maxLength": 40 },
+        "homeParish": { "type": "string", "maxLength": 160 },
+        "cellphoneNumber": { "type": "string", "maxLength": 40 },
+        "hasWhatsApp": { "type": "boolean" },
+        "hasViber": { "type": "boolean" },
+        "messengerName": { "type": "string", "maxLength": 120 },
+        "retainPhonePostWeekend": { "type": "boolean" },
+        "registrationFeeStatus": { "type": "string", "enum": ["unpaid", "partial", "paid", "waived_sponsored"] },
+        "amountPaid": { "type": "number" },
+        "paymentReference": { "type": "string", "maxLength": 100 },
+        "prayerCoupleName": { "type": "string", "maxLength": 140 },
+        "prayerCoupleProfileId": { "type": "string", "maxLength": 128 },
+        "palancaReady": { "type": "boolean" },
+        "vigilCandleReady": { "type": "boolean" },
+        "dietaryRestrictions": { "type": "string", "maxLength": 300 },
+        "medicalMobilityNotes": { "type": "string", "maxLength": 400 },
+        "emergencyContactName": { "type": "string", "maxLength": 120 },
+        "emergencyContactPhone": { "type": "string", "maxLength": 40 },
+        "roomAssignment": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["inquiry", "confirmed", "waitlisted", "cancelled"] },
+        "remarks": { "type": "string", "maxLength": 600 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "weekendId", "registeredBy", "applicantType", "husbandName", "wifeName",
+        "cellphoneNumber", "hasWhatsApp", "hasViber", "messengerName", "retainPhonePostWeekend",
+        "registrationFeeStatus", "amountPaid", "prayerCoupleName", "status", "remarks",
+        "createdByUid", "authorizedUids", "createdAt", "updatedAt"
+      ]
+    },
+    "WeekendTaskItem": {
+      "title": "WeekendTaskItem",
+      "description": "Pre-Weekend operational checklist task with T-minus milestone tag, assignee, and due date.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekendId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "milestoneTag": { "type": "string", "maxLength": 80 },
+        "tMinusDays": { "type": "number" },
+        "assignee": { "type": "string", "maxLength": 140 },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "completed": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 600 },
+        "sortOrder": { "type": "number" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "weekendId", "title", "milestoneTag", "tMinusDays", "assignee",
+        "dueDate", "completed", "sortOrder", "createdByUid", "authorizedUids", "createdAt", "updatedAt"
+      ]
+    },
+    "SalubongConfirmation": {
+      "title": "SalubongConfirmation",
+      "description": "Confirmed Salubong attendee RSVP (Prayer Couple, Community Member, or Guest) for Sunday afternoon closing hospitality.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekendId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "attendeeName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "role": { "type": "string", "enum": ["prayer_couple", "community_member", "guest"] },
+        "forCandidateName": { "type": "string", "maxLength": 140 },
+        "headcount": { "type": "number" },
+        "palancaReady": { "type": "boolean" },
+        "vigilCandleReady": { "type": "boolean" },
+        "confirmed": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "weekendId", "attendeeName", "role", "headcount",
+        "palancaReady", "vigilCandleReady", "confirmed",
+        "createdByUid", "authorizedUids", "createdAt", "updatedAt"
+      ]
+    },
+    "PreTeamCandidate": {
+      "title": "PreTeamCandidate",
+      "description": "Discerned Pre-Team couple or priest progressing through Kick-Off 1 & 2 and ZET endorsement toward the National Deeper Weekend.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "profileId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "coupleName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "entityType": { "type": "string", "enum": ["couple", "priest"] },
+        "homeParish": { "type": "string", "maxLength": 160 },
+        "discernmentSource": { "type": "string", "enum": ["weekend", "love_circle", "bridge"] },
+        "discernedWeekendLabel": { "type": "string", "maxLength": 140 },
+        "catholicValidMarriage": { "type": "boolean" },
+        "dailyDialogue": { "type": "boolean" },
+        "kickOff1Done": { "type": "boolean" },
+        "kickOff1Date": { "type": "string", "maxLength": 40 },
+        "kickOff2Done": { "type": "boolean" },
+        "kickOff2Date": { "type": "string", "maxLength": 40 },
+        "zetEndorsed": { "type": "boolean" },
+        "zetEndorsedBy": { "type": "string", "maxLength": 140 },
+        "deeperBatchId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "status": { "type": "string", "enum": ["discerned", "kick_off_1", "kick_off_2", "ready_for_deeper", "attended_deeper", "writing"] },
+        "pastoralNotes": { "type": "string", "maxLength": 1000 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "coupleName", "entityType", "homeParish", "discernmentSource",
+        "catholicValidMarriage", "dailyDialogue", "kickOff1Done", "kickOff2Done",
+        "zetEndorsed", "status", "createdByUid", "authorizedUids", "createdAt", "updatedAt"
+      ]
+    },
+    "DeeperWeekendBatch": {
+      "title": "DeeperWeekendBatch",
+      "description": "National NET-owned Deeper Weekend batch and 3-part commissioning handoff tracker managed by Pillar 2 and ZET.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tier": { "type": "string", "enum": ["national_net"] },
+        "batchLabel": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "endDate": { "type": "string", "maxLength": 40 },
+        "venue": { "type": "string", "maxLength": 200 },
+        "nationalPresentingCouple": { "type": "string", "maxLength": 140 },
+        "nationalPresentingPriest": { "type": "string", "maxLength": 140 },
+        "attendeeProfileIds": { "type": "array" },
+        "attendeeHandoffs": { "type": "object" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "tier", "batchLabel", "startDate", "endDate", "venue",
+        "nationalPresentingCouple", "nationalPresentingPriest",
+        "attendeeProfileIds", "attendeeHandoffs",
+        "createdByUid", "authorizedUids", "createdAt", "updatedAt"
+      ]
+    },
+    "WorkshopPairing": {
+      "title": "WorkshopPairing",
+      "description": "Pillar 2 & ZET-assigned mentoring pairing between a mentee couple/priest and a Certified Workshopper Couple across Sets 1-3.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "menteeProfileId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "menteeName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "menteeEntityType": { "type": "string", "enum": ["couple", "priest"] },
+        "workshopperProfileId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "workshopperName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "workshopperUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "talkSet": { "type": "string", "enum": ["set_1", "set_2", "set_3"] },
+        "deeperCompletedDate": { "type": "string", "maxLength": 40 },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "targetWeekendId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "targetWeekendLabel": { "type": "string", "maxLength": 140 },
+        "targetWeekendDate": { "type": "string", "maxLength": 40 },
+        "observingAdminCouple": { "type": "string", "maxLength": 140 },
+        "status": { "type": "string", "enum": ["assigned", "drafting", "in_workshopping", "weekend_ready"] },
+        "talkChecklists": { "type": "object" },
+        "lastSessionAt": { "type": "string", "maxLength": 40 },
+        "weekendReadyAt": { "type": "string", "maxLength": 40 },
+        "postWeekendFeedback": { "type": "string", "maxLength": 1000 },
+        "postWeekendFeedbackBy": { "type": "string", "maxLength": 140 },
+        "checkInLogs": { "type": "array" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "menteeProfileId", "menteeName", "workshopperProfileId", "workshopperName",
+        "talkSet", "startDate", "status", "talkChecklists", "checkInLogs",
+        "createdByUid", "authorizedUids", "createdAt", "updatedAt"
+      ]
+    },
+    "WorkshopSessionLog": {
+      "title": "WorkshopSessionLog",
+      "description": "Shared talk-workshopping session record nested under workshopPairings (strictly non-conjugal readiness notes, never private 10/10 letters).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pairingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionDate": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "talksCovered": { "type": "array" },
+        "readinessNotes": { "type": "string", "maxLength": 1000 },
+        "loggedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "loggedByName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "loggedByRole": { "type": "string", "enum": ["pillar_teams", "zet", "workshopper"] },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "pairingId", "sessionDate", "talksCovered", "readinessNotes",
+        "loggedByUid", "loggedByName", "loggedByRole", "authorizedUids", "createdAt", "updatedAt"
+      ]
+    },
+    "TeamFormationEvent": {
+      "title": "TeamFormationEvent",
+      "description": "Diocesan Team Community Meeting, Daylong Team Enrichment, Workshopper's Workshop, or Deeper Sweep event and attendance log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventType": { "type": "string", "enum": ["team_meeting", "team_enrichment", "workshoppers_workshop", "deeper_sweep"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "date": { "type": "string", "maxLength": 40 },
+        "venue": { "type": "string", "maxLength": 200 },
+        "theme": { "type": "string", "maxLength": 240 },
+        "facilitator": { "type": "string", "maxLength": 140 },
+        "attendeeIds": { "type": "array" },
+        "attendeeNames": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "eventType", "title", "date", "venue", "theme",
+        "attendeeIds", "attendeeNames", "createdByUid", "authorizedUids", "createdAt", "updatedAt"
+      ]
+    },
+    "WeekendGraduateRecord": {
+      "title": "WeekendGraduateRecord",
+      "description": "First-year welcoming and bridging journey record for recent Weekend graduates (couples, priests, and religious) managed by Pillar 3 and ZET.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "profileId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "coupleDisplayName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "entityType": { "type": "string", "enum": ["couple", "priest", "religious"] },
+        "weekendId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekendLabel": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "homeParish": { "type": "string", "maxLength": 160 },
+        "bridgeStatus": { "type": "string", "enum": ["sunday_graduate", "reunion_attended", "in_love_circle"] },
+        "reunionAttended": { "type": "boolean" },
+        "reunionDate": { "type": "string", "maxLength": 40 },
+        "loveCircleId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "prayerCoupleName": { "type": "string", "maxLength": 140 },
+        "prayerCoupleProfileId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "prayerCoupleFollowedUp": { "type": "boolean" },
+        "welcomeNotes": { "type": "string", "maxLength": 1000 },
+        "flaggedForTeamDiscernment": { "type": "boolean" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "coupleDisplayName", "entityType", "weekendId", "weekendLabel", "homeParish",
+        "bridgeStatus", "reunionAttended", "prayerCoupleFollowedUp",
+        "createdByUid", "authorizedUids", "createdAt", "updatedAt"
+      ]
+    },
+    "WeekendVolunteerSignup": {
+      "title": "WeekendVolunteerSignup",
+      "description": "Encountered community member volunteering to serve an upcoming Weekend (hospitality, hosting, transportation, parish sharing, or prayer vigil), synced between Pillar 3 and Pillar 1.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekendId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "profileId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "coupleName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "area": { "type": "string", "enum": ["hospitality", "transportation", "parish_sharing", "prayer_vigil", "hosting"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "confirmed": { "type": "boolean" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "weekendId", "profileId", "coupleName", "area", "notes", "confirmed",
+        "createdByUid", "authorizedUids", "createdAt", "updatedAt"
+      ]
+    },
+    "PastoralCareNote": {
+      "title": "PastoralCareNote",
+      "description": "Strictly private pastoral care, illness, bereavement/widow accompaniment, and jubilee notes restricted exclusively to Pillar 3 and ZET.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "profileId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "memberDisplayName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "homeParish": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "enum": ["illness", "bereavement", "jubilee", "check_in"] },
+        "summary": { "type": "string", "maxLength": 1200 },
+        "caregiverAssigned": { "type": "string", "maxLength": 140 },
+        "isResolved": { "type": "boolean" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "profileId", "memberDisplayName", "category", "summary", "caregiverAssigned", "isResolved",
+        "createdByUid", "authorizedUids", "createdAt", "updatedAt"
+      ]
+    },
+    "StructurePortfolioSummary": {
+      "title": "StructurePortfolioSummary",
+      "description": "Non-sensitive aggregate status summary published by each Pillar 4 portfolio (Secretariat, Finance, Governance & Care) for sibling portfolios and cross-pillar handoffs. Never contains donor names, PII, or safeguarding incident details.",
+      "type": "object",
+      "properties": {
+        "portfolio": { "type": "string", "enum": ["secretariat", "finance", "governance"] },
+        "visibility": { "type": "string", "enum": ["pillar_shared"] },
+        "headlineStatus": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "healthLevel": { "type": "string", "enum": ["healthy", "attention", "pending"] },
+        "metrics": { "type": "object" },
+        "notes": { "type": "string", "maxLength": 600 },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["portfolio", "visibility", "headlineStatus", "healthLevel", "updatedByUid", "updatedAt"]
+    },
+    "PublicWeekendApplication": {
+      "title": "PublicWeekendApplication",
+      "description": "Public /apply Weekend registration intake record. Write-only for unauthenticated or authenticated applicants; strictly readable and manageable by Pillar 1 Weekend Coordinators and ZET.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekendId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekendTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "applicantType": { "type": "string", "enum": ["couple", "priest", "religious"] },
+        "husbandName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "husbandNickname": { "type": "string", "maxLength": 64 },
+        "wifeName": { "type": "string", "maxLength": 140 },
+        "wifeNickname": { "type": "string", "maxLength": 64 },
+        "anniversaryDate": { "type": "string", "maxLength": 40 },
+        "homeParish": { "type": "string", "maxLength": 160 },
+        "cellphoneNumber": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 200 },
+        "hasWhatsApp": { "type": "boolean" },
+        "hasViber": { "type": "boolean" },
+        "messengerName": { "type": "string", "maxLength": 120 },
+        "retainPhonePostWeekend": { "type": "boolean" },
+        "prayerCoupleName": { "type": "string", "maxLength": 140 },
+        "dietaryRestrictions": { "type": "string", "maxLength": 300 },
+        "medicalMobilityNotes": { "type": "string", "maxLength": 400 },
+        "emergencyContactName": { "type": "string", "maxLength": 120 },
+        "emergencyContactPhone": { "type": "string", "maxLength": 40 },
+        "remarks": { "type": "string", "maxLength": 600 },
+        "consentGiven": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending_review", "imported", "archived"] },
+        "registeredBy": { "type": "string", "maxLength": 140 },
+        "source": { "type": "string", "enum": ["portal_apply"] },
+        "submittedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "importedRegistrationId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "weekendId", "weekendTitle", "applicantType",
+        "husbandName", "wifeName", "homeParish", "cellphoneNumber", "email",
+        "hasWhatsApp", "hasViber", "messengerName", "retainPhonePostWeekend",
+        "consentGiven", "status", "registeredBy", "source",
+        "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/portalUsers/{uid}": {
+      "schema": { "$ref": "#/entities/PortalUser" },
+      "description": "Trusted RBAC user role and account linkage records."
+    },
+    "/communityProfiles/{profileId}": {
+      "schema": { "$ref": "#/entities/CommunityProfilePublic" },
+      "description": "Non-PII community directory profiles."
+    },
+    "/communityProfiles/{profileId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/CommunityProfilePrivate" },
+      "description": "Strictly isolated PII, contact numbers, health/dietary notes, and emergency contacts."
+    },
+    "/communityProfiles/{profileId}/adminMeta/{metaId}": {
+      "schema": { "$ref": "#/entities/ClaimInviteAdminMeta" },
+      "description": "Leadership-only active claim invite metadata for ZET and Structure Secretariat."
+    },
+    "/profileClaimInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/ProfileClaimInvite" },
+      "description": "Hashed single-use 7-day placeholder claim invitations (no list queries permitted)."
+    },
+    "/weekends/{weekendId}": {
+      "schema": { "$ref": "#/entities/WeekendBatch" },
+      "description": "Diocesan Marriage Encounter Weekend batches."
+    },
+    "/weekends/{weekendId}/registrations/{regId}": {
+      "schema": { "$ref": "#/entities/WeekendRegistration" },
+      "description": "Prospective Weekend attendees (couples, priests, religious) managed by Pillar 1 & ZET; readable by Structure Finance for fee collation."
+    },
+    "/weekends/{weekendId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/WeekendTaskItem" },
+      "description": "Pre-Weekend operational checklist tasks managed by Pillar 1 & ZET."
+    },
+    "/weekends/{weekendId}/salubongConfirmations/{rsvpId}": {
+      "schema": { "$ref": "#/entities/SalubongConfirmation" },
+      "description": "Confirmed Salubong attendees & Prayer Couple cross-check records managed by Pillar 1 & ZET."
+    },
+    "/preTeamCandidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/PreTeamCandidate" },
+      "description": "Discerned Pre-Team couples and priests tracked by Pillar 2 and ZET."
+    },
+    "/deeperWeekends/{batchId}": {
+      "schema": { "$ref": "#/entities/DeeperWeekendBatch" },
+      "description": "National NET-owned Deeper Weekend batches and 3-part commissioning handoff logs."
+    },
+    "/workshopPairings/{pairingId}": {
+      "schema": { "$ref": "#/entities/WorkshopPairing" },
+      "description": "Mentee-to-Workshopper talk formation pairings managed by Pillar 2 & ZET, with scoped workshopper collaboration."
+    },
+    "/workshopPairings/{pairingId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/WorkshopSessionLog" },
+      "description": "Shared workshopping session logs readable and writable by Pillar 2, ZET, and the assigned Workshopper Couple."
+    },
+    "/teamFormationEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/TeamFormationEvent" },
+      "description": "Team Community Meetings, Daylong Enrichments, Workshopper's Workshops, and Deeper Sweeps managed by Pillar 2 & ZET."
+    },
+    "/weekendFinancialReports/{reportId}": {
+      "schema": { "$ref": "#/entities/WeekendFinancialReport" },
+      "description": "Confidential Weekend Take & Financial Summary reports."
+    },
+    "/treasuryLedger/{entryId}": {
+      "schema": { "$ref": "#/entities/TreasuryLedgerEntry" },
+      "description": "Diocesan Structure Pillar financial ledger."
+    },
+    "/safeguardingIncidents/{incidentId}": {
+      "schema": { "$ref": "#/entities/SafeguardingIncident" },
+      "description": "Confidential Safe Environment incident reports."
+    },
+    "/loveCircles/{circleId}": {
+      "schema": { "$ref": "#/entities/LoveCircle" },
+      "description": "Parish Love Circles."
+    },
+    "/communityEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/CommunityEvent" },
+      "description": "Diocesan community events, Pre-Salubong, and Salubong gatherings."
+    },
+    "/communityEvents/{eventId}/rsvps/{rsvpId}": {
+      "schema": { "$ref": "#/entities/EventRsvp" },
+      "description": "Member RSVPs nested under their parent CommunityEvent."
+    },
+    "/prayerVigilSignups/{slotId}": {
+      "schema": { "$ref": "#/entities/PrayerVigilSignup" },
+      "description": "Member Prayer Vigil commitments linked to a Weekend."
+    },
+    "/prayerCoupleOffers/{offerId}": {
+      "schema": { "$ref": "#/entities/PrayerCoupleOffer" },
+      "description": "1:1 Prayer Couple companion offers, Pillar 1 matches (first names only), Sunday Love Letters (strictly scoped privacy), and post-Weekend welcome call status."
+    },
+    "/salubongRsvps/{rsvpId}": {
+      "schema": { "$ref": "#/entities/SalubongRsvp" },
+      "description": "One-tap member Sunday Salubong RSVPs synced with Pillar 1 and Pillar 3."
+    },
+    "/weekendLogisticsOffers/{offerId}": {
+      "schema": { "$ref": "#/entities/WeekendLogisticsOffer" },
+      "description": "Clear the Way rides (general area only) and home/childcare offers flagging Pillar 1 and Pillar 3."
+    },
+    "/weekendGifts/{giftId}": {
+      "schema": { "$ref": "#/entities/WeekendGift" },
+      "description": "Keep the Dream Alive sponsorships and Weekend support gifts; anonymous gifts are strictly ZET-only."
+    },
+    "/weekendAnonymousGiftSummaries/{summaryId}": {
+      "schema": { "$ref": "#/entities/WeekendAnonymousGiftSummary" },
+      "description": "Sanitized, unattributed ZET-confirmed anonymous gift summaries for Pillar 4 Finance and Pillar 1 accounting."
+    },
+    "/portalModules/{moduleId}": {
+      "schema": { "$ref": "#/entities/PortalModuleState" },
+      "description": "Role-partitioned diocesan operational workspace modules."
+    },
+    "/weekendGraduates/{gradId}": {
+      "schema": { "$ref": "#/entities/WeekendGraduateRecord" },
+      "description": "First-year welcoming and Love Circle bridging records for recent Weekend graduates."
+    },
+    "/weekendVolunteerSignups/{signupId}": {
+      "schema": { "$ref": "#/entities/WeekendVolunteerSignup" },
+      "description": "Encountered community volunteers supporting upcoming Weekends (synced between Pillar 3 and Pillar 1)."
+    },
+    "/pastoralCareNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/PastoralCareNote" },
+      "description": "Strictly private illness, bereavement, and pastoral care notes restricted to Pillar 3 and ZET."
+    },
+    "/structureSummary/{portfolio}": {
+      "schema": { "$ref": "#/entities/StructurePortfolioSummary" },
+      "description": "Non-sensitive aggregate Pillar 4 portfolio status summaries (secretariat, finance, governance) for read-only sibling and cross-pillar visibility."
+    },
+    "/publicWeekendApplications/{applicationId}": {
+      "schema": { "$ref": "#/entities/PublicWeekendApplication" },
+      "description": "Public /apply Weekend registration intake records (write-only for applicants, read/manage by Pillar 1 & ZET)."
+    }
+  }
+}

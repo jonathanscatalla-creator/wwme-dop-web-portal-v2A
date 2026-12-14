@@ -1,0 +1,1722 @@
+import { createHash, createSign } from 'node:crypto';
+import firebaseConfig from '../../firebase-applet-config.json';
+import {
+  buildAuditHashPayload,
+  canonicalJson,
+  type AuditAction,
+  type AuditLogEntry,
+} from '@/lib/audit-chain';
+
+export const DEFAULT_SPREADSHEET_ID = '1tC1xQafdNBzkeD7PRVjUK5OjXYob3QVsbBBuv4rfCM8';
+// Portal sign-ups sync into the "Form responses 1" tab of the WWME DOP Master Directory
+// (same 22-column Google Forms layout). The old 2026-2028 Responses sheet
+// (1s5fwHXHgq70BkTBZxhXl1HvYj-Wfiik6Bot4LRtwZbM) is no longer written to.
+export const DEFAULT_FORMS_REGISTRATIONS_SPREADSHEET_ID = DEFAULT_SPREADSHEET_ID;
+export const FORMS_REGISTRATIONS_TAB_TITLE = 'Form responses 1';
+
+export const REQUIRED_TABS: Record<string, string[]> = {
+  Weekends: [
+    'weekend_id',
+    'weekend_code',
+    'title',
+    'format',
+    'start_date',
+    'end_date',
+    'venue_name',
+    'venue_address',
+    'status',
+    'notes',
+    'created_at',
+    'conducted_mode',
+  ],
+  Weekend_Rosters: [
+    'roster_id',
+    'weekend_id',
+    'participant_type',
+    'participant_id',
+    'role',
+    'attendance_status',
+    'updated_at',
+  ],
+  Audit_Logs: [
+    'sequence_num',
+    'tab_name',
+    'record_id',
+    'parent_record_id',
+    'action',
+    'changed_by',
+    'changed_at',
+    'old_data',
+    'new_data',
+    'prev_hash',
+    'record_hash',
+  ],
+  Couple_Registrations: [
+    'registration_id',
+    'submitted_at',
+    'consent_given',
+    'consent_filler_name',
+    'discovered_how',
+    'weekend_id',
+    'weekend_code',
+    'conducted_mode',
+    'status',
+    'wedding_anniversary',
+    'city_of_residence',
+    'husband_full_name',
+    'husband_nickname',
+    'husband_religion',
+    'husband_birthyear_or_bday',
+    'husband_org_affiliation',
+    'husband_email',
+    'husband_mobile',
+    'husband_whatsapp',
+    'husband_viber',
+    'husband_messenger',
+    'wife_full_name',
+    'wife_nickname',
+    'wife_religion',
+    'wife_birthyear_or_bday',
+    'wife_org_affiliation',
+    'wife_email',
+    'wife_mobile',
+    'wife_whatsapp',
+    'wife_viber',
+    'wife_messenger',
+    'reservation_fee_note',
+  ],
+  Clergy_Registrations: [
+    'registration_id',
+    'submitted_at',
+    'consent_given',
+    'consent_filler_name',
+    'discovered_how',
+    'weekend_id',
+    'weekend_code',
+    'conducted_mode',
+    'vocation_status',
+    'ordination_or_vows_anniversary',
+    'city_of_residence',
+    'full_name_with_title',
+    'nickname',
+    'religion',
+    'birthyear_or_bday',
+    'congregation_or_org',
+    'email',
+    'mobile',
+    'whatsapp',
+    'viber',
+    'messenger',
+    'reservation_fee_note',
+  ],
+  Weekend_Venues: [
+    'venue_id',
+    'venue_name',
+    'venue_type',
+    'address',
+    'city_province',
+    'supported_modes',
+    'overnight_rooms',
+    'notes',
+  ],
+};
+
+function base64UrlEncode(input: string | Buffer): string {
+  return Buffer.from(input)
+    .toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/g, '');
+}
+
+export function nodeSha256Hex(payload: string): string {
+  return createHash('sha256').update(payload, 'utf8').digest('hex');
+}
+
+function normalizeServiceAccountEmail(raw: string | undefined): string {
+  return (raw || '').trim().replace(/^["']|["']$/g, '').trim();
+}
+
+function normalizeServiceAccountPrivateKey(raw: string | undefined): string {
+  if (!raw) return '';
+  let value = raw.trim();
+  // Support pasting the entire Google Service Account JSON file
+  if (value.startsWith('{') && value.includes('private_key')) {
+    try {
+      const parsed = JSON.parse(value) as { private_key?: string };
+      if (typeof parsed.private_key === 'string') {
+        value = parsed.private_key;
+      }
+    } catch {
+      // fall through to raw PEM normalization
+    }
+  }
+  // Strip accidental trailing comma and surrounding quotes from JSON copy-paste
+  value = value.replace(/,\s*$/, '').trim();
+  if (
+    (value.startsWith('"') && value.endsWith('"')) ||
+    (value.startsWith("'") && value.endsWith("'"))
+  ) {
+    value = value.slice(1, -1);
+  }
+  value = value.replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n').replace(/\r\n/g, '\n').trim();
+  // Rebuild a clean PEM from whatever base64 body was pasted (handles missing/mangled
+  // headers, collapsed newlines, stray spaces).
+  const body = value
+    .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----/g, '')
+    .replace(/-----END [A-Z ]*PRIVATE KEY-----/g, '')
+    .replace(/\s+/g, '');
+  if (body && /^[A-Za-z0-9+/=]+$/.test(body)) {
+    const isRsa = /BEGIN RSA PRIVATE KEY/.test(value);
+    const label = isRsa ? 'RSA PRIVATE KEY' : 'PRIVATE KEY';
+    const lines = body.match(/.{1,64}/g) ?? [];
+    return `-----BEGIN ${label}-----\n${lines.join('\n')}\n-----END ${label}-----\n`;
+  }
+  return value;
+}
+
+export function getSheetsConfig() {
+  const spreadsheetId =
+    (process.env.GOOGLE_SHEETS_SPREADSHEET_ID || DEFAULT_SPREADSHEET_ID).trim();
+  let serviceEmail = normalizeServiceAccountEmail(process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL);
+  const rawPrivateKey =
+    process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY ||
+    process.env.GOOGLE_PRIVATE_KEY ||
+    process.env.GOOGLE_SERVICE_ACCOUNT_JSON ||
+    '';
+  // If full JSON was pasted into the key var and email wasn't set separately, extract client_email
+  if (!serviceEmail && rawPrivateKey.trim().startsWith('{')) {
+    try {
+      const parsed = JSON.parse(rawPrivateKey.trim()) as { client_email?: string };
+      if (typeof parsed.client_email === 'string') {
+        serviceEmail = normalizeServiceAccountEmail(parsed.client_email);
+      }
+    } catch {
+      // ignore
+    }
+  }
+  const privateKey = normalizeServiceAccountPrivateKey(rawPrivateKey);
+  const isConfigured = Boolean(spreadsheetId && serviceEmail && privateKey);
+  return { spreadsheetId, serviceEmail, privateKey, isConfigured };
+}
+
+async function getGoogleAccessTokenDetailed(): Promise<{
+  token: string | null;
+  error?: string;
+}> {
+  const { serviceEmail, privateKey, isConfigured } = getSheetsConfig();
+  if (!isConfigured) {
+    return {
+      token: null,
+      error:
+        'Server service account is not configured (missing GOOGLE_SERVICE_ACCOUNT_EMAIL or GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY).',
+    };
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64UrlEncode(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const claim = base64UrlEncode(
+    JSON.stringify({
+      iss: serviceEmail,
+      scope: 'https://www.googleapis.com/auth/spreadsheets',
+      aud: 'https://oauth2.googleapis.com/token',
+      exp: now + 3600,
+      iat: now,
+    })
+  );
+
+  const unsigned = `${header}.${claim}`;
+  let signature: string;
+  try {
+    const signer = createSign('RSA-SHA256');
+    signer.update(unsigned);
+    signer.end();
+    signature = base64UrlEncode(signer.sign(privateKey));
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Invalid PEM format';
+    console.error('[Google Sheets SA] Failed to sign JWT with private key:', msg);
+    return {
+      token: null,
+      error: `Service account private key could not be parsed (${msg}). Check GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY in Vercel.`,
+    };
+  }
+
+  const assertion = `${unsigned}.${signature}`;
+
+  try {
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+        assertion,
+      }),
+    });
+
+    if (!tokenRes.ok) {
+      let detail = `OAuth token HTTP ${tokenRes.status}`;
+      try {
+        const errJson = (await tokenRes.json()) as {
+          error?: string;
+          error_description?: string;
+        };
+        if (errJson.error || errJson.error_description) {
+          detail = `OAuth ${tokenRes.status} (${errJson.error ?? 'error'}): ${errJson.error_description ?? ''}`.trim();
+        }
+      } catch {
+        // ignore
+      }
+      console.error('[Google Sheets SA] OAuth token exchange failed:', detail);
+      return { token: null, error: `Service account auth failed: ${detail}` };
+    }
+
+    const json = (await tokenRes.json()) as { access_token?: string };
+    if (!json.access_token) {
+      return { token: null, error: 'Google OAuth returned no access_token.' };
+    }
+    return { token: json.access_token };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Network error';
+    console.error('[Google Sheets SA] OAuth token fetch threw:', msg);
+    return { token: null, error: `Service account token request failed: ${msg}` };
+  }
+}
+
+async function getGoogleAccessToken(): Promise<string | null> {
+  const result = await getGoogleAccessTokenDetailed();
+  return result.token;
+}
+
+export function extractBearerToken(request: Request): string | null {
+  const authHeader = request.headers.get('authorization') || request.headers.get('Authorization') || '';
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
+  const token = match?.[1]?.trim();
+  return token && token.length >= 16 ? token : null;
+}
+
+/**
+ * Verifies a client-supplied Firebase ID token via Firebase Identity Toolkit REST API
+ * so Firebase-authenticated portal users can call Google Sheets proxy routes with their
+ * in-memory OAuth Bearer token even without a legacy portal-session cookie.
+ */
+export async function verifyFirebaseIdTokenFromRequest(
+  request: Request
+): Promise<{ uid: string; email: string } | null> {
+  const idToken = request.headers.get('x-firebase-id-token')?.trim();
+  if (!idToken || idToken.length < 20) return null;
+  const apiKey = firebaseConfig.apiKey;
+  if (!apiKey) return null;
+
+  try {
+    const res = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+      }
+    );
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      users?: Array<{ localId?: string; email?: string; emailVerified?: boolean }>;
+    };
+    const user = json.users?.[0];
+    if (!user?.localId || !user.email || user.emailVerified === false) return null;
+    return { uid: user.localId, email: user.email.toLowerCase() };
+  } catch {
+    return null;
+  }
+}
+
+async function resolveEffectiveGoogleTokenDetailed(
+  accessToken?: string | null
+): Promise<{ token: string | null; usedOverride: boolean; error?: string }> {
+  const cleanOverride = accessToken?.trim();
+  if (cleanOverride) {
+    return { token: cleanOverride, usedOverride: true };
+  }
+  const sa = await getGoogleAccessTokenDetailed();
+  return { token: sa.token, usedOverride: false, error: sa.error };
+}
+
+interface SheetsFetchDetailedResult<T> {
+  ok: boolean;
+  status: number;
+  data: T | null;
+  errorMessage?: string;
+}
+
+function quoteSheetTab(tabTitle: string): string {
+  const escaped = tabTitle.replace(/'/g, "''");
+  return `'${escaped}'`;
+}
+
+async function executeSheetsFetch<T>(
+  spreadsheetId: string,
+  path: string,
+  options: RequestInit,
+  token: string
+): Promise<SheetsFetchDetailedResult<T>> {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}${path}`;
+  const res = await fetch(url, {
+    ...options,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+      ...(options.headers ?? {}),
+    },
+  });
+
+  if (!res.ok) {
+    let errorMessage = `Google Sheets API HTTP ${res.status}`;
+    try {
+      const errJson = (await res.json()) as { error?: { message?: string; status?: string } };
+      if (errJson?.error?.message) {
+        errorMessage = `${res.status} ${errJson.error.status ?? ''}: ${errJson.error.message}`.trim();
+      }
+    } catch {
+      // ignore non-JSON body
+    }
+    console.warn(`[Google Sheets ${spreadsheetId}] ${options.method ?? 'GET'} ${path} failed: ${errorMessage}`);
+    return { ok: false, status: res.status, data: null, errorMessage };
+  }
+
+  return { ok: true, status: res.status, data: (await res.json()) as T };
+}
+
+async function sheetsFetchForSpreadsheetDetailed<T>(
+  spreadsheetId: string,
+  path: string,
+  options: RequestInit = {},
+  accessToken?: string | null
+): Promise<SheetsFetchDetailedResult<T>> {
+  const resolved = await resolveEffectiveGoogleTokenDetailed(accessToken);
+  if (!resolved.token) {
+    return {
+      ok: false,
+      status: 401,
+      data: null,
+      errorMessage: resolved.error || 'Missing Google access token.',
+    };
+  }
+
+  const firstAttempt = await executeSheetsFetch<T>(spreadsheetId, path, options, resolved.token);
+
+  // If a browser-supplied Google OAuth token failed with 401/403 (e.g. expired token or
+  // non-editor account), automatically fall back to the server Service Account when configured.
+  if (
+    !firstAttempt.ok &&
+    resolved.usedOverride &&
+    (firstAttempt.status === 401 || firstAttempt.status === 403) &&
+    getSheetsConfig().isConfigured
+  ) {
+    const sa = await getGoogleAccessTokenDetailed();
+    if (sa.token) {
+      const fallbackAttempt = await executeSheetsFetch<T>(spreadsheetId, path, options, sa.token);
+      if (fallbackAttempt.ok) return fallbackAttempt;
+      return fallbackAttempt;
+    }
+  }
+
+  return firstAttempt;
+}
+
+async function sheetsFetchForSpreadsheet<T>(
+  spreadsheetId: string,
+  path: string,
+  options: RequestInit = {},
+  accessToken?: string | null
+): Promise<T | null> {
+  const result = await sheetsFetchForSpreadsheetDetailed<T>(
+    spreadsheetId,
+    path,
+    options,
+    accessToken
+  );
+  return result.ok ? result.data : null;
+}
+
+async function sheetsFetch<T>(
+  path: string,
+  options: RequestInit = {},
+  accessToken?: string | null
+): Promise<T | null> {
+  const { spreadsheetId } = getSheetsConfig();
+  return sheetsFetchForSpreadsheet<T>(spreadsheetId, path, options, accessToken);
+}
+
+/**
+ * Ensures Weekends, Weekend_Rosters, and Audit_Logs tabs exist in the connected Sheet
+ * with their exact header rows, leaving existing Couples/Priests tabs untouched.
+ */
+export async function ensureRequiredSheetTabs(accessToken?: string | null): Promise<{
+  synced: boolean;
+  createdTabs: string[];
+}> {
+  const meta = await sheetsFetch<{
+    sheets?: Array<{ properties?: { title?: string } }>;
+  }>('?fields=sheets.properties.title', {}, accessToken);
+
+  if (!meta) return { synced: false, createdTabs: [] };
+
+  const existingTitles = new Set(
+    (meta.sheets ?? []).map((s) => s.properties?.title ?? '').filter(Boolean)
+  );
+  const missingTabs = Object.keys(REQUIRED_TABS).filter((t) => !existingTitles.has(t));
+
+  if (missingTabs.length > 0) {
+    await sheetsFetch(
+      ':batchUpdate',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          requests: missingTabs.map((title) => ({
+            addSheet: { properties: { title } },
+          })),
+        }),
+      },
+      accessToken
+    );
+
+    for (const tab of missingTabs) {
+      const headers = REQUIRED_TABS[tab];
+      await sheetsFetch(
+        `/values/${encodeURIComponent(`${tab}!A1`)}?valueInputOption=RAW`,
+        {
+          method: 'PUT',
+          body: JSON.stringify({ values: [headers] }),
+        },
+        accessToken
+      );
+    }
+  }
+
+  return { synced: true, createdTabs: missingTabs };
+}
+
+/**
+ * Reads all rows from the append-only Audit_Logs tab in Google Sheets.
+ */
+export async function readAuditLogsFromSheet(
+  accessToken?: string | null
+): Promise<AuditLogEntry[] | null> {
+  const res = await sheetsFetch<{ values?: string[][] }>(
+    `/values/${encodeURIComponent('Audit_Logs!A2:K')}`,
+    {},
+    accessToken
+  );
+  if (!res) return null;
+  const rows = res.values ?? [];
+
+  return rows
+    .filter((r) => r.length >= 11 && r[0])
+    .map((r) => {
+      let oldData: Record<string, unknown> | null = null;
+      let newData: Record<string, unknown> | null = null;
+      try {
+        oldData = r[7] && r[7] !== 'null' ? (JSON.parse(r[7]) as Record<string, unknown>) : null;
+      } catch {
+        oldData = null;
+      }
+      try {
+        newData = r[8] && r[8] !== 'null' ? (JSON.parse(r[8]) as Record<string, unknown>) : null;
+      } catch {
+        newData = null;
+      }
+      const seq = Number(r[0]);
+      return {
+        id: `sheet-audit-${seq}`,
+        sequence_num: seq,
+        tab_name: r[1],
+        entity_type: r[1],
+        entry_id: r[2],
+        parent_record_id: r[3] || null,
+        action: (r[4] as AuditAction) || 'UPDATE',
+        changed_by: r[5] || 'unknown',
+        changed_at: r[6] || '',
+        old_data: oldData,
+        new_data: newData,
+        prev_hash: r[9] || 'GENESIS',
+        record_hash: r[10] || '',
+      };
+    });
+}
+
+/**
+ * STRICTLY APPEND-ONLY: Appends a hash-chained row to Audit_Logs in Google Sheets.
+ * Never edits or deletes any existing Audit_Logs row.
+ */
+export async function appendAuditLogToSheet(
+  params: {
+    tab_name: string;
+    record_id: string;
+    parent_record_id?: string | null;
+    action: AuditAction;
+    changed_by: string;
+    old_data: Record<string, unknown> | null;
+    new_data: Record<string, unknown> | null;
+    changed_at?: string;
+  },
+  accessToken?: string | null
+): Promise<AuditLogEntry | null> {
+  const existingLogs = await readAuditLogsFromSheet(accessToken);
+  if (!existingLogs) return null;
+
+  const sorted = [...existingLogs].sort((a, b) => a.sequence_num - b.sequence_num);
+  const last = sorted[sorted.length - 1];
+  const sequence_num = last ? last.sequence_num + 1 : 1;
+  const prev_hash = last ? last.record_hash : 'GENESIS';
+  const changed_at = params.changed_at ?? new Date().toISOString();
+  const old_data = params.action === 'CREATE' ? null : params.old_data;
+  const new_data = params.action === 'DELETE' ? null : params.new_data;
+
+  const record_hash = nodeSha256Hex(
+    buildAuditHashPayload({
+      sequence_num,
+      tab_name: params.tab_name,
+      entity_type: params.tab_name,
+      entry_id: params.record_id,
+      parent_record_id: params.parent_record_id ?? null,
+      action: params.action,
+      changed_by: params.changed_by,
+      changed_at,
+      old_data,
+      new_data,
+      prev_hash,
+    })
+  );
+
+  const rowValues = [
+    String(sequence_num),
+    params.tab_name,
+    params.record_id,
+    params.parent_record_id ?? '',
+    params.action,
+    params.changed_by,
+    changed_at,
+    canonicalJson(old_data),
+    canonicalJson(new_data),
+    prev_hash,
+    record_hash,
+  ];
+
+  const appended = await sheetsFetch(
+    `/values/${encodeURIComponent('Audit_Logs!A:K')}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ values: [rowValues] }),
+    },
+    accessToken
+  );
+
+  if (!appended) return null;
+
+  return {
+    id: `sheet-audit-${sequence_num}`,
+    sequence_num,
+    tab_name: params.tab_name,
+    entity_type: params.tab_name,
+    entry_id: params.record_id,
+    parent_record_id: params.parent_record_id ?? null,
+    action: params.action,
+    changed_by: params.changed_by,
+    changed_at,
+    old_data,
+    new_data,
+    prev_hash,
+    record_hash,
+  };
+}
+
+/**
+ * Appends a Weekend row to the Weekends tab in Google Sheets.
+ */
+export async function appendWeekendRowToSheet(
+  row: {
+    weekend_id: string;
+    weekend_code: string;
+    title: string;
+    format: string;
+    start_date: string;
+    end_date: string;
+    venue_name: string;
+    venue_address: string;
+    status: string;
+    notes: string;
+    created_at: string;
+    conducted_mode?: string;
+  },
+  accessToken?: string | null
+): Promise<boolean> {
+  const res = await sheetsFetch(
+    `/values/${encodeURIComponent('Weekends!A:L')}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        values: [
+          [
+            row.weekend_id,
+            row.weekend_code,
+            row.title,
+            row.format,
+            row.start_date,
+            row.end_date,
+            row.venue_name,
+            row.venue_address,
+            row.status,
+            row.notes,
+            row.created_at,
+            row.conducted_mode ?? '',
+          ],
+        ],
+      }),
+    },
+    accessToken
+  );
+  return Boolean(res);
+}
+
+/**
+ * Updates the conducted_mode column (Column L) of an existing Weekend row in the Weekends tab.
+ */
+export async function updateWeekendModeInSheet(
+  weekendId: string,
+  conductedMode: string,
+  accessToken?: string | null
+): Promise<boolean> {
+  const data = await sheetsFetch<{ values?: string[][] }>(
+    `/values/${encodeURIComponent('Weekends!A:A')}`,
+    {},
+    accessToken
+  );
+  if (!data?.values) return false;
+  const rowIndex = data.values.findIndex((r) => r[0] === weekendId);
+  if (rowIndex < 1) return false; // Row 0 is header or not found
+  const sheetRowNum = rowIndex + 1;
+  const res = await sheetsFetch(
+    `/values/${encodeURIComponent(`Weekends!L${sheetRowNum}`)}?valueInputOption=RAW`,
+    {
+      method: 'PUT',
+      body: JSON.stringify({ values: [[conductedMode]] }),
+    },
+    accessToken
+  );
+  return Boolean(res);
+}
+
+/**
+ * Appends a Weekend Roster assignment row to the Weekend_Rosters tab in Google Sheets.
+ */
+export async function appendWeekendRosterRowToSheet(
+  row: {
+    roster_id: string;
+    weekend_id: string;
+    participant_type: string;
+    participant_id: string;
+    role: string;
+    attendance_status: string;
+    updated_at: string;
+  },
+  accessToken?: string | null
+): Promise<boolean> {
+  const res = await sheetsFetch(
+    `/values/${encodeURIComponent('Weekend_Rosters!A:G')}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        values: [
+          [
+            row.roster_id,
+            row.weekend_id,
+            row.participant_type,
+            row.participant_id,
+            row.role,
+            row.attendance_status,
+            row.updated_at,
+          ],
+        ],
+      }),
+    },
+    accessToken
+  );
+  return Boolean(res);
+}
+
+/**
+ * Appends or updates a consolidated Married Couple Weekend Registration row in Couple_Registrations (A:AF).
+ */
+export async function appendCoupleRegistrationToSheet(
+  rowValues: string[],
+  accessToken?: string | null
+): Promise<boolean> {
+  const recordId = rowValues[0]?.trim();
+  if (recordId) {
+    const existingRow = await findRowByIdInTab('Couple_Registrations', recordId, accessToken);
+    if (existingRow >= 2) {
+      const res = await sheetsFetch(
+        `/values/${encodeURIComponent(`Couple_Registrations!A${existingRow}:AF${existingRow}`)}?valueInputOption=USER_ENTERED`,
+        {
+          method: 'PUT',
+          body: JSON.stringify({ values: [rowValues] }),
+        },
+        accessToken
+      );
+      return Boolean(res);
+    }
+  }
+  const res = await sheetsFetch(
+    `/values/${encodeURIComponent('Couple_Registrations!A:AF')}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ values: [rowValues] }),
+    },
+    accessToken
+  );
+  return Boolean(res);
+}
+
+/**
+ * Appends or updates a consolidated Priest/Religious Weekend Registration row in Clergy_Registrations (A:V).
+ */
+export async function appendClergyRegistrationToSheet(
+  rowValues: string[],
+  accessToken?: string | null
+): Promise<boolean> {
+  const recordId = rowValues[0]?.trim();
+  if (recordId) {
+    const existingRow = await findRowByIdInTab('Clergy_Registrations', recordId, accessToken);
+    if (existingRow >= 2) {
+      const res = await sheetsFetch(
+        `/values/${encodeURIComponent(`Clergy_Registrations!A${existingRow}:V${existingRow}`)}?valueInputOption=USER_ENTERED`,
+        {
+          method: 'PUT',
+          body: JSON.stringify({ values: [rowValues] }),
+        },
+        accessToken
+      );
+      return Boolean(res);
+    }
+  }
+  const res = await sheetsFetch(
+    `/values/${encodeURIComponent('Clergy_Registrations!A:V')}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ values: [rowValues] }),
+    },
+    accessToken
+  );
+  return Boolean(res);
+}
+
+/**
+ * Finds the 1-based sheet row number for a record ID in column A of a tab.
+ * Returns -1 if not found (row 1 is always treated as header).
+ */
+export async function findRowByIdInTab(
+  tabName: string,
+  recordId: string,
+  accessToken?: string | null
+): Promise<number> {
+  const data = await sheetsFetch<{ values?: string[][] }>(
+    `/values/${encodeURIComponent(`${tabName}!A:A`)}`,
+    {},
+    accessToken
+  );
+  if (!data?.values) return -1;
+  const idx = data.values.findIndex((r, i) => i > 0 && r[0] === recordId);
+  return idx > 0 ? idx + 1 : -1;
+}
+
+/**
+ * Deletes a row by its column A record ID from the specified tab via batchUpdate deleteDimension.
+ */
+export async function deleteRowByIdInTab(
+  tabName: string,
+  recordId: string,
+  accessToken?: string | null
+): Promise<boolean> {
+  const rowNum = await findRowByIdInTab(tabName, recordId, accessToken);
+  if (rowNum < 2) return false;
+
+  const meta = await sheetsFetch<{
+    sheets?: { properties?: { sheetId?: number; title?: string } }[];
+  }>('?fields=sheets.properties(sheetId,title)', {}, accessToken);
+  const sheetId = meta?.sheets?.find((s) => s.properties?.title === tabName)?.properties?.sheetId;
+  if (sheetId === undefined) return false;
+
+  const res = await sheetsFetch(
+    ':batchUpdate',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        requests: [
+          {
+            deleteDimension: {
+              range: {
+                sheetId,
+                dimension: 'ROWS',
+                startIndex: rowNum - 1,
+                endIndex: rowNum,
+              },
+            },
+          },
+        ],
+      }),
+    },
+    accessToken
+  );
+  return Boolean(res);
+}
+
+/**
+ * Upserts a full Weekend row (A:L) in the Weekends tab by weekend_id.
+ */
+export async function upsertWeekendRowInSheet(
+  row: {
+    weekend_id: string;
+    weekend_code: string;
+    title: string;
+    format: string;
+    start_date: string;
+    end_date: string;
+    venue_name: string;
+    venue_address: string;
+    status: string;
+    notes: string;
+    created_at: string;
+    conducted_mode?: string;
+  },
+  accessToken?: string | null
+): Promise<boolean> {
+  const values = [
+    row.weekend_id,
+    row.weekend_code,
+    row.title,
+    row.format,
+    row.start_date,
+    row.end_date,
+    row.venue_name,
+    row.venue_address,
+    row.status,
+    row.notes,
+    row.created_at,
+    row.conducted_mode ?? '',
+  ];
+  const existingRow = await findRowByIdInTab('Weekends', row.weekend_id, accessToken);
+  if (existingRow >= 2) {
+    const res = await sheetsFetch(
+      `/values/${encodeURIComponent(`Weekends!A${existingRow}:L${existingRow}`)}?valueInputOption=RAW`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({ values: [values] }),
+      },
+      accessToken
+    );
+    return Boolean(res);
+  }
+  return appendWeekendRowToSheet(row, accessToken);
+}
+
+/**
+ * Upserts a Weekend_Rosters row (A:G) by roster_id.
+ */
+export async function upsertWeekendRosterRowInSheet(
+  row: {
+    roster_id: string;
+    weekend_id: string;
+    participant_type: string;
+    participant_id: string;
+    role: string;
+    attendance_status: string;
+    updated_at: string;
+  },
+  accessToken?: string | null
+): Promise<boolean> {
+  const values = [
+    row.roster_id,
+    row.weekend_id,
+    row.participant_type,
+    row.participant_id,
+    row.role,
+    row.attendance_status,
+    row.updated_at,
+  ];
+  const existingRow = await findRowByIdInTab('Weekend_Rosters', row.roster_id, accessToken);
+  if (existingRow >= 2) {
+    const res = await sheetsFetch(
+      `/values/${encodeURIComponent(`Weekend_Rosters!A${existingRow}:G${existingRow}`)}?valueInputOption=RAW`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({ values: [values] }),
+      },
+      accessToken
+    );
+    return Boolean(res);
+  }
+  return appendWeekendRosterRowToSheet(row, accessToken);
+}
+
+/**
+ * RA 10173 Export Redaction:
+ * Excludes residential addresses and phone numbers from general roster exports by default.
+ * Operational Weekend Admin / ZET exports may opt in to export ONLY user-submitted phones
+ * (userProvidedPhone === true); unconsented legacy contact data is never exported.
+ */
+export function redactRosterProfileForExport(
+  profile: Record<string, unknown>,
+  options?: { includeOptedInPhones?: boolean; includeOptedInAddress?: boolean }
+): Record<string, unknown> {
+  const out = { ...profile };
+  const allowConsentedPhone =
+    options?.includeOptedInPhones === true && profile.userProvidedPhone === true;
+  const allowConsentedAddress =
+    options?.includeOptedInAddress === true && profile.userProvidedAddress === true;
+
+  if (!allowConsentedPhone) {
+    delete out.husbandPhone;
+    delete out.wifePhone;
+    delete out.clergyPhone;
+    delete out.survivingSpousePhone;
+    delete out.emergencyContactPhone;
+  }
+  if (!allowConsentedAddress) {
+    delete out.homeAddress;
+  }
+  return out;
+}
+
+/**
+ * Upserts a CommunityProfile row in either `Couples Directory` (A:AF) or `Priests & Religious` (A:S).
+ * By default, homeAddress and phone numbers are omitted under RA 10173 Data Minimization.
+ */
+export async function upsertCommunityProfileInSheet(
+  rawProfile: Record<string, unknown>,
+  options?: { includeOptedInPhones?: boolean; includeOptedInAddress?: boolean },
+  accessToken?: string | null
+): Promise<boolean> {
+  const profile = redactRosterProfileForExport(rawProfile, options);
+  const id = String(profile.id ?? '');
+  if (!id) return false;
+  const entityType = String(profile.entityType ?? 'couple');
+  const str = (k: string) => (profile[k] !== undefined && profile[k] !== null ? String(profile[k]) : '');
+
+  if (entityType === 'clergy_religious') {
+    const tab = 'Priests & Religious';
+    const values = [
+      id,
+      str('displayName'),
+      str('religiousVocation') || 'Priest',
+      str('religiousOrder') || 'Diocese of Parañaque',
+      str('currentAssignment') || str('homeParish'),
+      str('ordinationOrProfessionDate'),
+      str('clergyPhone'),
+      str('clergyEmail'),
+      str('batchNumber'),
+      str('weekendDate'),
+      str('memberStatus') || 'encountered',
+      str('medicalMobilityNotes'),
+      profile.consentGiven ? 'Consent Recorded (Portal)' : '',
+      profile.isClaimed ? 'Claimed' : 'Unclaimed',
+      str('clergyNickname'),
+      str('clergyLastName'),
+      str('clergyBirthDate'),
+      str('clergyMessengerName'),
+      '',
+    ];
+    const existingRow = await findRowByIdInTab(tab, id, accessToken);
+    if (existingRow >= 2) {
+      const res = await sheetsFetch(
+        `/values/${encodeURIComponent(`${tab}!A${existingRow}:S${existingRow}`)}?valueInputOption=RAW`,
+        { method: 'PUT', body: JSON.stringify({ values: [values] }) },
+        accessToken
+      );
+      return Boolean(res);
+    }
+    const res = await sheetsFetch(
+      `/values/${encodeURIComponent(`${tab}!A:S`)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+      { method: 'POST', body: JSON.stringify({ values: [values] }) },
+      accessToken
+    );
+    return Boolean(res);
+  }
+
+  const tab = 'Couples Directory';
+  const hLegal = [str('husbandFirstName'), str('husbandLastName')].filter(Boolean).join(' ');
+  const wLegal = [str('wifeFirstName'), str('wifeLastName')].filter(Boolean).join(' ');
+  const values = [
+    id,
+    str('displayName'),
+    hLegal,
+    str('husbandNickname'),
+    str('husbandPhone'),
+    str('husbandEmail'),
+    wLegal,
+    str('wifeNickname'),
+    str('wifePhone'),
+    str('wifeEmail'),
+    str('churchWeddingDate'),
+    str('civilWeddingDate'),
+    str('homeParish') || 'Diocese of Parañaque',
+    str('vicariate'),
+    str('homeAddress'),
+    str('batchNumber'),
+    str('weekendDate'),
+    str('originalWeekendVenue'),
+    str('loveCircleId'),
+    str('memberStatus') || 'encountered',
+    '',
+    str('dietaryRestrictions'),
+    str('medicalMobilityNotes'),
+    str('emergencyContactName'),
+    profile.consentGiven ? 'Consent Recorded (Portal)' : '',
+    profile.isClaimed ? 'Claimed' : 'Unclaimed',
+    str('husbandLastName'),
+    str('wifeLastName'),
+    str('husbandBirthDate'),
+    str('wifeBirthDate'),
+    str('husbandMessengerName'),
+    str('wifeMessengerName'),
+  ];
+  const existingRow = await findRowByIdInTab(tab, id, accessToken);
+  if (existingRow >= 2) {
+    const res = await sheetsFetch(
+      `/values/${encodeURIComponent(`${tab}!A${existingRow}:AF${existingRow}`)}?valueInputOption=RAW`,
+      { method: 'PUT', body: JSON.stringify({ values: [values] }) },
+      accessToken
+    );
+    return Boolean(res);
+  }
+  const res = await sheetsFetch(
+    `/values/${encodeURIComponent(`${tab}!A:AF`)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+    { method: 'POST', body: JSON.stringify({ values: [values] }) },
+    accessToken
+  );
+  return Boolean(res);
+}
+
+/**
+ * Deletes a CommunityProfile row from `Couples Directory` or `Priests & Religious`.
+ */
+export async function deleteCommunityProfileFromSheet(
+  profileId: string,
+  entityType: string,
+  accessToken?: string | null
+): Promise<boolean> {
+  const tab = entityType === 'clergy_religious' ? 'Priests & Religious' : 'Couples Directory';
+  return deleteRowByIdInTab(tab, profileId, accessToken);
+}
+
+function slugifySheetKey(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+}
+
+function normalizeMemberStatusFromSheet(
+  raw: string
+): 'candidate' | 'encountered' | 'active' | 'presenter' | 'inactive' {
+  const lower = raw.trim().toLowerCase();
+  if (lower.includes('present') || lower.includes('team')) return 'presenter';
+  if (lower.includes('active')) return 'active';
+  if (lower.includes('candidate')) return 'candidate';
+  if (lower.includes('inactive')) return 'inactive';
+  return 'encountered';
+}
+
+function normalizeReligiousVocationFromSheet(
+  raw: string
+): 'diocesan_priest' | 'religious_priest' | 'deacon' | 'religious_brother' | 'religious_sister' {
+  const lower = raw.trim().toLowerCase();
+  if (lower.includes('sister') || lower.includes('nun')) return 'religious_sister';
+  if (lower.includes('brother')) return 'religious_brother';
+  if (lower.includes('deacon')) return 'deacon';
+  if (lower.includes('religious')) return 'religious_priest';
+  return 'diocesan_priest';
+}
+
+function parseBatchNumberFromSheet(raw: string): number | undefined {
+  const digits = raw.replace(/[^0-9]/g, '');
+  if (!digits) return undefined;
+  const n = Number.parseInt(digits, 10);
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+}
+
+export interface SheetPulledProfile {
+  id: string;
+  entityType: 'couple' | 'clergy_religious';
+  displayName: string;
+  memberStatus: 'candidate' | 'encountered' | 'active' | 'presenter' | 'inactive';
+  homeParish: string;
+  vicariate?: string;
+  batchNumber?: number;
+  weekendDate?: string;
+  originalWeekendVenue?: string;
+  loveCircleId?: string;
+  dietaryRestrictions?: string;
+  medicalMobilityNotes?: string;
+  emergencyContactName?: string;
+  husbandFirstName?: string;
+  husbandLastName?: string;
+  husbandNickname?: string;
+  husbandEmail?: string;
+  husbandBirthDate?: string;
+  husbandMessengerName?: string;
+  wifeFirstName?: string;
+  wifeLastName?: string;
+  wifeNickname?: string;
+  wifeEmail?: string;
+  wifeBirthDate?: string;
+  wifeMessengerName?: string;
+  churchWeddingDate?: string;
+  civilWeddingDate?: string;
+  religiousVocation?:
+    | 'diocesan_priest'
+    | 'religious_priest'
+    | 'deacon'
+    | 'religious_brother'
+    | 'religious_sister';
+  religiousOrder?: string;
+  currentAssignment?: string;
+  ordinationOrProfessionDate?: string;
+  clergyEmail?: string;
+  clergyNickname?: string;
+  clergyLastName?: string;
+  clergyBirthDate?: string;
+  clergyMessengerName?: string;
+}
+
+/**
+ * Reads all non-empty rows from `Couples Directory` (A2:AF) and `Priests & Religious` (A2:S)
+ * in the connected WWME DOP Master Directory Google Sheet.
+ *
+ * RA 10173 Data Minimization: intentionally omits homeAddress and phone columns when pulling
+ * from the Sheet so unconsented legacy contact data is never written into Firestore.
+ */
+export async function readCommunityProfilesFromSheet(
+  accessToken?: string | null
+): Promise<{
+  configured: boolean;
+  accessDenied?: boolean;
+  profiles: SheetPulledProfile[];
+}> {
+  const { isConfigured } = getSheetsConfig();
+  if (!isConfigured && !accessToken?.trim()) {
+    return { configured: false, profiles: [] };
+  }
+
+  const [couplesRes, clergyRes] = await Promise.all([
+    sheetsFetch<{ values?: string[][] }>(
+      `/values/${encodeURIComponent('Couples Directory!A2:AF')}`,
+      {},
+      accessToken
+    ),
+    sheetsFetch<{ values?: string[][] }>(
+      `/values/${encodeURIComponent('Priests & Religious!A2:S')}`,
+      {},
+      accessToken
+    ),
+  ]);
+
+  if (couplesRes === null && clergyRes === null) {
+    return { configured: true, accessDenied: true, profiles: [] };
+  }
+
+  const profiles: SheetPulledProfile[] = [];
+  const seenIds = new Set<string>();
+
+  const coupleRows = (couplesRes?.values as string[][] | undefined) ?? [];
+  for (let i = 0; i < coupleRows.length; i++) {
+    const r = coupleRows[i] ?? [];
+    const cell = (idx: number) => String(r[idx] ?? '').trim();
+
+    const rawId = cell(0);
+    const displayNameCell = cell(1);
+    const hLegal = cell(2);
+    const hNick = cell(3);
+    const hEmail = cell(5);
+    const wLegal = cell(6);
+    const wNick = cell(7);
+    const wEmail = cell(9);
+
+    const hParts = hLegal ? hLegal.split(/\s+/) : [];
+    const wParts = wLegal ? wLegal.split(/\s+/) : [];
+    const hLastName = cell(26) || (hParts.length > 1 ? hParts[hParts.length - 1] : '');
+    const wLastName = cell(27) || (wParts.length > 1 ? wParts[wParts.length - 1] : '');
+    const hFirstName = hParts.length > 1 ? hParts.slice(0, -1).join(' ') : hParts[0] || hNick;
+    const wFirstName = wParts.length > 1 ? wParts.slice(0, -1).join(' ') : wParts[0] || wNick;
+
+    const displayName =
+      displayNameCell ||
+      [hNick || hFirstName, wNick || wFirstName].filter(Boolean).join(' & ') +
+        (hLastName ? ` ${hLastName}` : '');
+
+    if (!displayName.trim()) continue;
+
+    let id = rawId || `sheet-couple-${slugifySheetKey(displayName) || `row-${i + 2}`}`;
+    if (seenIds.has(id)) id = `${id}-${i + 2}`;
+    seenIds.add(id);
+
+    profiles.push({
+      id,
+      entityType: 'couple',
+      displayName: displayName.trim(),
+      husbandFirstName: hFirstName || undefined,
+      husbandLastName: hLastName || undefined,
+      husbandNickname: hNick || hFirstName || undefined,
+      husbandEmail: hEmail || undefined,
+      wifeFirstName: wFirstName || undefined,
+      wifeLastName: wLastName || undefined,
+      wifeNickname: wNick || wFirstName || undefined,
+      wifeEmail: wEmail || undefined,
+      churchWeddingDate: cell(10) || undefined,
+      civilWeddingDate: cell(11) || undefined,
+      homeParish: cell(12) || 'Diocese of Parañaque',
+      vicariate: cell(13) || undefined,
+      batchNumber: parseBatchNumberFromSheet(cell(15)),
+      weekendDate: cell(16) || undefined,
+      originalWeekendVenue: cell(17) || undefined,
+      loveCircleId: cell(18) || undefined,
+      memberStatus: normalizeMemberStatusFromSheet(cell(19)),
+      dietaryRestrictions: cell(21) || undefined,
+      medicalMobilityNotes: cell(22) || undefined,
+      emergencyContactName: cell(23) || undefined,
+      husbandBirthDate: cell(28) || undefined,
+      wifeBirthDate: cell(29) || undefined,
+      husbandMessengerName: cell(30) || undefined,
+      wifeMessengerName: cell(31) || undefined,
+    });
+  }
+
+  const clergyRows = (clergyRes?.values as string[][] | undefined) ?? [];
+  for (let i = 0; i < clergyRows.length; i++) {
+    const r = clergyRows[i] ?? [];
+    const cell = (idx: number) => String(r[idx] ?? '').trim();
+
+    const rawId = cell(0);
+    const displayName = cell(1);
+    if (!displayName) continue;
+
+    let id = rawId || `sheet-clergy-${slugifySheetKey(displayName) || `row-${i + 2}`}`;
+    if (seenIds.has(id)) id = `${id}-${i + 2}`;
+    seenIds.add(id);
+
+    profiles.push({
+      id,
+      entityType: 'clergy_religious',
+      displayName,
+      religiousVocation: normalizeReligiousVocationFromSheet(cell(2)),
+      religiousOrder: cell(3) || 'Diocese of Parañaque',
+      currentAssignment: cell(4) || undefined,
+      homeParish: cell(4) || 'Diocese of Parañaque',
+      ordinationOrProfessionDate: cell(5) || undefined,
+      clergyEmail: cell(7) || undefined,
+      batchNumber: parseBatchNumberFromSheet(cell(8)),
+      weekendDate: cell(9) || undefined,
+      memberStatus: normalizeMemberStatusFromSheet(cell(10)),
+      medicalMobilityNotes: cell(11) || undefined,
+      clergyNickname: cell(14) || undefined,
+      clergyLastName: cell(15) || undefined,
+      clergyBirthDate: cell(16) || undefined,
+      clergyMessengerName: cell(17) || undefined,
+    });
+  }
+
+  return { configured: true, profiles };
+}
+
+export interface GoogleFormsRegistrationRow {
+  id: string;
+  submittedAt: string;
+  consentGiven: boolean;
+  registeredBy: string;
+  inviterOrSource: string;
+  preferredSchedule: string;
+  /** Normalized YYYY-MM extracted from preferredSchedule (e.g. "2026-08"), if recognized. */
+  scheduleYearMonth: string | null;
+  applicantType: 'couple' | 'priest' | 'religious';
+  anniversaryYear: string;
+  husbandName: string;
+  husbandNickname: string;
+  wifeName: string;
+  wifeNickname: string;
+  cellphoneNumber: string;
+  messengerName: string;
+  city: string;
+  affiliation: string;
+}
+
+const MONTH_NAME_MAP: Record<string, string> = {
+  jan: '01',
+  january: '01',
+  feb: '02',
+  february: '02',
+  mar: '03',
+  march: '03',
+  apr: '04',
+  april: '04',
+  may: '05',
+  jun: '06',
+  june: '06',
+  jul: '07',
+  july: '07',
+  aug: '08',
+  august: '08',
+  sep: '09',
+  sept: '09',
+  september: '09',
+  oct: '10',
+  october: '10',
+  nov: '11',
+  november: '11',
+  dec: '12',
+  december: '12',
+};
+
+function extractScheduleYearMonth(schedule: string): string | null {
+  const yearMatch = schedule.match(/(?:^|\D)(202\d|203\d)(?=\D|$)/);
+  if (!yearMatch) return null;
+  const monthMatch = schedule.match(
+    /\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec)\b/i
+  );
+  if (!monthMatch) return null;
+  const mm = MONTH_NAME_MAP[monthMatch[1].toLowerCase()];
+  return mm ? `${yearMatch[1]}-${mm}` : null;
+}
+
+function classifyGoogleFormsApplicantType(
+  rawType: string,
+  husbandName: string,
+  wifeName: string
+): 'couple' | 'priest' | 'religious' {
+  const lower = `${rawType} ${husbandName}`.toLowerCase();
+  if (/\b(priest|fr\.?|rev\.?|msgr\.?|father)\b/i.test(lower)) return 'priest';
+  if (/\b(sister|sr\.?|brother|bro\.?|religious|deacon)\b/i.test(lower)) return 'religious';
+  if (!wifeName.trim() && lower.includes('clergy')) return 'priest';
+  return 'couple';
+}
+
+/**
+ * Reads all Weekend registration responses from the connected Google Forms Responses Sheet
+ * (`2026-2028 WWME DOP Weekend Registration Form (Responses)`).
+ */
+export async function readGoogleFormsRegistrationsFromSheet(
+  accessToken?: string | null
+): Promise<{
+  configured: boolean;
+  accessDenied?: boolean;
+  httpStatus?: number;
+  errorDetail?: string;
+  firstTabTitle?: string;
+  spreadsheetId: string;
+  rows: GoogleFormsRegistrationRow[];
+}> {
+  const { isConfigured } = getSheetsConfig();
+  const formsSpreadsheetId =
+    process.env.GOOGLE_PORTAL_SIGNUPS_SPREADSHEET_ID ||
+    DEFAULT_FORMS_REGISTRATIONS_SPREADSHEET_ID;
+
+  if (!isConfigured && !accessToken?.trim()) {
+    return { configured: false, spreadsheetId: formsSpreadsheetId, rows: [] };
+  }
+
+  // Resolve the "Form responses 1" tab (case-insensitive), falling back to the first tab
+  const metaRes = await sheetsFetchForSpreadsheetDetailed<{
+    sheets?: Array<{ properties?: { title?: string } }>;
+  }>(formsSpreadsheetId, '?fields=sheets.properties.title', {}, accessToken);
+  if (!metaRes.ok || !metaRes.data) {
+    return {
+      configured: true,
+      accessDenied: true,
+      httpStatus: metaRes.status,
+      errorDetail: metaRes.errorMessage,
+      spreadsheetId: formsSpreadsheetId,
+      rows: [],
+    };
+  }
+  const tabTitles = (metaRes.data.sheets ?? [])
+    .map((s) => s.properties?.title || '')
+    .filter(Boolean);
+  const firstTabTitle =
+    tabTitles.find(
+      (t) => t.trim().toLowerCase() === FORMS_REGISTRATIONS_TAB_TITLE.toLowerCase()
+    ) ||
+    tabTitles[0] ||
+    FORMS_REGISTRATIONS_TAB_TITLE;
+
+  const res = await sheetsFetchForSpreadsheetDetailed<{ values?: string[][] }>(
+    formsSpreadsheetId,
+    `/values/${encodeURIComponent(`${quoteSheetTab(firstTabTitle)}!A2:V`)}`,
+    {},
+    accessToken
+  );
+  if (!res.ok || !res.data) {
+    return {
+      configured: true,
+      accessDenied: true,
+      httpStatus: res.status,
+      errorDetail: res.errorMessage,
+      firstTabTitle,
+      spreadsheetId: formsSpreadsheetId,
+      rows: [],
+    };
+  }
+
+  const rawRows = res.data.values ?? [];
+  const rows: GoogleFormsRegistrationRow[] = [];
+
+  for (let i = 0; i < rawRows.length; i++) {
+    const r = rawRows[i] ?? [];
+    const cell = (idx: number) => String(r[idx] ?? '').trim();
+
+    const submittedAt = cell(0);
+    const consentText = cell(1);
+    const registeredBy = cell(2);
+    const inviterOrSource = cell(3);
+    const preferredSchedule = cell(4);
+    const applicantTypeRaw = cell(5);
+    const anniversaryYear = cell(6);
+    const husbandName = cell(7);
+    const husbandNickname = cell(8);
+    const husbandMobile = cell(11);
+    const husbandMessenger = cell(12);
+    const city = cell(13);
+    const husbandAffiliation = cell(14);
+    const wifeName = cell(15);
+    const wifeNickname = cell(16);
+    const wifeMobile = cell(19);
+    const wifeMessenger = cell(20);
+    const wifeAffiliation = cell(21);
+
+    if (!husbandName && !wifeName && !registeredBy) continue;
+
+    const applicantType = classifyGoogleFormsApplicantType(
+      applicantTypeRaw,
+      husbandName,
+      wifeName
+    );
+    const slug = slugifySheetKey(
+      `${husbandName || registeredBy}-${wifeName || applicantType}`
+    );
+
+    rows.push({
+      id: `gforms-${i + 2}-${slug || 'row'}`,
+      submittedAt,
+      consentGiven: Boolean(consentText),
+      registeredBy: registeredBy || husbandName || wifeName || 'Google Forms Applicant',
+      inviterOrSource,
+      preferredSchedule,
+      scheduleYearMonth: extractScheduleYearMonth(preferredSchedule),
+      applicantType,
+      anniversaryYear,
+      husbandName: husbandName || registeredBy,
+      husbandNickname: husbandNickname || husbandName.split(/\s+/)[0] || '',
+      wifeName: applicantType === 'couple' ? wifeName : '',
+      wifeNickname: applicantType === 'couple' ? wifeNickname || wifeName.split(/\s+/)[0] || '' : '',
+      cellphoneNumber: husbandMobile || wifeMobile || '',
+      messengerName: husbandMessenger || wifeMessenger || '',
+      city,
+      affiliation: husbandAffiliation || wifeAffiliation || '',
+    });
+  }
+
+  return { configured: true, firstTabTitle, spreadsheetId: formsSpreadsheetId, rows };
+}
+
+export interface FormsRegistrationAppendItem {
+  husbandName: string;
+  wifeName?: string;
+  scheduleYearMonth?: string | null;
+  /** Exact 22-column array matching A:V of the Google Forms Responses Sheet */
+  formsRowValues: string[];
+}
+
+/**
+ * Appends Portal sign-ups into `2026-2028 WWME DOP Weekend Registration Form (Responses)`
+ * (Master Directory, tab "Form responses 1") in its exact 22-column Google Forms layout.
+ * Deduplicates by normalized couple/priest name + scheduleYearMonth so couples registered
+ * for an earlier Weekend can still register for a later Weekend without being skipped.
+ */
+export async function appendPortalRegistrationsToFormsSheet(
+  items: FormsRegistrationAppendItem[],
+  accessToken?: string | null
+): Promise<{
+  appendedCount: number;
+  skippedDuplicates: number;
+  accessDenied: boolean;
+  httpStatus?: number;
+  errorDetail?: string;
+  updatedRange?: string;
+  firstTabTitle?: string;
+  spreadsheetId: string;
+}> {
+  const existing = await readGoogleFormsRegistrationsFromSheet(accessToken);
+  if (!existing.configured || existing.accessDenied) {
+    return {
+      appendedCount: 0,
+      skippedDuplicates: 0,
+      accessDenied: Boolean(existing.accessDenied),
+      httpStatus: existing.httpStatus,
+      errorDetail: existing.errorDetail,
+      firstTabTitle: existing.firstTabTitle,
+      spreadsheetId: existing.spreadsheetId,
+    };
+  }
+
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const seenScopedKeys = new Set<string>();
+  const seenUnscopedKeys = new Set<string>();
+  const seenAnyNameKeys = new Set<string>();
+
+  for (const row of existing.rows) {
+    const nameKey = norm(`${row.husbandName} ${row.wifeName}`);
+    if (!nameKey) continue;
+    seenAnyNameKeys.add(nameKey);
+    if (row.scheduleYearMonth) {
+      seenScopedKeys.add(`${row.scheduleYearMonth}::${nameKey}`);
+    } else {
+      seenUnscopedKeys.add(nameKey);
+    }
+  }
+
+  const rowsToAppend: string[][] = [];
+  let skippedDuplicates = 0;
+
+  for (const item of items) {
+    if (!Array.isArray(item.formsRowValues) || item.formsRowValues.length === 0) continue;
+    const nameKey = norm(`${item.husbandName} ${item.wifeName ?? ''}`);
+    const ym = item.scheduleYearMonth?.trim() || '';
+    const isDuplicate = nameKey
+      ? ym
+        ? seenScopedKeys.has(`${ym}::${nameKey}`) || seenUnscopedKeys.has(nameKey)
+        : seenAnyNameKeys.has(nameKey)
+      : false;
+
+    if (isDuplicate) {
+      skippedDuplicates += 1;
+      continue;
+    }
+
+    if (nameKey) {
+      seenAnyNameKeys.add(nameKey);
+      if (ym) {
+        seenScopedKeys.add(`${ym}::${nameKey}`);
+      } else {
+        seenUnscopedKeys.add(nameKey);
+      }
+    }
+
+    const sanitizeUserEnteredCell = (raw: unknown, colIndex: number): string => {
+      const str = String(raw ?? '');
+      // Column A (index 0) is the portal-generated timestamp ("M/D/YYYY H:mm:ss") —
+      // let Google Sheets parse it into a native Date serial matching native Form rows.
+      if (colIndex === 0) return str;
+      const trimmed = str.trim();
+      if (!trimmed) return str;
+      // Prevent formula injection (=, +, -, @) and preserve leading zeros on mobile numbers (09xx...)
+      if (/^[=+\-@]/.test(trimmed) || /^0\d{6,}$/.test(trimmed)) {
+        return `'${str}`;
+      }
+      return str;
+    };
+
+    const padded = item.formsRowValues
+      .slice(0, 22)
+      .map((v, idx) => sanitizeUserEnteredCell(v, idx));
+    while (padded.length < 22) padded.push('');
+    rowsToAppend.push(padded);
+  }
+
+  const firstTabTitle = existing.firstTabTitle || FORMS_REGISTRATIONS_TAB_TITLE;
+
+  if (rowsToAppend.length === 0) {
+    return {
+      appendedCount: 0,
+      skippedDuplicates,
+      accessDenied: false,
+      firstTabTitle,
+      spreadsheetId: existing.spreadsheetId,
+    };
+  }
+
+  const appendRes = await sheetsFetchForSpreadsheetDetailed<{
+    updates?: { updatedRange?: string; updatedRows?: number };
+  }>(
+    existing.spreadsheetId,
+    `/values/${encodeURIComponent(`${quoteSheetTab(firstTabTitle)}!A:V`)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ values: rowsToAppend }),
+    },
+    accessToken
+  );
+
+  if (!appendRes.ok) {
+    return {
+      appendedCount: 0,
+      skippedDuplicates,
+      accessDenied: true,
+      httpStatus: appendRes.status,
+      errorDetail: appendRes.errorMessage,
+      firstTabTitle,
+      spreadsheetId: existing.spreadsheetId,
+    };
+  }
+
+  return {
+    appendedCount: rowsToAppend.length,
+    skippedDuplicates,
+    accessDenied: false,
+    updatedRange: appendRes.data?.updates?.updatedRange,
+    firstTabTitle,
+    spreadsheetId: existing.spreadsheetId,
+  };
+}
+
+
+
+
+
+/**
+ * Non-secret diagnostics for portal sign-up sync (service account → Master Directory
+ * "Form responses 1"). Never returns key material.
+ */
+export async function diagnoseFormsSheetSync(): Promise<Record<string, unknown>> {
+  const { serviceEmail, privateKey, isConfigured } = getSheetsConfig();
+  const out: Record<string, unknown> = {
+    serviceAccountEmail: serviceEmail || null,
+    emailEnvSet: Boolean(serviceEmail),
+    privateKeyEnvSet: Boolean(privateKey),
+    privateKeyLength: privateKey.length,
+    privateKeyLooksLikePem:
+      privateKey.includes('BEGIN PRIVATE KEY') && privateKey.includes('END PRIVATE KEY'),
+    targetSpreadsheetId:
+      process.env.GOOGLE_PORTAL_SIGNUPS_SPREADSHEET_ID || DEFAULT_FORMS_REGISTRATIONS_SPREADSHEET_ID,
+    targetTab: FORMS_REGISTRATIONS_TAB_TITLE,
+    isConfigured,
+  };
+  if (!isConfigured) {
+    out.ok = false;
+    out.problem = 'Vercel env vars GOOGLE_SERVICE_ACCOUNT_EMAIL / GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY are missing in this deployment.';
+    return out;
+  }
+  const tok = await getGoogleAccessTokenDetailed();
+  out.tokenOk = Boolean(tok.token);
+  if (!tok.token) {
+    out.ok = false;
+    out.problem = tok.error;
+    return out;
+  }
+  const read = await readGoogleFormsRegistrationsFromSheet(null);
+  out.sheetReadOk = !read.accessDenied;
+  out.resolvedTab = read.firstTabTitle ?? null;
+  out.existingRows = read.rows.length;
+  out.ok = !read.accessDenied && read.firstTabTitle?.toLowerCase() === FORMS_REGISTRATIONS_TAB_TITLE.toLowerCase();
+  if (read.accessDenied) {
+    out.problem = `Google rejected sheet access: ${read.errorDetail ?? read.httpStatus}`;
+  } else if (!out.ok) {
+    out.problem = `Tab "${FORMS_REGISTRATIONS_TAB_TITLE}" not found; using "${read.firstTabTitle}".`;
+  }
+  return out;
+}

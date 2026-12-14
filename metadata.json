@@ -1,0 +1,6 @@
+{
+  "name": "WWME Philippines Web Portal — Diocese of Parañaque",
+  "description": "Version 2 unified portal for Worldwide Marriage Encounter Philippines (Diocese of Parañaque): 10/10 Sacred Space Dialogue, 3-Tier Member Portal, and the Four Pillars powered by Firebase & Cloud Firestore.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
