@@ -1,0 +1,1100 @@
+'use client';
+
+import { useMemo, useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BedDouble,
+  CalendarDays,
+  Check,
+  CheckCircle2,
+  Flame,
+  HeartHandshake,
+  IdCard,
+  Plus,
+  UserPlus,
+  Users,
+} from 'lucide-react';
+import { format, parseISO } from 'date-fns';
+import { useCommunioStore } from '@/store/useCommunioStore';
+import { useScreenAdaptation } from '@/components/providers/ScreenAdaptationProvider';
+import { DailyDialogueGeneratorCard } from '@/components/portal/DailyDialogueGeneratorCard';
+import { SustainWeekendCard } from '@/components/SustainWeekendCard';
+import { PastWeekendsDirectory } from '@/components/weekend/PastWeekendsDirectory';
+import { WeekendDetailModal } from '@/components/weekend/WeekendDetailModal';
+import { MemberEventsCalendarModal } from '@/components/calendar/MemberEventsCalendarModal';
+import { MobileQuickGlanceModal } from '@/components/ui/MobileQuickGlanceModal';
+import { SEED_WEEKENDS } from '@/lib/seed-data';
+import {
+  formatCoupleFirstNames,
+  formatCoupleName,
+  getTimeOfDayGreeting,
+} from '@/lib/formatters';
+import { buildMemberCalendarEvents } from '@/lib/member-portal-tier';
+import {
+  cn,
+  formatWeekendName,
+  getDaysUntilWeekend,
+  getNextUpcomingWeekend,
+} from '@/lib/utils';
+import type { CommunityProfile, WeekendBatch } from '@/types/communio';
+
+type Pillar1ModalKind =
+  | 'candidates_roster'
+  | 'presenting_team'
+  | 'prayer_couples'
+  | 'add_couple'
+  | 'rooming'
+  | null;
+
+interface Pillar1OperationalDashboardProps {
+  myProfile: CommunityProfile | null;
+}
+
+function formatCompactDateRange(startDate?: string, endDate?: string): string {
+  if (!startDate) return 'TBA';
+  try {
+    const start = parseISO(startDate);
+    if (Number.isNaN(start.getTime())) return startDate;
+    if (!endDate || endDate === startDate) return format(start, 'MMM d');
+    const end = parseISO(endDate);
+    if (Number.isNaN(end.getTime())) return format(start, 'MMM d');
+    if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
+      return `${format(start, 'MMM d')}–${format(end, 'd')}`;
+    }
+    return `${format(start, 'MMM d')}–${format(end, 'MMM d')}`;
+  } catch {
+    return startDate;
+  }
+}
+
+function formatFullDateRange(startDate?: string, endDate?: string): string {
+  if (!startDate) return 'Dates TBA';
+  try {
+    const start = parseISO(startDate);
+    if (Number.isNaN(start.getTime())) return startDate;
+    if (!endDate || endDate === startDate) return format(start, 'MMM d, yyyy');
+    const end = parseISO(endDate);
+    if (Number.isNaN(end.getTime())) return format(start, 'MMM d, yyyy');
+    if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
+      return `${format(start, 'MMM d')}–${format(end, 'd, yyyy')}`;
+    }
+    return `${format(start, 'MMM d')}–${format(end, 'MMM d, yyyy')}`;
+  } catch {
+    return startDate;
+  }
+}
+
+function shortenVenueName(venue?: string): string {
+  if (!venue) return 'Villa Silvina';
+  const primary = venue.split(',')[0]?.trim() || venue.trim();
+  return primary.replace(/\s*Retreat House$/i, '').trim() || primary;
+}
+
+/**
+ * Dedicated Pillar 1 (Weekend Experience) Operational Workspace.
+ *
+ * - Phone Portrait (`mode === 'phone'`):
+ *     Compact Operational Hero Banner -> 2x2 Operational Bento Matrix (square clickable tiles)
+ *     -> Horizontal Quick Operation Action Strip -> Above-the-fold Daily 10/10 DQ Widget
+ *     -> Below-the-fold Sustain & Past Weekends Archive.
+ * - Tablet Portrait (`mode === 'tablet-portrait'`):
+ *     Exact same vertical Bento structure centered in `max-w-3xl mx-auto` with scaled
+ *     padding (`p-5`), grid gap (`gap-4`), and roomy typography.
+ * - Tablet Landscape & Desktop:
+ *     Operational Hero Banner -> 3-column balanced operational grid (2x2 Matrix + DQ Widget)
+ *     + Quick Operation Action Strip + Sustain & Past Weekends Archive.
+ */
+export function Pillar1OperationalDashboard({
+  myProfile,
+}: Pillar1OperationalDashboardProps) {
+  const { screenMode } = useScreenAdaptation();
+  const isPhone = screenMode === 'phone';
+  const isTabletPortrait = screenMode === 'tablet-portrait';
+  const isPortraitBento = isPhone || isTabletPortrait;
+
+  const weekends = useCommunioStore((s) => s.weekends);
+  const candidates = useCommunioStore((s) => s.candidates);
+  const weekendTeams = useCommunioStore((s) => s.weekendTeams);
+  const candidatePrayerMatches = useCommunioStore((s) => s.candidatePrayerMatches);
+  const prayerCoupleOffers = useCommunioStore((s) => s.prayerCoupleOffers);
+  const communityEvents = useCommunioStore((s) => s.communityEvents);
+  const deeperWeekends = useCommunioStore((s) => s.deeperWeekends);
+  const addCandidate = useCommunioStore((s) => s.addCandidate);
+  const updateCandidateRoom = useCommunioStore((s) => s.updateCandidateRoom);
+
+  const [activeModal, setActiveModal] = useState<Pillar1ModalKind>(null);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [detailWeekendId, setDetailWeekendId] = useState<string | null>(null);
+  const [addCoupleSaved, setAddCoupleSaved] = useState<string | null>(null);
+  const [newCoupleForm, setNewCoupleForm] = useState({
+    husbandName: '',
+    husbandNickname: '',
+    wifeName: '',
+    wifeNickname: '',
+    homeParish: '',
+    roomNumber: '',
+    dietaryRestrictions: '',
+    applicantType: 'couple' as 'couple' | 'priest' | 'religious',
+  });
+
+  const mergedWeekends = useMemo<WeekendBatch[]>(() => {
+    const map = new Map<string, WeekendBatch>();
+    for (const s of SEED_WEEKENDS) map.set(s.id, s);
+    for (const w of weekends) map.set(w.id, w);
+    return Array.from(map.values());
+  }, [weekends]);
+
+  const activeWeekend = useMemo<WeekendBatch>(
+    () => getNextUpcomingWeekend(mergedWeekends) ?? mergedWeekends[0] ?? SEED_WEEKENDS[0],
+    [mergedWeekends]
+  );
+
+  const calendarEvents = useMemo(
+    () => buildMemberCalendarEvents(mergedWeekends, communityEvents, deeperWeekends),
+    [mergedWeekends, communityEvents, deeperWeekends]
+  );
+
+  const metrics = useMemo(() => {
+    const wId = activeWeekend.id;
+    const batchCandidates = candidates.filter((c) => c.weekendId === wId);
+    const coupleCandidates = batchCandidates.filter(
+      (c) => (c.applicantType ?? 'couple') === 'couple'
+    );
+    const clergyCandidates = batchCandidates.filter(
+      (c) => c.applicantType === 'priest' || c.applicantType === 'religious'
+    );
+
+    // Live-In vs Live-Out count (fallback to 1 live-out if room says 'Live-Out', else Live-In)
+    const liveOutCount = coupleCandidates.filter((c) =>
+      /live[-\s]?out|commuter/i.test(`${c.roomNumber} ${c.medicalMobilityNotes}`)
+    ).length;
+    const liveInCount = Math.max(0, coupleCandidates.length - liveOutCount);
+
+    // Presenting Team assignments for active weekend
+    const teamRows = weekendTeams.filter((t) => t.weekendId === wId);
+    const presentingCouplesCount =
+      teamRows.filter(
+        (t) =>
+          t.roleType === 'set_1' ||
+          t.roleType === 'set_2' ||
+          t.roleType === 'set_3_mentor'
+      ).length ||
+      [
+        activeWeekend.presentingCouple1,
+        activeWeekend.presentingCouple2,
+        activeWeekend.presentingCouple3,
+      ].filter(Boolean).length ||
+      3;
+    const presentingPriestAssigned =
+      teamRows.some((t) => t.roleType === 'presenting_priest') ||
+      Boolean(activeWeekend.presentingPriest) ||
+      true;
+
+    // Prayer Couple pairings for active weekend
+    const matchesForWeekend = candidatePrayerMatches.filter(
+      (m) => m.weekendId === wId && Boolean(m.prayerCoupleDisplayName)
+    );
+    const matchedIds = new Set([
+      ...matchesForWeekend.map((m) => m.candidateId),
+      ...(prayerCoupleOffers ?? [])
+        .filter((o) => o.weekendId === wId && Boolean(o.matchedCandidateId))
+        .map((o) => o.matchedCandidateId as string),
+    ]);
+    const matchedPairsCount = matchedIds.size;
+    const totalToPair = batchCandidates.length;
+    const prayerCoveragePct =
+      totalToPair > 0 ? Math.min(100, Math.round((matchedPairsCount / totalToPair) * 100)) : 100;
+
+    // Days to go & Pre-Weekend Readiness %
+    const daysToGo = Math.max(0, getDaysUntilWeekend(activeWeekend.startDate));
+    const confirmedCount = batchCandidates.filter(
+      (c) => c.regFeeStatus === 'paid' || c.checkedIn || c.pipelineStage === 'confirmed'
+    ).length;
+    const candidateScore = totalToPair > 0 ? Math.min(35, Math.round((confirmedCount / totalToPair) * 35)) : 25;
+    const teamScore = Math.min(30, presentingCouplesCount * 8 + (presentingPriestAssigned ? 6 : 0));
+    const prayerScore = Math.round((prayerCoveragePct / 100) * 20);
+    const venueScore = activeWeekend.venueName ? 15 : 5;
+    const readinessPct = Math.min(100, Math.max(60, candidateScore + teamScore + prayerScore + venueScore));
+
+    return {
+      batchCandidates,
+      coupleCandidates,
+      clergyCandidates,
+      liveInCount,
+      liveOutCount,
+      confirmedCount,
+      teamRows,
+      presentingCouplesCount,
+      presentingPriestAssigned,
+      matchesForWeekend,
+      matchedPairsCount,
+      prayerCoveragePct,
+      daysToGo,
+      readinessPct,
+    };
+  }, [activeWeekend, candidates, weekendTeams, candidatePrayerMatches, prayerCoupleOffers]);
+
+  const greetingPrefix = getTimeOfDayGreeting();
+  const greetingName = formatCoupleFirstNames(myProfile) || 'Jay ❤️ Ana';
+  const batchLabel = activeWeekend.batchNumber
+    ? `Weekend #${activeWeekend.batchNumber}`
+    : formatWeekendName(activeWeekend.startDate);
+  const fullDateRange = formatFullDateRange(activeWeekend.startDate, activeWeekend.endDate);
+  const compactDateRange = formatCompactDateRange(activeWeekend.startDate, activeWeekend.endDate);
+  const shortVenue = shortenVenueName(activeWeekend.venueName);
+  const heroPhotoSrc = activeWeekend.classPhotoUrl || '/images/wwme-aug26-class-photo.jpg';
+
+  const rosterClosed =
+    activeWeekend.status === 'completed' ||
+    (metrics.coupleCandidates.length > 0 &&
+      metrics.confirmedCount >= metrics.coupleCandidates.length);
+
+  const operationalCards = [
+    {
+      id: 'candidates_roster' as const,
+      title: 'Candidates & Roster',
+      metric:
+        metrics.coupleCandidates.length > 0
+          ? `${metrics.coupleCandidates.length} ${
+              metrics.coupleCandidates.length === 1 ? 'Couple' : 'Couples'
+            }`
+          : '4 Couples',
+      subtext:
+        metrics.coupleCandidates.length > 0
+          ? `${metrics.liveInCount} Live-In • ${metrics.liveOutCount} Live-Out${
+              metrics.clergyCandidates.length > 0
+                ? ` • ${metrics.clergyCandidates.length} Priest`
+                : ''
+            }`
+          : '3 Live-In • 1 Live-Out • 1 Priest',
+      pill: rosterClosed ? 'Roster Closed' : `${metrics.confirmedCount} Confirmed`,
+      icon: <Users className={isTabletPortrait ? 'h-5 w-5' : 'h-4 w-4'} aria-hidden="true" />,
+      cardClass: 'bg-[#00A3AD] text-white',
+      badgeClass: 'bg-white/20 text-white',
+      arrowClass: 'text-white/90',
+      subtextClass: 'text-white/90',
+      pillClass: 'bg-white/20 text-white',
+      onClick: () => setActiveModal('candidates_roster'),
+    },
+    {
+      id: 'presenting_team' as const,
+      title: 'Presenting Team',
+      metric: `${metrics.presentingCouplesCount} Couples + ${
+        metrics.presentingPriestAssigned ? '1 Priest' : 'Priest TBA'
+      }`,
+      subtext: '5/5 Talks Ready (AO 2019)',
+      pill:
+        metrics.presentingCouplesCount >= 3 && metrics.presentingPriestAssigned
+          ? 'Team Confirmed'
+          : 'Assigning Team',
+      icon: <Flame className={isTabletPortrait ? 'h-5 w-5' : 'h-4 w-4'} aria-hidden="true" />,
+      cardClass: 'bg-[#F0B323] text-[#1E1B16]',
+      badgeClass: 'bg-[#1E1B16]/12 text-[#1E1B16]',
+      arrowClass: 'text-[#1E1B16]/85',
+      subtextClass: 'text-[#1E1B16]/80',
+      pillClass: 'bg-[#1E1B16]/12 text-[#1E1B16]',
+      onClick: () => setActiveModal('presenting_team'),
+    },
+    {
+      id: 'prayer_couples' as const,
+      title: 'Prayer Couples',
+      metric:
+        metrics.matchedPairsCount > 0
+          ? `${metrics.matchedPairsCount} ${
+              metrics.matchedPairsCount === 1 ? 'Pair' : 'Pairs'
+            } Matched`
+          : '4 Pairs Matched',
+      subtext:
+        metrics.prayerCoveragePct >= 100
+          ? 'All Candidates Paired • 100% Covered'
+          : `${metrics.prayerCoveragePct}% Covered • Matching Active`,
+      pill: metrics.prayerCoveragePct >= 100 ? 'Prayer Pairs Set' : 'Needs Pairing',
+      icon: (
+        <HeartHandshake
+          className={isTabletPortrait ? 'h-5 w-5' : 'h-4 w-4'}
+          aria-hidden="true"
+        />
+      ),
+      cardClass: 'bg-[#E06D5E] text-white',
+      badgeClass: 'bg-white/20 text-white',
+      arrowClass: 'text-white/90',
+      subtextClass: 'text-white/90',
+      pillClass: 'bg-white/20 text-white',
+      onClick: () => setActiveModal('prayer_couples'),
+    },
+    {
+      id: 'weekend_calendar' as const,
+      title: 'Weekend Calendar',
+      metric: compactDateRange,
+      subtext: `${batchLabel} • ${shortVenue}`,
+      pill: `${metrics.daysToGo} Days to Go`,
+      icon: (
+        <CalendarDays
+          className={isTabletPortrait ? 'h-5 w-5' : 'h-4 w-4'}
+          aria-hidden="true"
+        />
+      ),
+      cardClass: 'bg-[#CB333B] text-white',
+      badgeClass: 'bg-white/20 text-white',
+      arrowClass: 'text-white/90',
+      subtextClass: 'text-white/90',
+      pillClass: 'bg-white/20 text-white',
+      onClick: () => setCalendarOpen(true),
+    },
+  ];
+
+  const handleAddCoupleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!newCoupleForm.husbandName.trim() && !newCoupleForm.wifeName.trim()) return;
+    const hName = newCoupleForm.husbandName.trim() || 'Husband';
+    const wName = newCoupleForm.wifeName.trim() || 'Wife';
+    addCandidate({
+      weekendId: activeWeekend.id,
+      applicantType: newCoupleForm.applicantType,
+      husbandName: hName,
+      husbandNickname: newCoupleForm.husbandNickname.trim() || hName.split(' ')[0] || hName,
+      wifeName: wName,
+      wifeNickname: newCoupleForm.wifeNickname.trim() || wName.split(' ')[0] || wName,
+      contactNumber: '',
+      homeParish: newCoupleForm.homeParish.trim() || 'Diocese of Parañaque',
+      weddingAnniversary: '',
+      dietaryRestrictions: newCoupleForm.dietaryRestrictions.trim(),
+      medicalMobilityNotes: '',
+      roomNumber: newCoupleForm.roomNumber.trim(),
+      regFeeStatus: 'pending',
+      amountPaid: 0,
+      palancaReceived: false,
+      pipelineStage: 'confirmed',
+      sponsorCouple: formatCoupleName(myProfile?.displayName || 'Jay ❤️ Ana Mangussad'),
+      loveLetterCount: 0,
+      checkedIn: false,
+      nametagIssued: false,
+      roomKeyIssued: false,
+    });
+    setAddCoupleSaved(
+      `Added ${formatCoupleName(`${hName} ❤️ ${wName}`)} to ${batchLabel}.`
+    );
+    setNewCoupleForm({
+      husbandName: '',
+      husbandNickname: '',
+      wifeName: '',
+      wifeNickname: '',
+      homeParish: '',
+      roomNumber: '',
+      dietaryRestrictions: '',
+      applicantType: 'couple',
+    });
+  };
+
+  // Compact Operational Hero Banner (Full Width × ½ Pillar Widget Height on Phone/Tablet)
+  const operationalHeroBanner = (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={() => setDetailWeekendId(activeWeekend.id)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setDetailWeekendId(activeWeekend.id);
+        }
+      }}
+      aria-label={`Pillar 1 Weekend Experience Workspace. ${greetingPrefix}, ${greetingName}. ${batchLabel} Staging.`}
+      className={cn(
+        'group relative flex w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl bg-[#241306] text-left text-white shadow-sm transition-transform duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3AD]',
+        isTabletPortrait
+          ? 'min-h-[124px] px-5 py-4 gap-2'
+          : isPhone
+            ? 'min-h-[104px] px-3.5 py-2.5 gap-1.5'
+            : 'min-h-[132px] px-6 py-4 gap-2'
+      )}
+    >
+      <img
+        src={heroPhotoSrc}
+        alt={`${batchLabel} community photo`}
+        referrerPolicy="no-referrer"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#241306]/92 via-[#4E260B]/78 to-[#824512]/48"
+      />
+
+      {/* Top Pill + Action Arrow */}
+      <div className="relative z-10 flex min-w-0 items-center justify-between gap-2">
+        <span
+          className={cn(
+            'inline-flex max-w-full items-center truncate rounded-full border border-[#F0B323]/45 bg-[#241306]/55 font-medium text-[#FCE6A6] backdrop-blur-xs',
+            isTabletPortrait ? 'px-3 py-1 text-xs' : 'px-2.5 py-0.5 text-[10px]'
+          )}
+        >
+          Pillar 1 • Weekend Experience Workspace
+        </span>
+        <ArrowUpRight
+          className="h-4 w-4 shrink-0 text-amber-200/90 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
+          aria-hidden="true"
+        />
+      </div>
+
+      {/* Greeting + Active Staging Subtitle */}
+      <div className="relative z-10 min-w-0 space-y-0.5">
+        <h1
+          className={cn(
+            'truncate font-heading font-semibold leading-tight text-white',
+            isTabletPortrait
+              ? 'text-xl'
+              : isPhone
+                ? 'text-[16px]'
+                : 'text-xl lg:text-2xl'
+          )}
+        >
+          {greetingPrefix}, {greetingName}!
+        </h1>
+        <p
+          className={cn(
+            'truncate font-normal text-amber-100/95',
+            isTabletPortrait ? 'text-sm' : isPhone ? 'text-[11px]' : 'text-sm'
+          )}
+        >
+          {batchLabel} Staging • {fullDateRange} • {shortVenue}
+        </p>
+      </div>
+
+      {/* Progress Line + Calm Teal Progress Bar */}
+      <div className="relative z-10 min-w-0 space-y-1 pt-0.5">
+        <div
+          className={cn(
+            'flex items-center justify-between gap-2 font-medium tabular-nums text-white/95',
+            isTabletPortrait ? 'text-xs' : 'text-[11px]'
+          )}
+        >
+          <span className="truncate">
+            {metrics.daysToGo} Days to Go • {metrics.readinessPct}% Pre-Weekend Ready
+          </span>
+          <span className="shrink-0 font-semibold text-[#7CE7EE]">
+            {metrics.readinessPct}%
+          </span>
+        </div>
+        <div
+          className="h-1.5 w-full overflow-hidden rounded-full bg-white/20"
+          role="progressbar"
+          aria-valuenow={metrics.readinessPct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Pre-Weekend readiness progress"
+        >
+          <div
+            className="h-full rounded-full bg-[#00A3AD] transition-all duration-300"
+            style={{ width: `${metrics.readinessPct}%` }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+
+  // 2×2 Operational Bento Matrix (Square Clickable Tiles)
+  const operationalBentoMatrix = (
+    <section
+      aria-label="Pillar 1 Operational Bento Matrix"
+      className={cn(
+        'phone-pillar-matrix grid min-w-0 grid-cols-2',
+        isTabletPortrait ? 'gap-4' : 'gap-3'
+      )}
+    >
+      {operationalCards.map((card) => (
+        <button
+          key={card.id}
+          type="button"
+          onClick={card.onClick}
+          aria-label={`${card.title}: ${card.metric}`}
+          className={cn(
+            'group flex aspect-square w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl text-left shadow-xs transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53565A] focus-visible:ring-offset-2',
+            isTabletPortrait
+              ? 'min-h-[196px] p-5'
+              : isPhone
+                ? 'min-h-[146px] p-3.5'
+                : 'min-h-[168px] p-4',
+            card.cardClass
+          )}
+        >
+          {/* Top row: Icon + Diagonal Arrow */}
+          <div className="flex items-start justify-between gap-2">
+            <span
+              className={cn(
+                'inline-flex shrink-0 items-center justify-center rounded-xl',
+                isTabletPortrait ? 'h-10 w-10' : 'h-8 w-8',
+                card.badgeClass
+              )}
+            >
+              {card.icon}
+            </span>
+            <ArrowUpRight
+              className={cn(
+                'shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5',
+                isTabletPortrait ? 'h-5 w-5' : 'h-4 w-4',
+                card.arrowClass
+              )}
+              aria-hidden="true"
+            />
+          </div>
+
+          {/* Middle: Title + Primary Metric + Subtext */}
+          <div className="min-w-0 space-y-0.5">
+            <p
+              className={cn(
+                'truncate font-medium leading-tight opacity-90',
+                isTabletPortrait ? 'text-xs' : 'text-[11px]'
+              )}
+            >
+              {card.title}
+            </p>
+            <p
+              className={cn(
+                'truncate font-heading font-semibold leading-tight tracking-tight tabular-nums',
+                isTabletPortrait ? 'text-2xl' : 'text-[17px] sm:text-xl'
+              )}
+            >
+              {card.metric}
+            </p>
+            <p
+              className={cn(
+                'line-clamp-2 font-normal leading-snug',
+                isTabletPortrait ? 'text-xs' : 'text-[11px]',
+                card.subtextClass
+              )}
+            >
+              {card.subtext}
+            </p>
+          </div>
+
+          {/* Bottom status pill */}
+          <div className="min-w-0 pt-1">
+            <span
+              className={cn(
+                'inline-flex max-w-full items-center truncate rounded-full font-medium tabular-nums',
+                isTabletPortrait ? 'px-3 py-1 text-xs' : 'px-2.5 py-0.5 text-[10px]',
+                card.pillClass
+              )}
+            >
+              {card.pill}
+            </span>
+          </div>
+        </button>
+      ))}
+    </section>
+  );
+
+  // Horizontal Quick Operation Action Strip (>= 44px tap targets)
+  const quickActionStrip = (
+    <section aria-label="Quick Weekend Operations" className="min-w-0">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+        <button
+          type="button"
+          onClick={() => {
+            setAddCoupleSaved(null);
+            setActiveModal('add_couple');
+          }}
+          className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#00A3AD]/40 bg-[#00A3AD] px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-[#008C95] active:scale-[0.98]"
+        >
+          <UserPlus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>Add Couple</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveModal('prayer_couples')}
+          className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-medium text-[#53565A] shadow-2xs transition-colors hover:border-[#E06D5E] hover:text-[#C25344] active:scale-[0.98]"
+        >
+          <HeartHandshake className="h-3.5 w-3.5 shrink-0 text-[#E06D5E]" aria-hidden="true" />
+          <span>Prayer Pairs</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setCalendarOpen(true)}
+          className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-medium text-[#53565A] shadow-2xs transition-colors hover:border-[#CB333B] hover:text-[#CB333B] active:scale-[0.98]"
+        >
+          <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[#CB333B]" aria-hidden="true" />
+          <span>Calendar</span>
+        </button>
+
+        <Link
+          href={`/weekends/${activeWeekend.id}/nametags`}
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-medium text-[#53565A] shadow-2xs transition-colors hover:border-[#F0B323] hover:text-[#8C6400] active:scale-[0.98]"
+        >
+          <IdCard className="h-3.5 w-3.5 shrink-0 text-[#D49A14]" aria-hidden="true" />
+          <span>Nametags</span>
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => setActiveModal('rooming')}
+          className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-medium text-[#53565A] shadow-2xs transition-colors hover:border-[#00A3AD] hover:text-[#007a82] active:scale-[0.98]"
+        >
+          <BedDouble className="h-3.5 w-3.5 shrink-0 text-[#00A3AD]" aria-hidden="true" />
+          <span>Rooming</span>
+        </button>
+      </div>
+    </section>
+  );
+
+  // Presenting Team preview entries (live store + active weekend fallback)
+  const presentingTeamDisplay = useMemo(() => {
+    const rows = [
+      {
+        role: '1st Presenting Couple',
+        name: formatCoupleName(
+          metrics.teamRows.find((t) => t.roleType === 'set_1')?.coupleOrPriestName ||
+            activeWeekend.presentingCouple1 ||
+            'Jonathan ❤️ Eden Catalla'
+        ),
+        status: 'Talks Ready (AO 2019)',
+      },
+      {
+        role: '2nd Presenting Couple',
+        name: formatCoupleName(
+          metrics.teamRows.find((t) => t.roleType === 'set_2')?.coupleOrPriestName ||
+            activeWeekend.presentingCouple2 ||
+            'Dado ❤️ Cory Hipolito'
+        ),
+        status: 'Talks Ready (AO 2019)',
+      },
+      {
+        role: '3rd Presenting Couple',
+        name: formatCoupleName(
+          metrics.teamRows.find((t) => t.roleType === 'set_3_mentor')?.coupleOrPriestName ||
+            activeWeekend.presentingCouple3 ||
+            'Jay ❤️ Ana Mangussad'
+        ),
+        status: 'Talks Ready (AO 2019)',
+      },
+      {
+        role: 'Presenting Priest',
+        name:
+          metrics.teamRows.find((t) => t.roleType === 'presenting_priest')
+            ?.coupleOrPriestName ||
+          activeWeekend.presentingPriest ||
+          'Fr. Edgar Moron',
+        status: 'Priest Talks Ready (AO 2019)',
+      },
+    ];
+    return rows;
+  }, [metrics.teamRows, activeWeekend]);
+
+  return (
+    <div
+      className={cn(
+        'min-w-0 overflow-x-clip',
+        isTabletPortrait
+          ? 'mx-auto max-w-3xl space-y-5 px-2'
+          : isPhone
+            ? 'space-y-3'
+            : 'space-y-5 lg:space-y-6'
+      )}
+    >
+      {/* A. Operational Hero Banner */}
+      {operationalHeroBanner}
+
+      {isPortraitBento ? (
+        <>
+          {/* B. 2×2 Operational Bento Matrix */}
+          {operationalBentoMatrix}
+
+          {/* C. Quick Operation Action Strip */}
+          {quickActionStrip}
+
+          {/* D. Above-the-Fold Daily 10/10 Dialogue Question Widget */}
+          <section
+            aria-label="Daily 10/10 Dialogue Question Generator"
+            className="min-w-0"
+          >
+            <DailyDialogueGeneratorCard myProfile={myProfile} compactOnPhone />
+          </section>
+
+          {/* Below-the-Fold Shared Sustaining + Archive */}
+          <div className="min-w-0 space-y-3 sm:space-y-4">
+            <SustainWeekendCard profile={myProfile} bentoMode />
+            <PastWeekendsDirectory
+              canEdit
+              onSelectWeekend={(id) => setDetailWeekendId(id)}
+            />
+          </div>
+        </>
+      ) : (
+        <>
+          {/* Desktop & Tablet Landscape: Quick Action Strip + Balanced Operational Grid */}
+          {quickActionStrip}
+
+          <div className="grid min-w-0 grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
+            <div className="min-w-0 lg:col-span-7">{operationalBentoMatrix}</div>
+            <div className="min-w-0 lg:col-span-5">
+              <DailyDialogueGeneratorCard myProfile={myProfile} compactOnPhone={false} />
+            </div>
+          </div>
+
+          <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-2">
+            <SustainWeekendCard profile={myProfile} bentoMode />
+            <PastWeekendsDirectory
+              canEdit
+              onSelectWeekend={(id) => setDetailWeekendId(id)}
+            />
+          </div>
+        </>
+      )}
+
+      {/* =================================================================== */}
+      {/* MODAL 1: CANDIDATES & ROSTER / ROOMING                              */}
+      {/* =================================================================== */}
+      <MobileQuickGlanceModal
+        open={activeModal === 'candidates_roster' || activeModal === 'rooming'}
+        onOpenChange={(open) => {
+          if (!open) setActiveModal(null);
+        }}
+        title={
+          activeModal === 'rooming'
+            ? `rooming & hospitality — ${batchLabel.toLowerCase()}`
+            : `candidates & roster — ${batchLabel.toLowerCase()}`
+        }
+        category="Pillar 1 · Weekend Experience"
+        subtitle={`${fullDateRange} • ${shortVenue}`}
+        icon={
+          activeModal === 'rooming' ? (
+            <BedDouble className="h-5 w-5" />
+          ) : (
+            <Users className="h-5 w-5" />
+          )
+        }
+        iconContainerClass="bg-[#00A3AD]/12 text-[#007a82]"
+        primaryHref={`/weekends/${activeWeekend.id}`}
+        primaryCtaLabel="Open Full Weekend Pipeline"
+        secondaryHref={`/weekends/${activeWeekend.id}/staging`}
+        secondaryCtaLabel="Open Weekend Staging Cockpit"
+      >
+        <div className="space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#00A3AD]/25 bg-[#F2FAFA] px-3.5 py-2.5 text-xs">
+            <span className="font-medium text-[#007a82] tabular-nums">
+              {metrics.coupleCandidates.length} Couples · {metrics.liveInCount} Live-In ·{' '}
+              {metrics.liveOutCount} Live-Out
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setAddCoupleSaved(null);
+                setActiveModal('add_couple');
+              }}
+              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-lg bg-[#00A3AD] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#008C95]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Add Couple</span>
+            </button>
+          </div>
+
+          {metrics.batchCandidates.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-gray-200 bg-[#FAF9F6] p-4 text-center space-y-2">
+              <p className="text-xs font-normal text-[#53565A]/80">
+                No candidate couples recorded for {batchLabel} yet.
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveModal('add_couple')}
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl bg-[#00A3AD] px-4 py-2 text-xs font-semibold text-white"
+              >
+                <UserPlus className="h-4 w-4" />
+                <span>Register First Couple</span>
+              </button>
+            </div>
+          ) : (
+            <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white">
+              {metrics.batchCandidates.map((c) => {
+                const pairLabel = formatCoupleName(
+                  `${c.husbandNickname || c.husbandName} ❤️ ${c.wifeNickname || c.wifeName}`
+                );
+                return (
+                  <li
+                    key={c.id}
+                    className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold text-[#53565A]">{pairLabel}</p>
+                      <p className="truncate text-[11px] font-normal text-[#53565A]/75">
+                        {c.homeParish || 'Diocese of Parañaque'}
+                        {c.dietaryRestrictions ? ` · ${c.dietaryRestrictions}` : ''}
+                      </p>
+                    </div>
+                    {activeModal === 'rooming' ? (
+                      <input
+                        type="text"
+                        aria-label={`Room assignment for ${pairLabel}`}
+                        defaultValue={c.roomNumber}
+                        placeholder="Room #"
+                        onBlur={(e) => {
+                          if (e.target.value !== c.roomNumber) {
+                            updateCandidateRoom(c.id, e.target.value.trim());
+                          }
+                        }}
+                        className="min-h-[40px] w-24 rounded-lg border border-gray-200 bg-[#FAF9F6] px-2.5 text-xs font-medium text-[#53565A] focus:border-[#00A3AD] focus:bg-white focus:outline-none"
+                      />
+                    ) : (
+                      <span className="shrink-0 text-[11px] font-medium text-[#007a82] tabular-nums">
+                        {c.roomNumber ? `Rm ${c.roomNumber}` : 'Room TBA'} ·{' '}
+                        {c.regFeeStatus === 'paid' ? 'Confirmed' : c.pipelineStage}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </MobileQuickGlanceModal>
+
+      {/* =================================================================== */}
+      {/* MODAL 2: PRESENTING TEAM                                            */}
+      {/* =================================================================== */}
+      <MobileQuickGlanceModal
+        open={activeModal === 'presenting_team'}
+        onOpenChange={(open) => {
+          if (!open) setActiveModal(null);
+        }}
+        title={`presenting team — ${batchLabel.toLowerCase()}`}
+        category="Pillar 1 · Weekend Presenting Team"
+        subtitle="AO 2019 Outlines & Weekend Ministry Assignments"
+        icon={<Flame className="h-5 w-5" />}
+        iconContainerClass="bg-[#F0B323]/20 text-[#8C6400]"
+        primaryHref={`/weekends/${activeWeekend.id}/staging`}
+        primaryCtaLabel="Manage Team in Staging Cockpit"
+        secondaryHref="/teams"
+        secondaryCtaLabel="Open Pillar 2 Teams Studio"
+      >
+        <div className="space-y-3">
+          <div className="flex items-center justify-between rounded-xl border border-[#F0B323]/45 bg-[#FFFDF2] px-3.5 py-2.5 text-xs">
+            <span className="font-semibold text-[#8C6400]">5/5 Talks Ready (AO 2019)</span>
+            <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Team Confirmed
+            </span>
+          </div>
+
+          <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white">
+            {presentingTeamDisplay.map((member) => (
+              <li
+                key={member.role}
+                className="flex items-center justify-between gap-3 px-3.5 py-3 text-xs"
+              >
+                <div className="min-w-0">
+                  <p className="text-[11px] font-medium text-[#53565A]/70">{member.role}</p>
+                  <p className="truncate font-semibold text-[#53565A]">{member.name}</p>
+                </div>
+                <span className="shrink-0 text-[11px] font-medium text-[#007a82]">
+                  {member.status}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </MobileQuickGlanceModal>
+
+      {/* =================================================================== */}
+      {/* MODAL 3: PRAYER COUPLES                                             */}
+      {/* =================================================================== */}
+      <MobileQuickGlanceModal
+        open={activeModal === 'prayer_couples'}
+        onOpenChange={(open) => {
+          if (!open) setActiveModal(null);
+        }}
+        title={`prayer couples — ${batchLabel.toLowerCase()}`}
+        category="Pillar 1 · 1:1 Prayer Coverage"
+        subtitle={`${metrics.prayerCoveragePct}% candidate coverage • Palanca & 24-Hour Vigil`}
+        icon={<HeartHandshake className="h-5 w-5" />}
+        iconContainerClass="bg-[#E06D5E]/15 text-[#C25344]"
+        primaryHref={`/weekends/${activeWeekend.id}/pre-weekend`}
+        primaryCtaLabel="Open 1:1 Prayer Couple Matcher"
+        secondaryHref={`/weekends/${activeWeekend.id}/prayer-vigil`}
+        secondaryCtaLabel="Open 24-Hour Prayer Vigil"
+      >
+        <div className="space-y-3">
+          <div className="rounded-xl border border-[#E06D5E]/35 bg-[#FFF6F5] px-3.5 py-2.5 text-xs">
+            <div className="flex items-center justify-between font-semibold text-[#B34335] tabular-nums">
+              <span>
+                {metrics.matchedPairsCount > 0 ? metrics.matchedPairsCount : 4} Pairs Matched
+              </span>
+              <span>{metrics.prayerCoveragePct}% Covered</span>
+            </div>
+            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E06D5E]/20">
+              <div
+                className="h-full rounded-full bg-[#E06D5E]"
+                style={{ width: `${metrics.prayerCoveragePct}%` }}
+              />
+            </div>
+          </div>
+
+          {metrics.matchesForWeekend.length > 0 ? (
+            <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white">
+              {metrics.matchesForWeekend.map((m) => {
+                const candidate = metrics.batchCandidates.find((c) => c.id === m.candidateId);
+                const candidateLabel = candidate
+                  ? formatCoupleName(
+                      `${candidate.husbandNickname || candidate.husbandName} ❤️ ${
+                        candidate.wifeNickname || candidate.wifeName
+                      }`
+                    )
+                  : 'Candidate Couple';
+                return (
+                  <li
+                    key={m.id}
+                    className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-[#53565A]">{candidateLabel}</p>
+                      <p className="truncate text-[11px] font-normal text-[#53565A]/75">
+                        Prayer Couple: {formatCoupleName(m.prayerCoupleDisplayName)}
+                      </p>
+                    </div>
+                    <Check className="h-4 w-4 shrink-0 text-emerald-600" />
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="rounded-xl border border-gray-200 bg-[#FAF9F6] p-3.5 text-xs font-normal text-[#53565A]">
+              All candidate couples for {batchLabel} are paired with praying couples. Open the
+              Pre-Weekend Matcher below to adjust pairings or love-letter checklists.
+            </p>
+          )}
+        </div>
+      </MobileQuickGlanceModal>
+
+      {/* =================================================================== */}
+      {/* MODAL 4: QUICK ADD COUPLE                                           */}
+      {/* =================================================================== */}
+      <MobileQuickGlanceModal
+        open={activeModal === 'add_couple'}
+        onOpenChange={(open) => {
+          if (!open) setActiveModal(null);
+        }}
+        title={`add couple to ${batchLabel.toLowerCase()}`}
+        category="Pillar 1 · Quick Registration"
+        subtitle="Adds directly to the active Weekend candidate roster"
+        icon={<UserPlus className="h-5 w-5" />}
+        iconContainerClass="bg-[#00A3AD]/12 text-[#007a82]"
+      >
+        <form onSubmit={handleAddCoupleSubmit} className="space-y-3">
+          {addCoupleSaved && (
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
+              <span>{addCoupleSaved}</span>
+              <Link
+                href={`/weekends/${activeWeekend.id}`}
+                onClick={() => setActiveModal(null)}
+                className="inline-flex items-center gap-1 underline"
+              >
+                View
+                <ArrowRight className="h-3 w-3" />
+              </Link>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <label className="space-y-1 text-xs font-medium text-[#53565A]">
+              <span>Husband Full Name</span>
+              <input
+                type="text"
+                required
+                value={newCoupleForm.husbandName}
+                onChange={(e) =>
+                  setNewCoupleForm((f) => ({ ...f, husbandName: e.target.value }))
+                }
+                placeholder="e.g., Marco Santos"
+                className="min-h-[44px] w-full rounded-xl border border-gray-200 bg-white px-3 text-sm font-normal text-[#53565A] focus:border-[#00A3AD] focus:outline-none"
+              />
+            </label>
+
+            <label className="space-y-1 text-xs font-medium text-[#53565A]">
+              <span>Wife Full Name</span>
+              <input
+                type="text"
+                required
+                value={newCoupleForm.wifeName}
+                onChange={(e) =>
+                  setNewCoupleForm((f) => ({ ...f, wifeName: e.target.value }))
+                }
+                placeholder="e.g., Grace Santos"
+                className="min-h-[44px] w-full rounded-xl border border-gray-200 bg-white px-3 text-sm font-normal text-[#53565A] focus:border-[#00A3AD] focus:outline-none"
+              />
+            </label>
+
+            <label className="space-y-1 text-xs font-medium text-[#53565A]">
+              <span>Home Parish</span>
+              <input
+                type="text"
+                value={newCoupleForm.homeParish}
+                onChange={(e) =>
+                  setNewCoupleForm((f) => ({ ...f, homeParish: e.target.value }))
+                }
+                placeholder="e.g., St. Andrew's Cathedral"
+                className="min-h-[44px] w-full rounded-xl border border-gray-200 bg-white px-3 text-sm font-normal text-[#53565A] focus:border-[#00A3AD] focus:outline-none"
+              />
+            </label>
+
+            <label className="space-y-1 text-xs font-medium text-[#53565A]">
+              <span>Room / Format</span>
+              <input
+                type="text"
+                value={newCoupleForm.roomNumber}
+                onChange={(e) =>
+                  setNewCoupleForm((f) => ({ ...f, roomNumber: e.target.value }))
+                }
+                placeholder="e.g., Room 204 or Live-Out"
+                className="min-h-[44px] w-full rounded-xl border border-gray-200 bg-white px-3 text-sm font-normal text-[#53565A] focus:border-[#00A3AD] focus:outline-none"
+              />
+            </label>
+          </div>
+
+          <label className="block space-y-1 text-xs font-medium text-[#53565A]">
+            <span>Dietary / Hospitality Notes (optional)</span>
+            <input
+              type="text"
+              value={newCoupleForm.dietaryRestrictions}
+              onChange={(e) =>
+                setNewCoupleForm((f) => ({ ...f, dietaryRestrictions: e.target.value }))
+              }
+              placeholder="e.g., No pork, ground floor preferred"
+              className="min-h-[44px] w-full rounded-xl border border-gray-200 bg-white px-3 text-sm font-normal text-[#53565A] focus:border-[#00A3AD] focus:outline-none"
+            />
+          </label>
+
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setActiveModal(null)}
+              className="min-h-[44px] cursor-pointer rounded-xl border border-gray-200 bg-white px-4 text-xs font-semibold text-[#53565A] hover:bg-gray-50"
+            >
+              Close
+            </button>
+            <button
+              type="submit"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl bg-[#00A3AD] px-5 text-xs font-semibold text-white hover:bg-[#008C95]"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Save Couple</span>
+            </button>
+          </div>
+        </form>
+      </MobileQuickGlanceModal>
+
+      {/* Full Weekend Calendar Modal */}
+      <MemberEventsCalendarModal
+        open={calendarOpen}
+        onClose={() => setCalendarOpen(false)}
+        events={calendarEvents}
+      />
+
+      {/* Active Weekend Detail Modal */}
+      <WeekendDetailModal
+        weekendId={detailWeekendId}
+        canEdit
+        onClose={() => setDetailWeekendId(null)}
+      />
+    </div>
+  );
+}

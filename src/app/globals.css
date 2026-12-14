@@ -523,7 +523,7 @@ html[data-view-mode="phone"] .app-phone-widget-card {
 
 html[data-screen-mode="phone"] .app-workspace-canvas main,
 html[data-view-mode="phone"] .app-workspace-canvas main {
-  padding-bottom: 5.5rem !important;
+  padding-bottom: 7.25rem !important;
 }
 
 html[data-screen-mode="phone"] .app-workspace-canvas main .grid:not([class*="grid-cols-7"]):not(.phone-pillar-matrix),
@@ -579,7 +579,7 @@ html[data-device="tablet"][data-orientation="portrait"] .app-mobile-bottom-nav {
 html[data-screen-mode="tablet-portrait"] .app-workspace-canvas main,
 html[data-view-mode="tablet"][data-orientation="portrait"] .app-workspace-canvas main,
 html[data-device="tablet"][data-orientation="portrait"] .app-workspace-canvas main {
-  padding-bottom: 5.5rem !important;
+  padding-bottom: 7.25rem !important;
 }
 
 /* Mode 3: Tablet Landscape */

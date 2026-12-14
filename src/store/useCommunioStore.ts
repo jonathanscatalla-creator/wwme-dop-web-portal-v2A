@@ -13,20 +13,24 @@ import {
   safePortalStorage,
   sanitizeProfileForPublic,
   type CommunioState,
+  type HubModalId,
 } from './slices/storeHelpers';
 import { createAuthSlice, type AuthSlice } from './slices/authSlice';
 import { createWeekendSlice, type WeekendSlice } from './slices/weekendSlice';
 import { createTeamsSlice, type TeamsSlice } from './slices/teamsSlice';
 import { createCommunitySlice, type CommunitySlice } from './slices/communitySlice';
 import { createStructureSlice, type StructureSlice } from './slices/structureSlice';
+import { createModalSlice, type ModalSlice } from './slices/modalSlice';
 
 export type {
   CommunioState,
+  HubModalId,
   AuthSlice,
   WeekendSlice,
   TeamsSlice,
   CommunitySlice,
   StructureSlice,
+  ModalSlice,
 };
 
 /**
@@ -49,6 +53,7 @@ export const useCommunioStore = create<CommunioState>()(
       ...createTeamsSlice(set, get, api),
       ...createCommunitySlice(set, get, api),
       ...createStructureSlice(set, get, api),
+      ...createModalSlice(set, get, api),
     }),
     {
       name: 'wwme-ph-portal-v2',
@@ -58,7 +63,11 @@ export const useCommunioStore = create<CommunioState>()(
         // When signed into Firebase Auth (Single Source of Truth), strip confidential
         // financial, safeguarding, and private PII records from browser localStorage (RA 10173).
         const hasLiveFirebaseUser = Boolean(firebaseAuth.currentUser?.emailVerified);
-        if (!hasLiveFirebaseUser) return state;
+        if (!hasLiveFirebaseUser) {
+          const { activeModal: _transientModal, ...rest } = state;
+          void _transientModal;
+          return rest as unknown as CommunioState;
+        }
 
         const safeState: Record<string, unknown> = {};
         const excludedInCloud = new Set([
@@ -86,6 +95,7 @@ export const useCommunioStore = create<CommunioState>()(
           'portalNotifications',
           'prayerCoupleOffers',
           'weekendGifts',
+          'activeModal',
         ]);
         for (const [k, v] of Object.entries(state)) {
           if (typeof v === 'function') continue;
@@ -228,6 +238,7 @@ export const useCommunioStore = create<CommunioState>()(
         return {
           ...currentState,
           ...persisted,
+          activeModal: null,
           isAuthenticated: BYPASS_AUTH_FOR_TESTING
             ? true
             : (persisted.isAuthenticated ?? currentState.isAuthenticated),

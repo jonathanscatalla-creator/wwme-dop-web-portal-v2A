@@ -1259,8 +1259,25 @@ export interface CommunioState {
   ) => void;
   toggleWorkshoppingApproval: (id: string) => void;
 
+  // Transient Hub Modal Slice (Radix UI Dialogs across Pillar Workspaces)
+  activeModal: HubModalId | null;
+  openModal: (modalId: HubModalId) => void;
+  closeModal: () => void;
+
   resetDemoData: () => void;
 }
+
+export type HubModalId =
+  | 'pre_teams'
+  | 'workshopping'
+  | 'team_heartbeat'
+  | 'outlines_library'
+  | 'presenting_teams_roster'
+  | 'dialogue_sacred_space'
+  | 'add_pre_team'
+  | 'assign_workshopper'
+  | 'rookie_tracker'
+  | 'sustain_weekend';
 
 
 

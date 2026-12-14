@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   Bell,
   Calendar,
   Car,
@@ -79,6 +80,8 @@ interface SustainWeekendCardProps {
   hideSummaryHeader?: boolean;
   /** Render with the 2px bordered pop-up widget signal + top-right expand icon (⤢). */
   borderedWidget?: boolean;
+  /** Compact 3×2 mini-widget grid inside a 2-wide × 1-tall Desktop Bento card (Pillar 2 Right Zone). */
+  pillarDesktop3x2?: boolean;
 }
 
 /**
@@ -98,6 +101,7 @@ export function SustainWeekendCard({
   openingPortal = false,
   hideSummaryHeader = false,
   borderedWidget = false,
+  pillarDesktop3x2 = false,
 }: SustainWeekendCardProps) {
   const { firebaseUser } = useFirebaseAuth();
 
@@ -1064,7 +1068,101 @@ export function SustainWeekendCard({
         )
       ) : (
         <>
-          {/* All Screen Sizes (Phone, Tablet & Desktop): Always Show All 6 Sustain Effort Buttons */}
+          {pillarDesktop3x2 ? (
+            <section
+              aria-label="Sustain the Next Weekend"
+              className="relative flex h-full min-w-0 flex-col justify-between gap-3 overflow-hidden rounded-2xl border border-[#F0B323]/60 bg-white p-4 shadow-xs transition-shadow hover:border-[#F0B323] hover:shadow-sm"
+            >
+              <div className="flex min-w-0 items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setMobileGlanceOpen(true)}
+                    className="group inline-flex min-h-[28px] max-w-full cursor-pointer items-center gap-1.5 text-left"
+                  >
+                    <h2 className="truncate font-heading text-sm font-medium lowercase text-[#53565A] group-hover:text-[#CB333B] transition-colors">
+                      sustain the next weekend
+                    </h2>
+                    <ArrowUpRight
+                      className="h-4 w-4 shrink-0 text-[#D49A14] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <p className="truncate text-[11px] font-normal text-[#53565A]/80">
+                    Companioning &amp; Support • Pay It Forward
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-full border border-[#F0B323]/45 bg-[#FFFDF4] px-2.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#8C6400]">
+                  {daysUntil >= 0 ? `${daysUntil}d` : weekendName}
+                </span>
+              </div>
+
+              {/* 3×2 Grid of 6 Sustain Mini-Widgets */}
+              <div className="grid min-w-0 grid-cols-2 sm:grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setInviteOpen(true)}
+                  className="group flex min-h-[60px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border border-gray-200/90 bg-[#FAF9F6] p-2.5 text-left transition-all hover:border-[#F0B323] hover:bg-[#FFFDF4] active:scale-[0.98]"
+                >
+                  <span aria-hidden="true" className="text-sm leading-none">🕯️</span>
+                  <span className="mt-1 line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#8C6400]">
+                    Pass on the Light
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVigilOpen(true)}
+                  className="group flex min-h-[60px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border border-gray-200/90 bg-[#FAF9F6] p-2.5 text-left transition-all hover:border-[#F0B323] hover:bg-[#FFFDF4] active:scale-[0.98]"
+                >
+                  <span aria-hidden="true" className="text-sm leading-none">🙏</span>
+                  <span className="mt-1 line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#8C6400]">
+                    Pray for the Weekend
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPrayerCoupleOpen(true)}
+                  className="group flex min-h-[60px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border border-gray-200/90 bg-[#FAF9F6] p-2.5 text-left transition-all hover:border-[#CB333B]/60 hover:bg-[#FFF7F7] active:scale-[0.98]"
+                >
+                  <span aria-hidden="true" className="text-sm leading-none">💌</span>
+                  <span className="mt-1 line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#CB333B]">
+                    Pray for a Couple
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setClearTheWayOpen(true)}
+                  className="group flex min-h-[60px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border border-gray-200/90 bg-[#FAF9F6] p-2.5 text-left transition-all hover:border-[#00A3AD]/60 hover:bg-[#F0FAFB] active:scale-[0.98]"
+                >
+                  <span aria-hidden="true" className="text-sm leading-none">🚗</span>
+                  <span className="mt-1 line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#007a82]">
+                    Clear the Way
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setKeepDreamAliveOpen(true)}
+                  className="group flex min-h-[60px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border border-gray-200/90 bg-[#FAF9F6] p-2.5 text-left transition-all hover:border-[#F0B323] hover:bg-[#FFFDF4] active:scale-[0.98]"
+                >
+                  <span aria-hidden="true" className="text-sm leading-none">💛</span>
+                  <span className="mt-1 line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#8C6400]">
+                    Keep the Dream Alive
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleOneTapSalubongClick()}
+                  className="group flex min-h-[60px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border border-gray-200/90 bg-[#FAF9F6] p-2.5 text-left transition-all hover:border-[#CB333B]/60 hover:bg-[#FFF7F7] active:scale-[0.98]"
+                >
+                  <span aria-hidden="true" className="text-sm leading-none">🕊️</span>
+                  <span className="mt-1 line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#CB333B]">
+                    Join the Salubong
+                  </span>
+                </button>
+              </div>
+            </section>
+          ) : (
+          /* All Screen Sizes (Phone, Tablet & Desktop): Always Show All 6 Sustain Effort Buttons */
           <section
             aria-label="Sustain the Next Weekend"
             className={
@@ -1181,6 +1279,7 @@ export function SustainWeekendCard({
               </div>
             )}
           </section>
+          )}
 
           {/* Mobile "Quick Glance" Modal containing all 6 Companioning Efforts */}
           <MobileQuickGlanceModal

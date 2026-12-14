@@ -107,8 +107,21 @@ export function DailyDialogueGeneratorCard({
   const vocation: DialogueVocation = vocationOverride ?? defaultVocation;
 
   // 365-Day Feast Companion date (defaults to today in Asia/Manila)
+  const activeStoreModal = useCommunioStore((s) => s.activeModal);
+  const openStoreModal = useCommunioStore((s) => s.openModal);
+  const closeStoreModal = useCommunioStore((s) => s.closeModal);
+
   const [feastDateKey, setFeastDateKey] = useState<string>(() => getManilaTodayDateKey());
-  const [dqModalOpen, setDqModalOpen] = useState<boolean>(false);
+  const [localDqModalOpen, setLocalDqModalOpen] = useState<boolean>(false);
+  const dqModalOpen = localDqModalOpen || activeStoreModal === 'dialogue_sacred_space';
+  const setDqModalOpen = (next: boolean) => {
+    setLocalDqModalOpen(next);
+    if (next) {
+      openStoreModal('dialogue_sacred_space');
+    } else if (activeStoreModal === 'dialogue_sacred_space') {
+      closeStoreModal();
+    }
+  };
   const [selectedAspect, setSelectedAspect] = useState<string>('all');
   const [questionIndex, setQuestionIndex] = useState<number>(0);
   const [copiedQuestion, setCopiedQuestion] = useState<boolean>(false);
@@ -352,13 +365,48 @@ export function DailyDialogueGeneratorCard({
           </div>
 
           {/* Immediate Dialogue Question Display */}
-          <div className="rounded-xl border border-[#F0B323]/45 bg-gradient-to-br from-[#FFFDF7] to-[#FFF7E0]/60 px-3 py-2 sm:p-3 space-y-1">
+          <div className="rounded-xl border border-[#F0B323]/45 bg-gradient-to-br from-[#FFFDF7] to-[#FFF7E0]/60 px-3 py-2 sm:p-3 space-y-1.5">
             <blockquote className="font-heading text-xs sm:text-sm font-medium leading-snug text-[#53565A] break-words line-clamp-3 sm:line-clamp-none">
               &ldquo;{activePromptText}&rdquo;
             </blockquote>
-            <p className="text-[11px] font-medium text-[#CB333B]">
-              Tap for 3 modes, dialect &amp; 10/10 timer →
-            </p>
+            <div
+              className="flex flex-wrap items-center justify-between gap-1.5 pt-1"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setDqModalOpen(true)}
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-lg border border-[#CB333B]/30 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#CB333B] transition-colors hover:bg-[#CB333B] hover:text-white"
+                >
+                  <Timer className="h-3.5 w-3.5 shrink-0" />
+                  <span>10m Timer</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyQuestion}
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-[11px] font-medium text-[#53565A] transition-colors hover:border-[#00A3AD] hover:text-[#007a82]"
+                >
+                  {copiedQuestion ? (
+                    <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5 shrink-0" />
+                  )}
+                  <span>{copiedQuestion ? 'Copied' : 'Copy'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDqModalOpen(true)}
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-[11px] font-medium text-[#53565A] transition-colors hover:border-[#F0B323] hover:text-[#8C6400]"
+                >
+                  <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                  <span>Guidelines</span>
+                </button>
+              </div>
+              <span className="text-[10px] font-medium text-[#CB333B]">
+                Tap for full 10/10 →
+              </span>
+            </div>
           </div>
         </div>
       )}

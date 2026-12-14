@@ -414,13 +414,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       className="flex min-h-svh w-full min-w-0 overflow-x-clip break-words bg-[#FAF9F6] text-[#53565A]"
     >
       {/* ===================================================================== */}
-      {/* DESKTOP & TABLET LANDSCAPE SIDEBAR (w-64 expanded / w-[76px] rail)    */}
+      {/* DESKTOP & TABLET LANDSCAPE SIDEBAR (w-64 expanded / w-16 rail)        */}
       {/* ===================================================================== */}
       <aside
         aria-label="Portal Navigation Sidebar"
         className={cn(
           'app-desktop-sidebar hidden md:flex shrink-0 flex-col sticky top-0 h-svh border-r border-gray-200/80 bg-white transition-[width] duration-200 ease-out z-30',
-          sidebarCollapsed ? 'w-[76px]' : 'w-64'
+          sidebarCollapsed ? 'w-16' : 'w-64'
         )}
       >
         {/* Sidebar Top: Official WWME Logo + Collapse/Expand Toggle */}
@@ -1049,7 +1049,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       <BoardInvitationModal />
       <TestingRoleSwitcher
         variant="floating"
-        className="bottom-20 right-3 md:bottom-4 md:right-4"
+        className={
+          screenMode === 'phone' || screenMode === 'tablet-portrait'
+            ? 'bottom-[70px] right-3'
+            : 'bottom-4 right-4'
+        }
       />
     </div>
   );
