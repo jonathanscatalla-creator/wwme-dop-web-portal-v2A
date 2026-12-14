@@ -108,7 +108,7 @@ export default function LoginPage() {
 
   // Pre-warm post-login destinations so soft navigation completes instantly
   useEffect(() => {
-    router.prefetch('/choose-view');
+    router.prefetch('/');
     router.prefetch('/member-portal');
   }, [router]);
 

@@ -236,7 +236,7 @@ const FirebaseAuthContext = createContext<FirebaseAuthContextValue>({
   firebaseUser: null,
   portalUser: null,
   authReady: false,
-  defaultEntryMode: 'ask',
+  defaultEntryMode: 'portal',
   updateDefaultEntryMode: async () => {},
   dqMode: 'feast_365',
   dqJourneyDay: 1,
