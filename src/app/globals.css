@@ -1,0 +1,722 @@
+@import "tailwindcss";
+
+:root {
+  /* Official WWME Philippines Brand Manual Tokens (www.wwme.ph) */
+  --wwme-red: #CB333B;
+  --wwme-red-hover: #B02A31;
+  --wwme-yellow: #F0B323;
+  --wwme-yellow-hover: #D89E1A;
+  --wwme-gray: #53565A;
+  --wwme-teal: #00A3AD;
+  --wwme-cream: #FAF9F6;
+  --wwme-orange: #F68D2E;
+  --surface-page: #FAF9F6;
+  --surface-tint: #F4F3EF;
+  --surface-card: #FFFFFF;
+  --border-muted: rgba(83, 86, 90, 0.12);
+}
+
+@theme inline {
+  --color-background: var(--surface-page);
+  --color-foreground: var(--wwme-gray);
+  --color-wwme-red: var(--wwme-red);
+  --color-wwme-yellow: var(--wwme-yellow);
+  --color-wwme-gray: var(--wwme-gray);
+  --color-wwme-teal: var(--wwme-teal);
+  --color-wwme-cream: var(--wwme-cream);
+  --color-wwme-orange: var(--wwme-orange);
+  --font-sans: var(--font-montserrat), Arial, sans-serif;
+  --font-heading: var(--font-montserrat), Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html,
+body {
+  min-height: 100svh;
+  min-width: 0;
+  background-color: var(--surface-page);
+  color: var(--wwme-gray);
+  font-family: var(--font-montserrat), Arial, sans-serif;
+  font-weight: 300;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+  overflow-anchor: none;
+  touch-action: manipulation;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-heading {
+  font-family: var(--font-montserrat), Arial, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+/* Official WWME Brand Policy: top-level titles in lowercase Montserrat Medium */
+h1 {
+  text-transform: lowercase;
+  font-weight: 500;
+}
+
+.font-montserrat-medium {
+  font-family: var(--font-montserrat), Arial, sans-serif;
+  font-weight: 500;
+}
+
+.font-montserrat-light {
+  font-family: var(--font-montserrat), Arial, sans-serif;
+  font-weight: 300;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes spokeViewEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.spoke-view-enter {
+  animation: spokeViewEnter 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spoke-view-enter {
+    animation: none;
+  }
+}
+
+.safe-pt {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+.safe-pb {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.safe-pl {
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+}
+
+.safe-pr {
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+}
+
+.safe-px {
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+}
+
+/* ============================================================================
+   Self-Adjusting Screen & Form-Factor Typography Scaling
+   Strictly uses svh (never svh) to prevent mobile scroll jumps.
+   ============================================================================ */
+
+html {
+  --base-font-size: 16px;
+  --text-scale-boost: 0px;
+  font-size: calc(var(--base-font-size) + var(--text-scale-boost));
+}
+
+@media (pointer: coarse) and (max-width: 639px) {
+  html {
+    --base-font-size: 19px;
+  }
+}
+
+@media (pointer: coarse) and (min-width: 640px) and (max-width: 1500px) {
+  html {
+    --base-font-size: 21px;
+  }
+}
+
+html[data-device="desktop"] {
+  --base-font-size: 16px;
+}
+
+html[data-device="foldable-cover"] {
+  --base-font-size: 18px;
+}
+
+html[data-device="bar-phone"] {
+  --base-font-size: 19px;
+}
+
+html[data-device="bar-phone-landscape"] {
+  --base-font-size: 18px;
+}
+
+html[data-device="tablet"],
+html[data-screen-mode="tablet-landscape"] {
+  --base-font-size: 20px;
+}
+
+html[data-device="tablet"][data-orientation="portrait"],
+html[data-screen-mode="tablet-portrait"] {
+  --base-font-size: 21px;
+}
+
+html[data-device="foldable-unfolded"] {
+  --base-font-size: 22.5px;
+}
+
+@media (min-width: 900px) {
+  html[data-device="foldable-unfolded"] {
+    --base-font-size: 24px;
+  }
+}
+
+/* Senior-Friendly Text Size boost (A / A+ / A++) */
+html[data-text-scale="lg"] {
+  --text-scale-boost: 3px;
+}
+
+html[data-text-scale="xl"] {
+  --text-scale-boost: 6px;
+}
+
+/* ============================================================================
+   Universal Senior-Friendly Readability Across ALL Views & Pop-Ups
+   ============================================================================ */
+html[data-device="foldable-cover"] [class*="text-[9px]"],
+html[data-device="bar-phone"] [class*="text-[9px]"],
+html[data-device="bar-phone-landscape"] [class*="text-[9px]"],
+html[data-device="foldable-unfolded"] [class*="text-[9px]"],
+html[data-device="tablet"] [class*="text-[9px]"],
+html[data-text-scale="lg"] [class*="text-[9px]"],
+html[data-text-scale="xl"] [class*="text-[9px]"],
+html[data-device="foldable-cover"] [class*="text-[10px]"],
+html[data-device="bar-phone"] [class*="text-[10px]"],
+html[data-device="bar-phone-landscape"] [class*="text-[10px]"],
+html[data-device="foldable-unfolded"] [class*="text-[10px]"],
+html[data-device="tablet"] [class*="text-[10px]"],
+html[data-text-scale="lg"] [class*="text-[10px]"],
+html[data-text-scale="xl"] [class*="text-[10px]"] {
+  font-size: 0.84rem !important;
+  line-height: 1.4 !important;
+}
+
+html[data-device="foldable-cover"] [class*="text-[11px]"],
+html[data-device="bar-phone"] [class*="text-[11px]"],
+html[data-device="bar-phone-landscape"] [class*="text-[11px]"],
+html[data-device="foldable-unfolded"] [class*="text-[11px]"],
+html[data-device="tablet"] [class*="text-[11px]"],
+html[data-text-scale="lg"] [class*="text-[11px]"],
+html[data-text-scale="xl"] [class*="text-[11px]"] {
+  font-size: 0.9rem !important;
+  line-height: 1.45 !important;
+}
+
+html[data-device="foldable-cover"] .text-xs,
+html[data-device="bar-phone"] .text-xs,
+html[data-device="bar-phone-landscape"] .text-xs,
+html[data-device="foldable-unfolded"] .text-xs,
+html[data-device="tablet"] .text-xs,
+html[data-text-scale="lg"] .text-xs,
+html[data-text-scale="xl"] .text-xs {
+  font-size: 0.94rem !important;
+  line-height: 1.5 !important;
+}
+
+html[data-device="foldable-cover"] .text-sm,
+html[data-device="bar-phone"] .text-sm,
+html[data-device="bar-phone-landscape"] .text-sm,
+html[data-device="foldable-unfolded"] .text-sm,
+html[data-device="tablet"] .text-sm,
+html[data-text-scale="lg"] .text-sm,
+html[data-text-scale="xl"] .text-sm {
+  font-size: 1rem !important;
+  line-height: 1.55 !important;
+}
+
+/* ============================================================================
+   Full-Width Page Layouts on Phone & Tablet Portrait Modes
+   ============================================================================ */
+html[data-screen-mode="phone"] .app-desktop-sidebar,
+html[data-screen-mode="tablet-portrait"] .app-desktop-sidebar,
+html[data-device="foldable-cover"] .app-desktop-sidebar,
+html[data-device="bar-phone"] .app-desktop-sidebar,
+html[data-device="bar-phone-landscape"] .app-desktop-sidebar,
+html[data-device="foldable-unfolded"] .app-desktop-sidebar,
+html[data-device="tablet"][data-orientation="portrait"] .app-desktop-sidebar,
+html[data-screen-mode="phone"] .app-desktop-collapsed-logo,
+html[data-screen-mode="tablet-portrait"] .app-desktop-collapsed-logo,
+html[data-device="foldable-cover"] .app-desktop-collapsed-logo,
+html[data-device="bar-phone"] .app-desktop-collapsed-logo,
+html[data-device="bar-phone-landscape"] .app-desktop-collapsed-logo,
+html[data-device="foldable-unfolded"] .app-desktop-collapsed-logo,
+html[data-device="tablet"][data-orientation="portrait"] .app-desktop-collapsed-logo {
+  display: none !important;
+}
+
+html[data-screen-mode="phone"] .app-mobile-menu-btn,
+html[data-screen-mode="tablet-portrait"] .app-mobile-menu-btn,
+html[data-device="foldable-cover"] .app-mobile-menu-btn,
+html[data-device="bar-phone"] .app-mobile-menu-btn,
+html[data-device="bar-phone-landscape"] .app-mobile-menu-btn,
+html[data-device="foldable-unfolded"] .app-mobile-menu-btn,
+html[data-device="tablet"][data-orientation="portrait"] .app-mobile-menu-btn {
+  display: inline-flex !important;
+}
+
+html[data-screen-mode="phone"] .app-mobile-drawer,
+html[data-screen-mode="tablet-portrait"] .app-mobile-drawer,
+html[data-device="foldable-cover"] .app-mobile-drawer,
+html[data-device="bar-phone"] .app-mobile-drawer,
+html[data-device="bar-phone-landscape"] .app-mobile-drawer,
+html[data-device="foldable-unfolded"] .app-mobile-drawer,
+html[data-device="tablet"][data-orientation="portrait"] .app-mobile-drawer {
+  display: flex !important;
+}
+
+/* ============================================================================
+   Universal Full-Screen / Spacious Pop-Ups & Drawers (Strictly svh, never svh)
+   ============================================================================ */
+html[data-screen-mode="phone"] div.fixed.inset-0.flex.justify-center:not(.app-mobile-drawer),
+html[data-device="foldable-cover"] div.fixed.inset-0.flex.justify-center:not(.app-mobile-drawer),
+html[data-device="bar-phone"] div.fixed.inset-0.flex.justify-center:not(.app-mobile-drawer),
+html[data-device="bar-phone-landscape"] div.fixed.inset-0.flex.justify-center:not(.app-mobile-drawer),
+html[data-device="foldable-unfolded"] div.fixed.inset-0.flex.justify-center:not(.app-mobile-drawer) {
+  padding: 0.375rem !important;
+}
+
+html[data-screen-mode="phone"] div.fixed.inset-0.flex.justify-center:not(.app-mobile-drawer) > div:not(.fixed),
+html[data-device="foldable-cover"] div.fixed.inset-0.flex.justify-center:not(.app-mobile-drawer) > div:not(.fixed),
+html[data-device="bar-phone"] div.fixed.inset-0.flex.justify-center:not(.app-mobile-drawer) > div:not(.fixed),
+html[data-device="bar-phone-landscape"] div.fixed.inset-0.flex.justify-center:not(.app-mobile-drawer) > div:not(.fixed),
+html[data-device="foldable-unfolded"] div.fixed.inset-0.flex.justify-center:not(.app-mobile-drawer) > div:not(.fixed) {
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: calc(100svh - 0.75rem) !important;
+  border-radius: 1rem !important;
+}
+
+html[data-screen-mode="tablet-portrait"] div.fixed.inset-0.flex.justify-center:not(.app-mobile-drawer),
+html[data-device="tablet"][data-orientation="portrait"] div.fixed.inset-0.flex.justify-center:not(.app-mobile-drawer) {
+  padding: 0.75rem !important;
+}
+
+html[data-screen-mode="tablet-portrait"] div.fixed.inset-0.flex.justify-center:not(.app-mobile-drawer) > div:not(.fixed),
+html[data-device="tablet"][data-orientation="portrait"] div.fixed.inset-0.flex.justify-center:not(.app-mobile-drawer) > div:not(.fixed) {
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: calc(100svh - 1.5rem) !important;
+}
+
+/* Radix UI UniversalCardModal full-screen adaptation */
+html[data-screen-mode="phone"] [data-universal-modal="true"],
+html[data-device="foldable-cover"] [data-universal-modal="true"],
+html[data-device="bar-phone"] [data-universal-modal="true"],
+html[data-device="bar-phone-landscape"] [data-universal-modal="true"],
+html[data-device="foldable-unfolded"] [data-universal-modal="true"] {
+  width: calc(100vw - 0.75rem) !important;
+  max-width: calc(100vw - 0.75rem) !important;
+  max-height: calc(100svh - 0.75rem) !important;
+  border-radius: 1rem !important;
+}
+
+html[data-screen-mode="tablet-portrait"] [data-universal-modal="true"],
+html[data-device="tablet"][data-orientation="portrait"] [data-universal-modal="true"] {
+  width: calc(100vw - 1.5rem) !important;
+  max-width: calc(100vw - 1.5rem) !important;
+  max-height: calc(100svh - 1.5rem) !important;
+}
+
+/* Slide-over drawers */
+html[data-screen-mode="phone"] div.fixed.inset-0.flex.justify-end:not(.app-mobile-drawer),
+html[data-screen-mode="tablet-portrait"] div.fixed.inset-0.flex.justify-end:not(.app-mobile-drawer),
+html[data-device="foldable-cover"] div.fixed.inset-0.flex.justify-end:not(.app-mobile-drawer),
+html[data-device="bar-phone"] div.fixed.inset-0.flex.justify-end:not(.app-mobile-drawer),
+html[data-device="bar-phone-landscape"] div.fixed.inset-0.flex.justify-end:not(.app-mobile-drawer),
+html[data-device="foldable-unfolded"] div.fixed.inset-0.flex.justify-end:not(.app-mobile-drawer),
+html[data-device="tablet"][data-orientation="portrait"] div.fixed.inset-0.flex.justify-end:not(.app-mobile-drawer) {
+  padding: 0 !important;
+}
+
+html[data-screen-mode="phone"] div.fixed.inset-0.flex.justify-end:not(.app-mobile-drawer) > div:not(.fixed),
+html[data-screen-mode="tablet-portrait"] div.fixed.inset-0.flex.justify-end:not(.app-mobile-drawer) > div:not(.fixed),
+html[data-device="foldable-cover"] div.fixed.inset-0.flex.justify-end:not(.app-mobile-drawer) > div:not(.fixed),
+html[data-device="bar-phone"] div.fixed.inset-0.flex.justify-end:not(.app-mobile-drawer) > div:not(.fixed),
+html[data-device="bar-phone-landscape"] div.fixed.inset-0.flex.justify-end:not(.app-mobile-drawer) > div:not(.fixed),
+html[data-device="foldable-unfolded"] div.fixed.inset-0.flex.justify-end:not(.app-mobile-drawer) > div:not(.fixed),
+html[data-device="tablet"][data-orientation="portrait"] div.fixed.inset-0.flex.justify-end:not(.app-mobile-drawer) > div:not(.fixed) {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100svh !important;
+  max-height: 100svh !important;
+  border-radius: 0 !important;
+}
+
+/* Portrait Tablet & Unfolded Foldable Grid Optimization */
+html[data-screen-mode="tablet-portrait"] .fold-hinge-safe,
+html[data-device="tablet"][data-orientation="portrait"] .fold-hinge-safe,
+html[data-device="foldable-unfolded"][data-orientation="portrait"] .fold-hinge-safe,
+html[data-device="bar-phone"] .fold-hinge-safe,
+html[data-device="foldable-cover"] .fold-hinge-safe {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 1.25rem;
+}
+
+html[data-screen-mode="tablet-portrait"] .grid[class*="grid-cols-3"]:not([class*="grid-cols-7"]),
+html[data-screen-mode="tablet-portrait"] .grid[class*="grid-cols-4"]:not([class*="grid-cols-7"]),
+html[data-device="tablet"][data-orientation="portrait"] .grid[class*="grid-cols-3"]:not([class*="grid-cols-7"]),
+html[data-device="tablet"][data-orientation="portrait"] .grid[class*="grid-cols-4"]:not([class*="grid-cols-7"]),
+html[data-device="foldable-unfolded"] .grid[class*="grid-cols-3"]:not([class*="grid-cols-7"]),
+html[data-device="foldable-unfolded"] .grid[class*="grid-cols-4"]:not([class*="grid-cols-7"]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Comfortable >= 44x44px touch spacing & prevent iOS Safari auto-zoom on form controls */
+@media (pointer: coarse) and (max-width: 1400px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: max(1rem, 16px);
+  }
+}
+
+@media (horizontal-viewport-segments: 2) {
+  .fold-hinge-safe {
+    gap: max(1.5rem, env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
+  }
+}
+
+@media (vertical-viewport-segments: 2) {
+  .fold-vertical-safe {
+    gap: max(1.25rem, env(viewport-segment-top 0 1) - env(viewport-segment-bottom 0 0));
+  }
+}
+
+/* Subtle warm scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F5F5F3;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D1D5DB;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9CA3AF;
+}
+
+/* Pop-up close (×) buttons: >= 44×44px tap target pinned top-right */
+.fixed.inset-0:not(.app-mobile-drawer) button[aria-label^="Close" i],
+[role="dialog"]:not(.app-mobile-drawer) button[aria-label^="Close" i] {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  flex-shrink: 0;
+  margin-left: auto;
+  border-radius: 9999px;
+}
+
+.fixed.inset-0:not(.app-mobile-drawer) button[aria-label^="Close" i] > svg,
+[role="dialog"]:not(.app-mobile-drawer) button[aria-label^="Close" i] > svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+@media (max-width: 639px) {
+  div.fixed.inset-0.flex.justify-center:not(.app-mobile-drawer) {
+    padding: 0.5rem;
+  }
+  div.fixed.inset-0.flex.justify-center:not(.app-mobile-drawer) > div:not(.fixed) {
+    max-width: 95vw !important;
+    max-height: 90svh !important;
+  }
+}
+
+/* ============================================================================
+   4-Mode ScreenAdaptationProvider Rules:
+   1. Phone (data-screen-mode="phone")
+   2. Tablet Portrait (data-screen-mode="tablet-portrait")
+   3. Tablet Landscape (data-screen-mode="tablet-landscape")
+   4. Desktop (data-screen-mode="desktop")
+   ============================================================================ */
+
+/* Mode 1: Phone */
+html[data-screen-mode="phone"] .app-desktop-sidebar,
+html[data-screen-mode="phone"] .app-desktop-footer,
+html[data-screen-mode="phone"] .app-desktop-only-flex,
+html[data-screen-mode="phone"] .app-desktop-only-block,
+html[data-screen-mode="phone"] .app-desktop-only-grid,
+html[data-screen-mode="phone"] .app-adaptive-inline-card,
+html[data-view-mode="phone"] .app-desktop-sidebar,
+html[data-view-mode="phone"] .app-desktop-footer,
+html[data-view-mode="phone"] .app-desktop-only-flex,
+html[data-view-mode="phone"] .app-desktop-only-block,
+html[data-view-mode="phone"] .app-desktop-only-grid,
+html[data-view-mode="phone"] .app-adaptive-inline-card {
+  display: none !important;
+}
+
+html[data-screen-mode="phone"] .app-mobile-only-card,
+html[data-screen-mode="phone"] .app-mobile-only-group,
+html[data-screen-mode="phone"] .app-mobile-only-flex,
+html[data-screen-mode="phone"] .app-adaptive-widget-trigger,
+html[data-view-mode="phone"] .app-mobile-only-card,
+html[data-view-mode="phone"] .app-mobile-only-group,
+html[data-view-mode="phone"] .app-mobile-only-flex,
+html[data-view-mode="phone"] .app-adaptive-widget-trigger {
+  display: flex !important;
+}
+
+html[data-screen-mode="phone"] .app-mobile-menu-btn,
+html[data-view-mode="phone"] .app-mobile-menu-btn {
+  display: inline-flex !important;
+}
+
+html[data-screen-mode="phone"] .app-mobile-drawer,
+html[data-view-mode="phone"] .app-mobile-drawer {
+  display: flex !important;
+}
+
+html[data-screen-mode="phone"] .app-mobile-bottom-nav,
+html[data-view-mode="phone"] .app-mobile-bottom-nav {
+  display: block !important;
+}
+
+html[data-screen-mode="phone"] .app-phone-widget-card,
+html[data-view-mode="phone"] .app-phone-widget-card {
+  border-width: 2px !important;
+  border-color: rgba(240, 179, 35, 0.75) !important;
+}
+
+html[data-screen-mode="phone"] .app-workspace-canvas main,
+html[data-view-mode="phone"] .app-workspace-canvas main {
+  padding-bottom: 5.5rem !important;
+}
+
+html[data-screen-mode="phone"] .app-workspace-canvas main .grid:not([class*="grid-cols-7"]),
+html[data-view-mode="phone"] .app-workspace-canvas main .grid:not([class*="grid-cols-7"]) {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+html[data-screen-mode="phone"] .app-workspace-canvas main .grid:not([class*="grid-cols-7"]) > *,
+html[data-view-mode="phone"] .app-workspace-canvas main .grid:not([class*="grid-cols-7"]) > * {
+  grid-column: span 1 / span 1 !important;
+}
+
+/* Modes 2 & 3: Tablet (Portrait & Landscape shared widget triggers) */
+html[data-screen-mode="tablet-portrait"] .app-adaptive-inline-card,
+html[data-screen-mode="tablet-landscape"] .app-adaptive-inline-card,
+html[data-view-mode="tablet"] .app-adaptive-inline-card {
+  display: none !important;
+}
+
+html[data-screen-mode="tablet-portrait"] .app-adaptive-widget-trigger,
+html[data-screen-mode="tablet-landscape"] .app-adaptive-widget-trigger,
+html[data-view-mode="tablet"] .app-adaptive-widget-trigger {
+  display: flex !important;
+}
+
+/* Mode 2: Tablet Portrait */
+html[data-screen-mode="tablet-portrait"] .app-desktop-sidebar,
+html[data-view-mode="tablet"][data-orientation="portrait"] .app-desktop-sidebar {
+  display: none !important;
+}
+
+html[data-screen-mode="tablet-portrait"] .app-mobile-menu-btn,
+html[data-view-mode="tablet"][data-orientation="portrait"] .app-mobile-menu-btn {
+  display: inline-flex !important;
+}
+
+html[data-screen-mode="tablet-portrait"] .app-mobile-drawer,
+html[data-view-mode="tablet"][data-orientation="portrait"] .app-mobile-drawer {
+  display: flex !important;
+}
+
+html[data-screen-mode="tablet-portrait"] .app-mobile-bottom-nav,
+html[data-view-mode="tablet"][data-orientation="portrait"] .app-mobile-bottom-nav,
+html[data-device="tablet"][data-orientation="portrait"] .app-mobile-bottom-nav {
+  display: block !important;
+}
+
+html[data-screen-mode="tablet-portrait"] .app-workspace-canvas main,
+html[data-view-mode="tablet"][data-orientation="portrait"] .app-workspace-canvas main,
+html[data-device="tablet"][data-orientation="portrait"] .app-workspace-canvas main {
+  padding-bottom: 5.5rem !important;
+}
+
+/* Mode 3: Tablet Landscape */
+html[data-screen-mode="tablet-landscape"] .app-desktop-sidebar,
+html[data-view-mode="tablet"][data-orientation="landscape"] .app-desktop-sidebar {
+  display: flex !important;
+}
+
+html[data-screen-mode="tablet-landscape"] .app-mobile-menu-btn,
+html[data-screen-mode="tablet-landscape"] .app-mobile-bottom-nav,
+html[data-view-mode="tablet"][data-orientation="landscape"] .app-mobile-menu-btn,
+html[data-view-mode="tablet"][data-orientation="landscape"] .app-mobile-bottom-nav {
+  display: none !important;
+}
+
+@media (min-width: 640px) {
+  html[data-view-mode="tablet"] .app-mobile-only-card,
+  html[data-view-mode="tablet"] .app-mobile-only-group,
+  html[data-view-mode="tablet"] .app-mobile-only-flex {
+    display: none !important;
+  }
+
+  html[data-view-mode="tablet"] .app-desktop-only-flex {
+    display: flex !important;
+  }
+
+  html[data-view-mode="tablet"] .app-desktop-only-block {
+    display: block !important;
+  }
+
+  html[data-view-mode="tablet"] .app-desktop-only-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Pillar 1 & Unified 3-Tier Member Portal 4-Mode Responsive Grids */
+html[data-screen-mode="tablet-landscape"] .p1-hero-grid,
+html[data-view-mode="tablet"][data-orientation="landscape"] .p1-hero-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr) !important;
+  gap: 1rem !important;
+  align-items: start !important;
+}
+
+html[data-screen-mode="tablet-landscape"] .p1-hero-grid > *,
+html[data-view-mode="tablet"][data-orientation="landscape"] .p1-hero-grid > * {
+  grid-column: span 1 / span 1 !important;
+}
+
+html[data-screen-mode="tablet-portrait"] .p1-below-grid,
+html[data-screen-mode="tablet-landscape"] .p1-below-grid,
+html[data-view-mode="tablet"] .p1-below-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 1rem !important;
+}
+
+html[data-screen-mode="phone"] .p1-below-grid,
+html[data-screen-mode="phone"] .member-below-grid,
+html[data-view-mode="phone"] .p1-below-grid,
+html[data-view-mode="phone"] .member-below-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0.625rem !important;
+}
+
+html[data-screen-mode="phone"] .member-hero-grid,
+html[data-view-mode="phone"] .member-hero-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0.625rem !important;
+}
+
+html[data-screen-mode="tablet-portrait"] .member-hero-grid,
+html[data-view-mode="tablet"][data-orientation="portrait"] .member-hero-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0.875rem !important;
+}
+
+html[data-screen-mode="tablet-landscape"] .member-hero-grid,
+html[data-view-mode="tablet"][data-orientation="landscape"] .member-hero-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr) !important;
+  gap: 1rem !important;
+  align-items: stretch !important;
+}
+
+html[data-screen-mode="tablet-landscape"] .member-hero-grid > *,
+html[data-view-mode="tablet"][data-orientation="landscape"] .member-hero-grid > * {
+  grid-column: span 1 / span 1 !important;
+}
+
+html[data-screen-mode="tablet-portrait"] .member-below-grid,
+html[data-screen-mode="tablet-landscape"] .member-below-grid,
+html[data-view-mode="tablet"] .member-below-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 1rem !important;
+}
+
+/* Mode 4: Desktop */
+html[data-screen-mode="desktop"],
+html[data-view-mode="desktop"] {
+  --base-font-size: 16px;
+}
+
+html[data-screen-mode="desktop"] .member-hero-grid,
+html[data-view-mode="desktop"] .member-hero-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 1.5rem !important;
+  align-items: start !important;
+}
+
+html[data-screen-mode="desktop"] .member-below-grid,
+html[data-view-mode="desktop"] .member-below-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 1.25rem !important;
+}
+
+html[data-screen-mode="desktop"] .app-adaptive-widget-trigger,
+html[data-view-mode="desktop"] .app-adaptive-widget-trigger {
+  display: none !important;
+}
+
+html[data-screen-mode="desktop"] .app-adaptive-inline-card,
+html[data-view-mode="desktop"] .app-adaptive-inline-card {
+  display: block !important;
+}
+
+html[data-screen-mode="desktop"] .app-adaptive-inline-card.app-adaptive-inline-flex,
+html[data-view-mode="desktop"] .app-adaptive-inline-card.app-adaptive-inline-flex {
+  display: flex !important;
+}
+
+@media (min-width: 768px) {
+  html[data-screen-mode="desktop"] .app-desktop-sidebar,
+  html[data-view-mode="desktop"] .app-desktop-sidebar {
+    display: flex !important;
+  }
+
+  html[data-screen-mode="desktop"] .app-mobile-bottom-nav,
+  html[data-view-mode="desktop"] .app-mobile-bottom-nav {
+    display: none !important;
+  }
+}
