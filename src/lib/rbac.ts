@@ -146,7 +146,7 @@ export const DEMO_BOARD_PROFILES: BoardProfile[] = [
     coupleNickname: 'Jonathan❤️Eden',
     role: 'zet_couple',
     phone: '',
-    email: 'jonathan.s.catalla@gmail.com',
+    email: 'jonathanedenwwmedop@gmail.com',
     homeParish: 'Diocese of Parañaque',
   },
   {

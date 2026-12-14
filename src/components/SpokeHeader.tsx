@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useCommunioStore } from '@/store/useCommunioStore';
 import { ROLE_METADATA } from '@/lib/rbac';
-import { BYPASS_AUTH_FOR_TESTING } from '@/lib/testing-auth';
+import { BYPASS_AUTH_FOR_TESTING, isZetSuperAdminRole } from '@/lib/testing-auth';
 import { cn } from '@/lib/utils';
 import type { BoardNotificationRoleKey } from '@/types/communio';
 import type {
@@ -132,13 +132,16 @@ export function SpokeHeader({
   const pathname = usePathname();
 
   const activeRole = useCommunioStore((s) => s.activeRole);
+  const authenticatedRole = useCommunioStore((s) => s.authenticatedRole);
   const portalNotifications = useCommunioStore((s) => s.portalNotifications);
   const communityProfiles = useCommunioStore((s) => s.communityProfiles);
   const claimedProfileId = useCommunioStore((s) => s.claimedProfileId);
   const testingProfileOverride = useCommunioStore((s) => s.testingProfileOverride);
 
+  const canUseTestingOverride =
+    BYPASS_AUTH_FOR_TESTING || isZetSuperAdminRole(authenticatedRole);
   const currentProfile =
-    (BYPASS_AUTH_FOR_TESTING ? testingProfileOverride : null) ??
+    (canUseTestingOverride ? testingProfileOverride : null) ??
     communityProfiles.find((p) => p.id === claimedProfileId);
   const isClergyOrReligious =
     activeRole === 'zet_priest' ||

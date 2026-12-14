@@ -7,6 +7,7 @@ import type { CommunityProfile } from '@/types/communio';
 import {
   BYPASS_AUTH_FOR_TESTING,
   buildTestingProfileForPreset,
+  isZetSuperAdminRole,
 } from '@/lib/testing-auth';
 import {
   firebaseAuth,
@@ -57,20 +58,56 @@ export const useCommunioStore = create<CommunioState>()(
     }),
     {
       name: 'wwme-ph-portal-v2',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => safePortalStorage),
+      migrate: (persistedState, version) => {
+        const persisted = (persistedState as Partial<CommunioState> | undefined) ?? {};
+        if (version < 3) {
+          // Clear any auth state saved during the testing-bypass phase so mandatory login applies
+          return {
+            ...persisted,
+            isAuthenticated: false,
+            authEmail: '',
+            authenticatedRole: 'encountered_member',
+            activeRole: 'encountered_member',
+            claimedProfileId: null,
+            testingRolePresetId: 'zet_couple',
+            testingProfileOverride: null,
+          };
+        }
+        return persisted;
+      },
       partialize: (state) => {
+        // Never persist client-side auth flags or role elevations in localStorage;
+        // real sessions are restored on reload strictly from Firebase Auth or the
+        // server-signed HttpOnly session cookie (/api/auth/session).
+        const transientAuthKeys = new Set([
+          'activeModal',
+          'isAuthenticated',
+          'authEmail',
+          'authenticatedRole',
+          'activeRole',
+          'claimedProfileId',
+          'testingRolePresetId',
+          'testingProfileOverride',
+        ]);
+
         // When signed into Firebase Auth (Single Source of Truth), strip confidential
         // financial, safeguarding, and private PII records from browser localStorage (RA 10173).
         const hasLiveFirebaseUser = Boolean(firebaseAuth.currentUser?.emailVerified);
         if (!hasLiveFirebaseUser) {
-          const { activeModal: _transientModal, ...rest } = state;
-          void _transientModal;
-          return rest as unknown as CommunioState;
+          const safeLocal: Record<string, unknown> = {};
+          for (const [k, v] of Object.entries(state)) {
+            if (typeof v === 'function') continue;
+            if (transientAuthKeys.has(k)) continue;
+            safeLocal[k] = v;
+          }
+          return safeLocal as unknown as CommunioState;
         }
 
         const safeState: Record<string, unknown> = {};
         const excludedInCloud = new Set([
+          ...transientAuthKeys,
           'registeredAccounts',
           'ledgerEntries',
           'monthlyReconciliations',
@@ -95,7 +132,6 @@ export const useCommunioStore = create<CommunioState>()(
           'portalNotifications',
           'prayerCoupleOffers',
           'weekendGifts',
-          'activeModal',
         ]);
         for (const [k, v] of Object.entries(state)) {
           if (typeof v === 'function') continue;
@@ -230,18 +266,27 @@ export const useCommunioStore = create<CommunioState>()(
 
         const resolvedTestingPresetId =
           persisted.testingRolePresetId ?? currentState.testingRolePresetId;
+        const canRestoreTestingOverride =
+          BYPASS_AUTH_FOR_TESTING ||
+          (currentState.isAuthenticated &&
+            isZetSuperAdminRole(currentState.authenticatedRole));
         const resolvedTestingProfile = BYPASS_AUTH_FOR_TESTING
           ? persisted.testingProfileOverride ??
             buildTestingProfileForPreset(resolvedTestingPresetId, mergedProfiles)
-          : null;
+          : canRestoreTestingOverride
+            ? currentState.testingProfileOverride
+            : null;
 
         return {
           ...currentState,
           ...persisted,
           activeModal: null,
-          isAuthenticated: BYPASS_AUTH_FOR_TESTING
-            ? true
-            : (persisted.isAuthenticated ?? currentState.isAuthenticated),
+          // Always preserve live in-memory auth state rather than trusting persisted storage
+          isAuthenticated: BYPASS_AUTH_FOR_TESTING ? true : currentState.isAuthenticated,
+          authEmail: BYPASS_AUTH_FOR_TESTING ? currentState.authEmail : currentState.authEmail,
+          authenticatedRole: currentState.authenticatedRole,
+          activeRole: currentState.activeRole,
+          claimedProfileId: currentState.claimedProfileId,
           testingRolePresetId: resolvedTestingPresetId,
           testingProfileOverride: resolvedTestingProfile,
           deletedWeekendIds: Array.from(deletedW),

@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronUp, FlaskConical, X } from 'lucide-react';
+import { Check, ChevronUp, FlaskConical, RotateCcw, X } from 'lucide-react';
 import { useCommunioStore } from '@/store/useCommunioStore';
 import {
   BYPASS_AUTH_FOR_TESTING,
   getTestingRolePreset,
+  isZetSuperAdminRole,
   TESTING_ROLE_PRESETS,
   type TestingRoleGroup,
   type TestingRolePresetId,
@@ -28,17 +29,23 @@ interface TestingRoleSwitcherProps {
 }
 
 /**
- * Interactive Testing Role Switcher (rendered ONLY while BYPASS_AUTH_FOR_TESTING is enabled).
- * Lets reviewers switch immediately across all 13 ZET, Pillar, Presenting Team (Couple & Priest),
- * and Encountered Couple (Tier B & Tier C) roles across Desktop, Tablet, and Phone Portrait.
+ * Interactive Testing Role Switcher — strictly available ONLY to authenticated ZET Super Admins
+ * (`zet_couple` / `zet_priest`) so ZET can preview all 13 Pillar, Presenting Team, and Member views
+ * without giving non-ZET users access to role switching.
  */
 export function TestingRoleSwitcher({
   variant = 'inline',
   onRoleSelected,
   className,
 }: TestingRoleSwitcherProps) {
+  const isAuthenticated = useCommunioStore((s) => s.isAuthenticated);
+  const authenticatedRole = useCommunioStore((s) => s.authenticatedRole);
+  const activeRole = useCommunioStore((s) => s.activeRole);
   const testingRolePresetId = useCommunioStore((s) => s.testingRolePresetId);
   const selectTestingRolePreset = useCommunioStore((s) => s.selectTestingRolePreset);
+  const resetActiveRoleToAuthenticated = useCommunioStore(
+    (s) => s.resetActiveRoleToAuthenticated
+  );
 
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -61,9 +68,14 @@ export function TestingRoleSwitcher({
     };
   }, [open, variant]);
 
-  if (!BYPASS_AUTH_FOR_TESTING) return null;
+  const canUseTestRole =
+    BYPASS_AUTH_FOR_TESTING ||
+    (isAuthenticated && isZetSuperAdminRole(authenticatedRole));
+
+  if (!canUseTestRole) return null;
 
   const activePreset = getTestingRolePreset(testingRolePresetId);
+  const isPreviewingOtherRole = activeRole !== authenticatedRole;
 
   const handleSelect = (presetId: TestingRolePresetId) => {
     selectTestingRolePreset(presetId);
@@ -71,15 +83,33 @@ export function TestingRoleSwitcher({
     onRoleSelected?.();
   };
 
+  const handleResetToZet = () => {
+    resetActiveRoleToAuthenticated();
+    setOpen(false);
+    onRoleSelected?.();
+  };
+
   if (variant === 'inline') {
     return (
-      <div className={cn('space-y-1', className)}>
-        <label className="flex items-center gap-1.5 text-[11px] font-medium text-[#CB333B]">
-          <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>Test Role</span>
-        </label>
+      <div className={cn('space-y-1.5', className)}>
+        <div className="flex items-center justify-between gap-2">
+          <label className="flex items-center gap-1.5 text-[11px] font-medium text-[#CB333B]">
+            <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Test Role (ZET Only)</span>
+          </label>
+          {isPreviewingOtherRole && (
+            <button
+              type="button"
+              onClick={handleResetToZet}
+              className="inline-flex cursor-pointer items-center gap-1 text-[10px] font-semibold text-[#007a82] hover:text-[#CB333B] hover:underline"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              Reset
+            </button>
+          )}
+        </div>
         <select
-          aria-label="Test Role"
+          aria-label="Test Role (ZET Only)"
           value={activePreset.id}
           onChange={(e) => handleSelect(e.target.value as TestingRolePresetId)}
           className="min-h-[44px] w-full truncate cursor-pointer rounded-xl border border-[#CB333B]/35 bg-[#FFF9F6] px-2.5 text-xs font-medium text-[#53565A] transition-colors hover:border-[#CB333B] hover:bg-white focus:border-[#CB333B] focus:outline-none"
@@ -120,18 +150,30 @@ export function TestingRoleSwitcher({
                   Test Role
                 </p>
                 <p className="truncate text-[10px] font-normal text-[#53565A]/70">
-                  Auth bypassed · Instant role &amp; RBAC preview
+                  ZET Super Admin · Role &amp; RBAC preview
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close Test Role menu"
-              className="inline-flex min-h-[36px] min-w-[36px] shrink-0 cursor-pointer items-center justify-center rounded-full text-[#53565A] hover:bg-gray-200/60 hover:text-[#CB333B]"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-1">
+              {isPreviewingOtherRole && (
+                <button
+                  type="button"
+                  onClick={handleResetToZet}
+                  className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-lg border border-[#00A3AD]/35 bg-[#00A3AD]/10 px-2 text-[10px] font-semibold text-[#007a82] hover:bg-[#00A3AD]/20"
+                >
+                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                  ZET
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close Test Role menu"
+                className="inline-flex min-h-[36px] min-w-[36px] shrink-0 cursor-pointer items-center justify-center rounded-full text-[#53565A] hover:bg-gray-200/60 hover:text-[#CB333B]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
           <div className="flex-1 overflow-y-auto p-2 space-y-2.5">

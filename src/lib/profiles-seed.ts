@@ -48,7 +48,7 @@ export const MASTER_ZET_PROFILE: CommunityProfile = {
   displayName: 'Jonathan❤️Eden',
   husbandFirstName: 'Jonathan',
   husbandNickname: 'Jonathan',
-  husbandEmail: '',
+  husbandEmail: 'jonathanedenwwmedop@gmail.com',
   wifeFirstName: 'Eden',
   wifeNickname: 'Eden',
   homeParish: 'Diocese of Parañaque',

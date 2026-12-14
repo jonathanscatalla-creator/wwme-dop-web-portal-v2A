@@ -3,17 +3,20 @@ import type { CommunityProfile, UserRole } from '@/types/communio';
 /**
  * Testing-Phase Auth Bypass Feature Flag
  *
- * Defaults to `true` during the active V2 testing phase so every route and modal
- * (`/`, `/member-portal`, `/team-portal`, `/dialogue`, `/weekends/*`, `/teams/*`,
- * `/community`, `/structure`, `/zet/*`, `/audit-log`) can be tested immediately
- * without mandatory Firebase Auth sign-in redirects.
- *
- * Before production launch, set `NEXT_PUBLIC_BYPASS_AUTH_FOR_TESTING=false` in
- * environment variables (or flip the fallback below to `false`) to re-enable
- * mandatory Firebase Auth route guards in one place.
+ * Defaults to `false` so mandatory authentication (Firebase Auth + server-verified
+ * Master ZET login) is enforced on all portal routes. Only set
+ * `NEXT_PUBLIC_BYPASS_AUTH_FOR_TESTING=true` explicitly in local dev if needed.
  */
 export const BYPASS_AUTH_FOR_TESTING: boolean =
-  process.env.NEXT_PUBLIC_BYPASS_AUTH_FOR_TESTING !== 'false';
+  process.env.NEXT_PUBLIC_BYPASS_AUTH_FOR_TESTING === 'true';
+
+/**
+ * Returns true if the authenticated role holds ZET Super Admin privileges
+ * (the only role permitted to access the Test Role switcher).
+ */
+export function isZetSuperAdminRole(role?: UserRole | null): boolean {
+  return role === 'zet_couple' || role === 'zet_priest';
+}
 
 export type TestingRolePresetId =
   | 'zet_couple'
@@ -59,7 +62,7 @@ export const TESTING_ROLE_PRESETS: readonly TestingRolePreset[] = [
     role: 'zet_couple',
     vocation: 'couple',
     hasWrittenTalks: true,
-    email: 'jonathan.s.catalla@gmail.com',
+    email: 'jonathanedenwwmedop@gmail.com',
     profileId: 'cp-master-zet',
   },
   {
@@ -248,7 +251,7 @@ export function buildTestingProfileForPreset(
       husbandFirstName: 'Jonathan',
       husbandLastName: 'Catalla',
       husbandNickname: 'Jonathan',
-      husbandEmail: 'jonathan.s.catalla@gmail.com',
+      husbandEmail: 'jonathanedenwwmedop@gmail.com',
       wifeFirstName: 'Eden',
       wifeLastName: 'Catalla',
       wifeNickname: 'Eden',

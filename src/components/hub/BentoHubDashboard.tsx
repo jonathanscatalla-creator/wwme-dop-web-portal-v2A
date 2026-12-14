@@ -61,7 +61,7 @@ import {
   buildHydratedVigilGrid,
   filterWeekendGiftsForRole,
 } from '@/lib/sustain-weekend-sync';
-import { BYPASS_AUTH_FOR_TESTING } from '@/lib/testing-auth';
+import { BYPASS_AUTH_FOR_TESTING, isZetSuperAdminRole } from '@/lib/testing-auth';
 import {
   formatPHP,
   formatProfileDirectoryName,
@@ -106,6 +106,7 @@ export function BentoHubDashboard() {
   const isDesktopMode = screenMode === 'desktop';
 
   const activeRole = useCommunioStore((s) => s.activeRole);
+  const authenticatedRole = useCommunioStore((s) => s.authenticatedRole);
   const weekends = useCommunioStore((s) => s.weekends);
   const communityProfiles = useCommunioStore((s) => s.communityProfiles);
   const claimedProfileId = useCommunioStore((s) => s.claimedProfileId);
@@ -144,7 +145,9 @@ export function BentoHubDashboard() {
 
   // Resolve active user profile
   const myProfile = useMemo(() => {
-    if (BYPASS_AUTH_FOR_TESTING && testingProfileOverride) {
+    const canUseTestingOverride =
+      BYPASS_AUTH_FOR_TESTING || isZetSuperAdminRole(authenticatedRole);
+    if (canUseTestingOverride && testingProfileOverride) {
       return testingProfileOverride;
     }
     if (claimedProfileId) {
@@ -167,7 +170,7 @@ export function BentoHubDashboard() {
       if (priest) return priest;
     }
     return communityProfiles[0] ?? null;
-  }, [testingProfileOverride, claimedProfileId, communityProfiles, firebaseUser, activeRole]);
+  }, [authenticatedRole, testingProfileOverride, claimedProfileId, communityProfiles, firebaseUser, activeRole]);
 
   const isClergyOrReligious =
     activeRole === 'zet_priest' ||

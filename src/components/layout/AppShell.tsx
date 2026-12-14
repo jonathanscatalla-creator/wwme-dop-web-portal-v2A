@@ -40,7 +40,7 @@ import {
 } from 'lucide-react';
 import { cn, formatProfileDirectoryName } from '@/lib/utils';
 import { formatCoupleName, getMemberAvatarInitials } from '@/lib/formatters';
-import { BYPASS_AUTH_FOR_TESTING } from '@/lib/testing-auth';
+import { BYPASS_AUTH_FOR_TESTING, isZetSuperAdminRole } from '@/lib/testing-auth';
 import { useCommunioStore } from '@/store/useCommunioStore';
 import { usePrivacyModal } from '@/hooks/usePrivacyModal';
 import { ROLE_METADATA } from '@/lib/rbac';
@@ -179,6 +179,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   const activeRole = useCommunioStore((s) => s.activeRole);
+  const authenticatedRole = useCommunioStore((s) => s.authenticatedRole);
   const activeDialect = useCommunioStore((s) => s.activeDialect);
   const setActiveDialect = useCommunioStore((s) => s.setActiveDialect);
   const isAuthenticated = useCommunioStore((s) => s.isAuthenticated);
@@ -239,8 +240,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   }, [authReady, effectivelyAuthenticated, hasHydrated, isPublicAuthRoute, pathname, router]);
 
+  const canUseTestingOverride =
+    BYPASS_AUTH_FOR_TESTING ||
+    (effectivelyAuthenticated && isZetSuperAdminRole(authenticatedRole));
   const currentClaimedProfile =
-    (BYPASS_AUTH_FOR_TESTING ? testingProfileOverride : null) ??
+    (canUseTestingOverride ? testingProfileOverride : null) ??
     communityProfiles.find((p) => p.id === claimedProfileId) ??
     communityProfiles[0] ??
     null;

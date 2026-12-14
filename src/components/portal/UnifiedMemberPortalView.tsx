@@ -31,7 +31,7 @@ import {
 } from '@/lib/member-portal-tier';
 import { buildHydratedVigilGrid } from '@/lib/sustain-weekend-sync';
 import { ROLE_METADATA } from '@/lib/rbac';
-import { BYPASS_AUTH_FOR_TESTING } from '@/lib/testing-auth';
+import { BYPASS_AUTH_FOR_TESTING, isZetSuperAdminRole } from '@/lib/testing-auth';
 import {
   cn,
   formatWeekendName,
@@ -64,6 +64,7 @@ export function UnifiedMemberPortalView({ forcedTier }: UnifiedMemberPortalViewP
   const isLandscapeThreePanel = screenMode === 'desktop' || isTabletLandscape;
 
   const activeRole = useCommunioStore((s) => s.activeRole);
+  const authenticatedRole = useCommunioStore((s) => s.authenticatedRole);
   const claimedProfileId = useCommunioStore((s) => s.claimedProfileId);
   const testingProfileOverride = useCommunioStore((s) => s.testingProfileOverride);
   const communityProfiles = useCommunioStore((s) => s.communityProfiles);
@@ -83,7 +84,9 @@ export function UnifiedMemberPortalView({ forcedTier }: UnifiedMemberPortalViewP
   const [calendarInitialEventId, setCalendarInitialEventId] = useState<string | null>(null);
 
   const myProfile = useMemo(() => {
-    if (BYPASS_AUTH_FOR_TESTING && testingProfileOverride) {
+    const canUseTestingOverride =
+      BYPASS_AUTH_FOR_TESTING || isZetSuperAdminRole(authenticatedRole);
+    if (canUseTestingOverride && testingProfileOverride) {
       return testingProfileOverride;
     }
     if (claimedProfileId) {
@@ -91,7 +94,7 @@ export function UnifiedMemberPortalView({ forcedTier }: UnifiedMemberPortalViewP
       if (claimed) return claimed;
     }
     return communityProfiles[0] ?? null;
-  }, [communityProfiles, claimedProfileId, testingProfileOverride]);
+  }, [authenticatedRole, communityProfiles, claimedProfileId, testingProfileOverride]);
 
   const mergedWeekends = useMemo<WeekendBatch[]>(() => {
     const map = new Map<string, WeekendBatch>();

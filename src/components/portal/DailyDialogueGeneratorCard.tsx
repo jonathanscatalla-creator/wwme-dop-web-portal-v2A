@@ -54,7 +54,7 @@ import {
   getManilaTodayDateKey,
   resolveLiturgicalDialogueDay,
 } from '@/lib/liturgicalCalendar';
-import { BYPASS_AUTH_FOR_TESTING } from '@/lib/testing-auth';
+import { BYPASS_AUTH_FOR_TESTING, isZetSuperAdminRole } from '@/lib/testing-auth';
 import { formatCoupleFirstNames } from '@/lib/formatters';
 import type { DqMode } from '@/lib/entry-mode';
 import type { CommunityProfile, SupportedDialect } from '@/types/communio';
@@ -97,6 +97,7 @@ export function DailyDialogueGeneratorCard({
   const activeDialect = useCommunioStore((s) => s.activeDialect);
   const setActiveDialect = useCommunioStore((s) => s.setActiveDialect);
   const activeRole = useCommunioStore((s) => s.activeRole);
+  const authenticatedRole = useCommunioStore((s) => s.authenticatedRole);
   const testingRolePresetId = useCommunioStore((s) => s.testingRolePresetId);
   const testingProfileOverride = useCommunioStore((s) => s.testingProfileOverride);
   const claimedProfileId = useCommunioStore((s) => s.claimedProfileId);
@@ -109,12 +110,14 @@ export function DailyDialogueGeneratorCard({
   // Resolve active user profile from prop, active Testing Role preset, or claimed profile
   const resolvedProfile = useMemo<CommunityProfile | null>(() => {
     if (myProfile) return myProfile;
-    if (BYPASS_AUTH_FOR_TESTING && testingProfileOverride) return testingProfileOverride;
+    const canUseTestingOverride =
+      BYPASS_AUTH_FOR_TESTING || isZetSuperAdminRole(authenticatedRole);
+    if (canUseTestingOverride && testingProfileOverride) return testingProfileOverride;
     if (claimedProfileId) {
       return communityProfiles.find((p) => p.id === claimedProfileId) ?? null;
     }
     return null;
-  }, [myProfile, testingProfileOverride, claimedProfileId, communityProfiles]);
+  }, [authenticatedRole, myProfile, testingProfileOverride, claimedProfileId, communityProfiles]);
 
   // Automatic vocation detection from active user profile & Testing Role Switcher (no manual toggle)
   const vocation: DialogueVocation = useMemo(

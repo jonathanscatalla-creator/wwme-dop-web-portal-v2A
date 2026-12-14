@@ -7,7 +7,7 @@ import { useCommunioStore } from '@/store/useCommunioStore';
 import { useFirebaseAuth } from '@/components/providers/FirebaseProvider';
 import { getPortalHomeRoute } from '@/lib/entry-mode';
 import { detectDefaultDialogueVocation } from '@/lib/dialogue-questions';
-import { BYPASS_AUTH_FOR_TESTING } from '@/lib/testing-auth';
+import { BYPASS_AUTH_FOR_TESTING, isZetSuperAdminRole } from '@/lib/testing-auth';
 import { formatCoupleName } from '@/lib/formatters';
 
 /**
@@ -18,14 +18,17 @@ import { formatCoupleName } from '@/lib/formatters';
  */
 export default function StandaloneDialoguePage() {
   const activeRole = useCommunioStore((s) => s.activeRole);
+  const authenticatedRole = useCommunioStore((s) => s.authenticatedRole);
   const communityProfiles = useCommunioStore((s) => s.communityProfiles);
   const claimedProfileId = useCommunioStore((s) => s.claimedProfileId);
   const testingProfileOverride = useCommunioStore((s) => s.testingProfileOverride);
   const testingRolePresetId = useCommunioStore((s) => s.testingRolePresetId);
   const { portalUser } = useFirebaseAuth();
 
+  const canUseTestingOverride =
+    BYPASS_AUTH_FOR_TESTING || isZetSuperAdminRole(authenticatedRole);
   const myProfile =
-    (BYPASS_AUTH_FOR_TESTING && testingProfileOverride) ||
+    (canUseTestingOverride && testingProfileOverride) ||
     communityProfiles.find((p) => p.id === claimedProfileId) ||
     null;
   const vocation = detectDefaultDialogueVocation(myProfile, activeRole, testingRolePresetId);
