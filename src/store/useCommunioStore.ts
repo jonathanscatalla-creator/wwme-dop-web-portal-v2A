@@ -39,12 +39,12 @@ export type {
  */
 export const useCommunioStore = create<CommunioState>()(
   persist(
-    (...a) => ({
-      ...createAuthSlice(...a),
-      ...createWeekendSlice(...a),
-      ...createTeamsSlice(...a),
-      ...createCommunitySlice(...a),
-      ...createStructureSlice(...a),
+    (set, get, api) => ({
+      ...createAuthSlice(set, get, api),
+      ...createWeekendSlice(set, get, api),
+      ...createTeamsSlice(set, get, api),
+      ...createCommunitySlice(set, get, api),
+      ...createStructureSlice(set, get, api),
     }),
     {
       name: 'wwme-ph-portal-v2',

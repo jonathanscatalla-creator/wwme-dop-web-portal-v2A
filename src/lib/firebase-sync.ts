@@ -30,6 +30,7 @@ import type {
   CommunityEvent,
   CommunityProfile,
   EventRsvp,
+  FinanceProofPurgeStamp,
   LoveCircle,
   PrayerVigilSlot,
   SafeguardingIncident,
@@ -898,10 +899,12 @@ export async function syncFinancialReportToFirestore(
   );
   const netCashPosition = totalCashCollections + totalCheckCollections - totalExpenses;
 
-  const purgedExpenseStamps = Object.values(report.expenseReceiptsPurged ?? {}).filter(Boolean);
+  const purgedExpenseStamps = Object.values(report.expenseReceiptsPurged ?? {}).filter(
+    (s): s is FinanceProofPurgeStamp => Boolean(s)
+  );
   const purgedCheckStamps = (report.checks ?? [])
     .map((c) => c.proofPurged)
-    .filter(Boolean);
+    .filter((s): s is FinanceProofPurgeStamp => Boolean(s));
   const latestPurgeStamp =
     purgedExpenseStamps[purgedExpenseStamps.length - 1] ??
     purgedCheckStamps[purgedCheckStamps.length - 1];

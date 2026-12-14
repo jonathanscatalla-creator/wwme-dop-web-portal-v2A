@@ -224,7 +224,7 @@ export function MemberEncouragementWidget({
         roomNumber: reg.roomAssignment || 'TBD',
         regFeeStatus: 'pending',
         amountPaid: 0,
-        palancaReceived: reg.palancaReady,
+        palancaReceived: Boolean(reg.palancaReady),
         pipelineStage: reg.status === 'confirmed' ? 'confirmed' : 'inquired',
         sponsorCouple: reg.prayerCoupleName || 'WWME DOP Community',
         loveLetterCount: 0,
@@ -1144,8 +1144,8 @@ export function MemberEncouragementWidget({
       if (
         m.key === 'deeper' &&
         (Boolean(matchedFirestorePreTeam.deeperBatchId) ||
-          matchedFirestorePreTeam.status === 'deeper_completed' ||
-          matchedFirestorePreTeam.status === 'workshop_paired')
+          matchedFirestorePreTeam.status === 'attended_deeper' ||
+          matchedFirestorePreTeam.status === 'writing')
       ) {
         return {
           ...m,
