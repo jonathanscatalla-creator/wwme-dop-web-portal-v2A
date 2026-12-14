@@ -1,5 +1,4 @@
-import { create } from 'zustand';
-import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import type { StateStorage } from 'zustand/middleware';
 
 const memoryStorageFallback = new Map<string, string>();
 export const safePortalStorage: StateStorage = {

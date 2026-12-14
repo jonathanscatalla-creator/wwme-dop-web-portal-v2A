@@ -172,6 +172,7 @@ import {
   generateModeSchedule,
   CLEAN_SLATE_COMMUNITY_PROFILES,
   generateClaimToken,
+  sanitizeProfileForPublic,
   firebaseSignOut,
   firebaseAuth,
   getSwitchableRolesForAuthenticatedRole,
