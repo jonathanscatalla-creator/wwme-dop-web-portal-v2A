@@ -743,13 +743,29 @@ export async function appendWeekendRosterRowToSheet(
 }
 
 /**
+ * Prevents leading-character formula injection (`=`, `+`, `-`, `@`) and preserves
+ * leading zeros on mobile numbers (`09xx...`) for `valueInputOption=USER_ENTERED` cells.
+ */
+export function sanitizeUserEnteredCellValue(raw: unknown, preserveDateSerial = false): string {
+  const str = String(raw ?? '');
+  if (preserveDateSerial) return str;
+  const trimmed = str.trim();
+  if (!trimmed) return str;
+  if (/^[=+\-@]/.test(trimmed) || /^0\d{6,}$/.test(trimmed)) {
+    return `'${str}`;
+  }
+  return str;
+}
+
+/**
  * Appends or updates a consolidated Married Couple Weekend Registration row in Couple_Registrations (A:AF).
  */
 export async function appendCoupleRegistrationToSheet(
   rowValues: string[],
   accessToken?: string | null
 ): Promise<boolean> {
-  const recordId = rowValues[0]?.trim();
+  const safeRow = rowValues.map((v, idx) => sanitizeUserEnteredCellValue(v, idx === 1));
+  const recordId = safeRow[0]?.trim();
   if (recordId) {
     const existingRow = await findRowByIdInTab('Couple_Registrations', recordId, accessToken);
     if (existingRow >= 2) {
@@ -757,7 +773,7 @@ export async function appendCoupleRegistrationToSheet(
         `/values/${encodeURIComponent(`Couple_Registrations!A${existingRow}:AF${existingRow}`)}?valueInputOption=USER_ENTERED`,
         {
           method: 'PUT',
-          body: JSON.stringify({ values: [rowValues] }),
+          body: JSON.stringify({ values: [safeRow] }),
         },
         accessToken
       );
@@ -768,7 +784,7 @@ export async function appendCoupleRegistrationToSheet(
     `/values/${encodeURIComponent('Couple_Registrations!A:AF')}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
     {
       method: 'POST',
-      body: JSON.stringify({ values: [rowValues] }),
+      body: JSON.stringify({ values: [safeRow] }),
     },
     accessToken
   );
@@ -782,7 +798,8 @@ export async function appendClergyRegistrationToSheet(
   rowValues: string[],
   accessToken?: string | null
 ): Promise<boolean> {
-  const recordId = rowValues[0]?.trim();
+  const safeRow = rowValues.map((v, idx) => sanitizeUserEnteredCellValue(v, idx === 1));
+  const recordId = safeRow[0]?.trim();
   if (recordId) {
     const existingRow = await findRowByIdInTab('Clergy_Registrations', recordId, accessToken);
     if (existingRow >= 2) {
@@ -790,7 +807,7 @@ export async function appendClergyRegistrationToSheet(
         `/values/${encodeURIComponent(`Clergy_Registrations!A${existingRow}:V${existingRow}`)}?valueInputOption=USER_ENTERED`,
         {
           method: 'PUT',
-          body: JSON.stringify({ values: [rowValues] }),
+          body: JSON.stringify({ values: [safeRow] }),
         },
         accessToken
       );
@@ -801,7 +818,7 @@ export async function appendClergyRegistrationToSheet(
     `/values/${encodeURIComponent('Clergy_Registrations!A:V')}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
     {
       method: 'POST',
-      body: JSON.stringify({ values: [rowValues] }),
+      body: JSON.stringify({ values: [safeRow] }),
     },
     accessToken
   );
