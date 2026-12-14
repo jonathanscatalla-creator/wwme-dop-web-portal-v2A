@@ -196,17 +196,17 @@ function EcclesialMandateModalBody({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-3 sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="w-[calc(100vw-1.5rem)] sm:w-full max-w-xl max-h-[90svh] overflow-x-clip overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white shadow-2xl break-words safe-pb"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-gradient-to-r from-[#CB333B]/10 via-white to-[#F0B323]/15 px-5 py-4">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-slate-200 bg-gradient-to-r from-[#CB333B]/10 via-white to-[#F0B323]/15 px-4 py-3.5 sm:px-5 sm:py-4">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#CB333B] text-[#F0B323]">
               <Crown className="h-4.5 w-4.5" />

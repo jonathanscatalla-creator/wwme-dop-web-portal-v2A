@@ -2884,17 +2884,17 @@ export function Pillar1WeekendHub({ routeWeekendId }: { routeWeekendId?: string 
       {/* Sunday Love Letter Viewer Modal (Pillar 1 / Presenting Team / ZET) */}
       {viewingLetterOffer && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-3 sm:p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="love-letter-viewer-title"
           onClick={() => setViewingLetterOffer(null)}
         >
           <div
-            className="flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+            className="flex max-h-[90svh] w-[calc(100vw-1.5rem)] sm:w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-[#FFFDF8] px-5 py-4">
+            <div className="shrink-0 flex items-start justify-between gap-3 border-b border-slate-200 bg-[#FFFDF8] px-4 py-3.5 sm:px-5 sm:py-4">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-[#CB333B]">
                   Sunday Love Letter · Confidential Palanca

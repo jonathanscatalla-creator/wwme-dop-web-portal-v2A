@@ -136,25 +136,25 @@ export function PassOnTheLightModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-3 sm:p-5 backdrop-blur-xs"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 p-3 sm:p-5 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="pass-on-the-light-title"
       onClick={onClose}
     >
       <div
-        className="relative flex w-full max-w-3xl max-h-[92vh] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl"
+        className="relative flex w-[calc(100vw-1.5rem)] sm:w-full max-w-3xl max-h-[90svh] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header with Top-Right Close Button */}
-        <div className="flex items-start justify-between gap-4 border-b border-gray-100 bg-white px-5 py-4 sm:px-6">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-gray-100 bg-white px-4 py-3.5 sm:px-6 sm:py-4">
           <div className="min-w-0">
-            <p className="text-xs font-medium text-[#CB333B]">
+            <p className="text-xs font-medium text-[#CB333B] break-words">
               {weekendName} Weekend · {weekend.venueName}
             </p>
             <h2
               id="pass-on-the-light-title"
-              className="mt-0.5 flex items-center gap-2 font-heading text-lg font-medium lowercase text-[#53565A] sm:text-xl"
+              className="mt-0.5 flex items-center gap-2 font-heading text-lg font-medium lowercase text-[#53565A] sm:text-xl break-words"
             >
               <span aria-hidden="true">🕯️</span>
               <span>pass on the light — invite a couple, priest, or religious</span>
@@ -171,14 +171,14 @@ export function PassOnTheLightModal({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6 space-y-5">
+        <div className="flex-1 min-w-0 overflow-x-clip overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5 space-y-4 break-words safe-pb">
           {/* Talk 12 Gentle Inviting Reminder */}
-          <div className="rounded-xl border border-[#F0B323]/60 bg-[#FFFDF4] p-4">
+          <div className="rounded-xl border border-[#F0B323]/60 bg-[#FFFDF4] p-3.5 sm:p-4">
             <p className="flex items-center gap-2 font-heading text-xs font-semibold uppercase tracking-wide text-[#A6780D]">
-              <Flame className="h-4 w-4 text-[#D49A14]" />
+              <Flame className="h-4 w-4 shrink-0 text-[#D49A14]" />
               Talk 12 · A Gentle Reminder on Inviting
             </p>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#53565A]">
+            <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#53565A]">
               &ldquo;Affirm that they already have a good marriage and{' '}
               <strong className="font-semibold text-[#53565A]">deserve a Weekend</strong>
               &mdash;don&apos;t say they &lsquo;need&rsquo; one.&rdquo; Share what the Weekend meant
@@ -187,30 +187,30 @@ export function PassOnTheLightModal({
           </div>
 
           {/* Mode Tabs */}
-          <div className="flex flex-wrap items-center gap-2 border-b border-gray-100 pb-3">
+          <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
             <button
               type="button"
               onClick={() => setActiveTab('invite')}
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+              className={`inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium whitespace-nowrap transition-colors ${
                 activeTab === 'invite'
-                  ? 'bg-[#CB333B] text-white'
-                  : 'border border-gray-200 bg-white text-[#53565A] hover:border-[#CB333B]/40'
+                  ? 'bg-[#CB333B] text-white shadow-xs'
+                  : 'text-[#53565A] hover:text-[#CB333B]'
               }`}
             >
-              <UserPlus className="h-3.5 w-3.5" />
-              Invite a Couple, Priest, or Religious
+              <UserPlus className="h-3.5 w-3.5 shrink-0" />
+              <span>Send Invite</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('flyer')}
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+              className={`inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium whitespace-nowrap transition-colors ${
                 activeTab === 'flyer'
-                  ? 'bg-[#CB333B] text-white'
-                  : 'border border-gray-200 bg-white text-[#53565A] hover:border-[#CB333B]/40'
+                  ? 'bg-[#CB333B] text-white shadow-xs'
+                  : 'text-[#53565A] hover:text-[#CB333B]'
               }`}
             >
-              <FileText className="h-3.5 w-3.5" />
-              2026 Weekend Flyer &amp; Shareable Link
+              <FileText className="h-3.5 w-3.5 shrink-0" />
+              <span>2026 Flyer &amp; Link</span>
             </button>
           </div>
 
@@ -445,11 +445,12 @@ export function PassOnTheLightModal({
                   <p className="mt-1 break-all font-mono text-[11px] text-[#007a82]">{shareUrl}</p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center pt-1">
                   <Button
                     type="button"
+                    size="sm"
                     onClick={() => void handleCopy('link', shareUrl)}
-                    className="gap-1.5"
+                    className="w-full sm:w-auto gap-1.5"
                   >
                     {copiedKey === 'link' ? (
                       <>
@@ -465,27 +466,29 @@ export function PassOnTheLightModal({
                   </Button>
                   <Button
                     type="button"
+                    size="sm"
                     variant="outline"
                     onClick={() => void handleCopy('message', warmInviteText)}
-                    className="gap-1.5"
+                    className="w-full sm:w-auto gap-1.5"
                   >
                     {copiedKey === 'message' ? (
                       <>
                         <Check className="h-3.5 w-3.5" />
-                        Warm Message Copied
+                        Message Copied
                       </>
                     ) : (
                       <>
                         <Copy className="h-3.5 w-3.5" />
-                        Copy Warm Viber / WhatsApp Invite
+                        Copy Viber / WhatsApp Invite
                       </>
                     )}
                   </Button>
                   <Button
                     type="button"
+                    size="sm"
                     variant="outline"
                     onClick={() => window.print()}
-                    className="gap-1.5"
+                    className="w-full sm:w-auto gap-1.5"
                   >
                     <Printer className="h-3.5 w-3.5" />
                     Print / Save Flyer

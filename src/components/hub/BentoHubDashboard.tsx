@@ -2283,11 +2283,11 @@ export function BentoHubDashboard() {
         }
       }}
       aria-label={`Open ${nextWeekendDisplayHeading} overview`}
-      className={`group flex h-full w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[#00A3AD]/45 bg-white text-left shadow-xs transition-all hover:border-[#00A3AD] hover:shadow-sm active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3AD] ${
-        isTabletLandscape ? 'gap-2.5 p-3.5' : 'gap-3 p-4'
+      className={`group flex h-full min-h-0 w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[#00A3AD]/45 bg-white text-left shadow-xs transition-all hover:border-[#00A3AD] hover:shadow-sm active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3AD] ${
+        isTabletLandscape ? 'gap-2 p-3' : 'gap-2.5 p-3.5 xl:p-4'
       }`}
     >
-      <div className="flex min-w-0 items-start justify-between gap-2">
+      <div className="flex shrink-0 min-w-0 items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <CalendarHeart className="h-4 w-4 shrink-0 text-[#00A3AD]" aria-hidden="true" />
@@ -2317,14 +2317,14 @@ export function BentoHubDashboard() {
       </div>
 
       {/* 3 Side-by-Side Sub-Cards: Candidates · Presenting Team · Prayer Vigil */}
-      <div className={`grid min-w-0 flex-1 grid-cols-3 ${isTabletLandscape ? 'gap-1.5' : 'gap-2'}`}>
+      <div className={`grid min-h-0 min-w-0 flex-1 grid-cols-3 ${isTabletLandscape ? 'gap-1.5' : 'gap-2.5'}`}>
         <div
-          className={`flex min-w-0 flex-col justify-between rounded-xl border border-[#00A3AD]/25 bg-[#F4FBFB] ${
-            isTabletLandscape ? 'p-2' : 'p-2.5'
+          className={`flex h-full min-h-0 min-w-0 flex-col justify-center gap-1 rounded-xl border border-[#00A3AD]/25 bg-[#F4FBFB] ${
+            isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
           }`}
         >
           <p className="truncate text-[10px] font-medium text-[#007a82]">Candidates</p>
-          <p className="mt-1 truncate font-heading text-base font-semibold leading-tight text-[#53565A] tabular-nums">
+          <p className="truncate font-heading text-base font-semibold leading-tight text-[#53565A] tabular-nums">
             {live.confirmedCandidates}/{TARGET_COUPLES_CAPACITY}
           </p>
           <p className="truncate text-[10px] font-normal text-[#53565A]/75">
@@ -2333,12 +2333,12 @@ export function BentoHubDashboard() {
         </div>
 
         <div
-          className={`flex min-w-0 flex-col justify-between rounded-xl border border-[#F0B323]/40 bg-[#FFFDF4] ${
-            isTabletLandscape ? 'p-2' : 'p-2.5'
+          className={`flex h-full min-h-0 min-w-0 flex-col justify-center gap-1 rounded-xl border border-[#F0B323]/40 bg-[#FFFDF4] ${
+            isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
           }`}
         >
           <p className="truncate text-[10px] font-medium text-[#8C6400]">Presenting Team</p>
-          <p className="mt-1 truncate font-heading text-base font-semibold leading-tight text-[#53565A] tabular-nums">
+          <p className="truncate font-heading text-base font-semibold leading-tight text-[#53565A] tabular-nums">
             {nextWeekendPresentingCouplesCount}C + {nextWeekendHasPriest ? '1P' : '0P'}
           </p>
           <p className="truncate text-[10px] font-normal text-[#53565A]/75">
@@ -2347,12 +2347,12 @@ export function BentoHubDashboard() {
         </div>
 
         <div
-          className={`flex min-w-0 flex-col justify-between rounded-xl border border-[#CB333B]/25 bg-[#FFF7F7] ${
-            isTabletLandscape ? 'p-2' : 'p-2.5'
+          className={`flex h-full min-h-0 min-w-0 flex-col justify-center gap-1 rounded-xl border border-[#CB333B]/25 bg-[#FFF7F7] ${
+            isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
           }`}
         >
           <p className="truncate text-[10px] font-medium text-[#CB333B]">Prayer Vigil</p>
-          <p className="mt-1 truncate font-heading text-base font-semibold leading-tight text-[#53565A] tabular-nums">
+          <p className="truncate font-heading text-base font-semibold leading-tight text-[#53565A] tabular-nums">
             {coveredVigilHours}/48
           </p>
           <p className="truncate text-[10px] font-normal text-[#53565A]/75">
@@ -2557,14 +2557,14 @@ export function BentoHubDashboard() {
         </>
       ) : useZetDesktopThreeZone ? (
         /* ================================================================= */
-        /* ZET DESKTOP & TABLET LANDSCAPE: STRICT 3-PANEL BENTO (5 / 3 / 4)  */
-        /* Left (5): 2x2 Four Pillars Matrix                                 */
-        /* Middle (3): Full-height Daily 10/10 DQ Widget                     */
-        /* Right (4): Upcoming Weekend #134 (Top) + Sustain 3x2 (Bottom)     */
+        /* ZET DESKTOP & TABLET LANDSCAPE: STRICT 6×2 BENTO GRID             */
+        /* Left (2×2): Four Pillars Matrix (4 unit 1×1 cards)                */
+        /* Middle (2×2): Full-height Daily 10/10 DQ Widget                   */
+        /* Right (2×1 + 2×1): Upcoming Weekend (Top) + Sustain 3×2 (Bottom)  */
         /* ================================================================= */
         <BentoThreePanelShell
           screenMode={screenMode}
-          ariaLabel="ZET Unified 3-Panel Bento Grid"
+          ariaLabel="ZET Unified 6x2 Bento Grid"
           banner={
             myOriginalWeekend ? (
               <OriginalWeekendBanner
@@ -2579,7 +2579,7 @@ export function BentoHubDashboard() {
           }
           leftPanel={
             <div
-              className={`grid min-w-0 flex-1 grid-cols-2 ${
+              className={`grid h-full min-h-0 min-w-0 flex-1 grid-cols-2 grid-rows-2 ${
                 isTabletLandscape ? 'gap-3' : 'gap-4'
               }`}
             >
@@ -2589,16 +2589,16 @@ export function BentoHubDashboard() {
                   type="button"
                   onClick={() => setActiveMobileTileId(card.tileId)}
                   aria-label={`Open ${card.eyebrow} ${card.title} modal`}
-                  className={`group flex aspect-square w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl text-left shadow-xs transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53565A] focus-visible:ring-offset-2 ${
-                    isTabletLandscape ? 'min-h-[168px] p-3.5' : 'min-h-[196px] p-4 xl:p-5'
+                  className={`group flex h-full min-h-0 w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl text-left shadow-xs transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53565A] focus-visible:ring-offset-2 ${
+                    isTabletLandscape ? 'p-3' : 'p-3.5 xl:p-4'
                   } ${card.cardClass}`}
                 >
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex shrink-0 items-start justify-between gap-2">
                     <span
                       className={`inline-flex shrink-0 items-center justify-center rounded-xl ${
                         isTabletLandscape
                           ? 'h-8 w-8 [&>svg]:h-4 [&>svg]:w-4'
-                          : 'h-9 w-9 [&>svg]:h-4 [&>svg]:w-4'
+                          : 'h-8 w-8 xl:h-9 xl:w-9 [&>svg]:h-4 [&>svg]:w-4'
                       } ${card.badgeClass}`}
                     >
                       {card.icon}
@@ -2608,7 +2608,7 @@ export function BentoHubDashboard() {
                       aria-hidden="true"
                     />
                   </div>
-                  <div className="min-w-0 space-y-1 py-1">
+                  <div className="min-w-0 space-y-0.5">
                     <p
                       className={`truncate font-medium ${
                         isTabletLandscape ? 'text-[11px]' : 'text-xs'
@@ -2618,23 +2618,23 @@ export function BentoHubDashboard() {
                     </p>
                     <p
                       className={`truncate font-heading font-semibold leading-tight tracking-tight tabular-nums ${
-                        isTabletLandscape ? 'text-xl' : 'text-2xl'
+                        isTabletLandscape ? 'text-lg' : 'text-xl xl:text-2xl'
                       }`}
                     >
                       {card.metric}
                     </p>
                     <p
                       className={`line-clamp-2 font-normal leading-snug ${
-                        isTabletLandscape ? 'text-[11px]' : 'text-xs'
+                        isTabletLandscape ? 'text-[10.5px]' : 'text-[11px]'
                       } ${card.subtitleClass}`}
                     >
                       {card.subtitle}
                     </p>
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 shrink-0">
                     <span
                       className={`inline-flex max-w-full items-center truncate rounded-full font-medium tabular-nums ${
-                        isTabletLandscape ? 'px-2.5 py-0.5 text-[10px]' : 'px-3 py-1 text-[11px]'
+                        isTabletLandscape ? 'px-2.5 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[10.5px]'
                       } ${card.pillClass}`}
                     >
                       {card.statusPill}

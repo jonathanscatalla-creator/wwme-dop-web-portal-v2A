@@ -159,15 +159,17 @@ export function TeamContactDirectoryModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 p-3 sm:p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
       onClick={onClose}
     >
       <div
-        className="relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl border border-slate-200"
+        className="relative flex max-h-[90svh] w-[calc(100vw-1.5rem)] sm:w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl border border-slate-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header with upper-right pinned Close button */}
-        <div className="relative bg-gradient-to-r from-[#CB333B] to-[#53565A] pl-5 pr-16 py-4 text-white shrink-0">
+        <div className="relative bg-gradient-to-r from-[#CB333B] to-[#53565A] pl-4 pr-14 py-3.5 sm:pl-5 sm:pr-16 sm:py-4 text-white shrink-0">
           <p className="text-[11px] font-bold uppercase tracking-wider text-[#F0B323] flex items-center gap-1.5">
             <Users className="h-3.5 w-3.5" />
             Weekend Serving Team Directory

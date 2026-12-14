@@ -111,25 +111,25 @@ export function ClearTheWayModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-3 sm:p-5 backdrop-blur-xs"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 p-3 sm:p-5 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="clear-the-way-title"
       onClick={onClose}
     >
       <div
-        className="relative flex w-full max-w-3xl max-h-[92vh] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl"
+        className="relative flex w-[calc(100vw-1.5rem)] sm:w-full max-w-3xl max-h-[90svh] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header with Top-Right Close Button */}
-        <div className="flex items-start justify-between gap-4 border-b border-gray-100 bg-white px-5 py-4 sm:px-6">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-gray-100 bg-white px-4 py-3.5 sm:px-6 sm:py-4">
           <div className="min-w-0">
-            <p className="text-xs font-medium text-[#CB333B]">
+            <p className="text-xs font-medium text-[#CB333B] break-words">
               {weekendName} Weekend · {weekend.venueName}
             </p>
             <h2
               id="clear-the-way-title"
-              className="mt-0.5 flex items-center gap-2 font-heading text-lg font-medium lowercase text-[#53565A] sm:text-xl"
+              className="mt-0.5 flex items-center gap-2 font-heading text-lg font-medium lowercase text-[#53565A] sm:text-xl break-words"
             >
               <span aria-hidden="true">🚗</span>
               <span>clear the way — rides, venue logistics &amp; home care</span>
@@ -146,7 +146,7 @@ export function ClearTheWayModal({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6 space-y-5">
+        <div className="flex-1 min-w-0 overflow-x-clip overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5 space-y-4 break-words safe-pb">
           {/* RA 10173 Privacy Guardrail */}
           <div className="flex items-start gap-2.5 rounded-xl border border-[#007a82]/25 bg-[#F4FAFA] p-3.5 text-xs text-[#53565A]">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#007a82]" />

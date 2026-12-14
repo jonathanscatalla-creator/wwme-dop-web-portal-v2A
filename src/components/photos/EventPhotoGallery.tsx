@@ -300,24 +300,27 @@ export function EventPhotoGallery({
       {/* Upload Modal */}
       {uploadOpen && canUpload && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-3 sm:p-4"
+          role="dialog"
+          aria-modal="true"
           onClick={() => !uploading && setUploadOpen(false)}
         >
           <div
-            className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl"
+            className="w-[calc(100vw-1.5rem)] sm:w-full max-w-lg max-h-[90svh] overflow-x-clip overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white shadow-2xl break-words safe-pb"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="sticky top-0 z-10 bg-white flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
-              <h3 className="font-heading text-sm font-semibold text-[#53565A]">
+            <div className="sticky top-0 z-10 bg-white flex items-start justify-between gap-3 border-b border-slate-200 px-4 py-3.5 sm:px-5 sm:py-4">
+              <h3 className="font-heading text-sm font-semibold text-[#53565A] min-w-0 break-words">
                 Upload Event Photo (Members-Only)
               </h3>
-              <button aria-label="Close"
+              <button
+                aria-label="Close"
                 type="button"
                 disabled={uploading}
                 onClick={() => setUploadOpen(false)}
-                className="shrink-0 rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#CB333B]"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-[#CB333B]"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </button>
             </div>
             <form onSubmit={handleUploadSubmit} className="space-y-3.5 p-5 text-xs">

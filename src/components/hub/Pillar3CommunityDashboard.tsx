@@ -438,7 +438,7 @@ export function Pillar3CommunityDashboard({ myProfile }: Pillar3CommunityDashboa
   const desktopMergedBanner = (
     <section
       aria-label="Pillar 3 Community Life Header"
-      className="relative flex min-h-[132px] w-full min-w-0 items-center justify-between gap-4 overflow-hidden rounded-2xl border border-amber-900/20 px-6 py-4 shadow-sm"
+      className="relative flex min-h-[108px] w-full min-w-0 items-center justify-between gap-4 overflow-hidden rounded-2xl border border-amber-900/20 px-5 py-3 shadow-sm"
     >
       <div
         aria-hidden="true"
@@ -515,8 +515,8 @@ export function Pillar3CommunityDashboard({ myProfile }: Pillar3CommunityDashboa
           : isPhone
             ? 'gap-3'
             : isTabletLandscape
-              ? 'gap-3 h-full'
-              : 'gap-4 h-full'
+              ? 'h-full min-h-0 grid-rows-2 gap-3'
+              : 'h-full min-h-0 grid-rows-2 gap-4'
       )}
     >
       {matrixCards.map((card) => (
@@ -526,14 +526,15 @@ export function Pillar3CommunityDashboard({ myProfile }: Pillar3CommunityDashboa
           onClick={card.onClick}
           aria-label={`${card.title}: ${card.metric}`}
           className={cn(
-            'group flex aspect-square w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl text-left shadow-xs transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53565A] focus-visible:ring-offset-2',
+            'group flex w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl text-left shadow-xs transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53565A] focus-visible:ring-offset-2',
+            isPortraitBento && 'aspect-square',
             isTabletPortrait
               ? 'min-h-[196px] p-5'
               : isPhone
                 ? 'min-h-[146px] p-3.5'
                 : isTabletLandscape
-                  ? 'min-h-[164px] p-3.5'
-                  : 'min-h-[186px] p-4 xl:p-5',
+                  ? 'h-full min-h-0 p-3'
+                  : 'h-full min-h-0 p-3.5 xl:p-4',
             card.cardClass
           )}
         >
@@ -670,11 +671,11 @@ export function Pillar3CommunityDashboard({ myProfile }: Pillar3CommunityDashboa
       }}
       aria-label="Open Bridging and Community Pulse"
       className={cn(
-        'group flex h-full min-w-0 cursor-pointer flex-col justify-between rounded-2xl border border-[#00A3AD]/35 bg-white text-left shadow-xs transition-all hover:border-[#00A3AD] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3AD]',
-        isTabletLandscape ? 'gap-2.5 p-3.5' : 'gap-3 p-4'
+        'group flex h-full min-h-0 min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[#00A3AD]/35 bg-white text-left shadow-xs transition-all hover:border-[#00A3AD] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3AD]',
+        isTabletLandscape ? 'gap-2 p-3' : 'gap-2.5 p-3.5 xl:p-4'
       )}
     >
-      <div className="flex min-w-0 items-start justify-between gap-2">
+      <div className="flex shrink-0 min-w-0 items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <Sparkles className="h-4 w-4 shrink-0 text-[#00A3AD]" aria-hidden="true" />
@@ -694,51 +695,51 @@ export function Pillar3CommunityDashboard({ myProfile }: Pillar3CommunityDashboa
 
       <div
         className={cn(
-          'grid min-w-0 flex-1',
-          isPortraitBento ? 'grid-cols-1 gap-2 sm:grid-cols-3' : isTabletLandscape ? 'grid-cols-3 gap-1.5' : 'grid-cols-3 gap-2'
+          'grid min-h-0 min-w-0 flex-1',
+          isPortraitBento ? 'grid-cols-1 gap-2 sm:grid-cols-3' : isTabletLandscape ? 'grid-cols-3 gap-1.5' : 'grid-cols-3 gap-2.5'
         )}
       >
         <div
           className={cn(
-            'flex min-w-0 flex-col justify-between rounded-xl border border-[#00A3AD]/25 bg-[#F0FAFB]',
-            isTabletLandscape ? 'p-2' : 'p-2.5'
+            'flex h-full min-h-0 min-w-0 flex-col justify-center gap-1 rounded-xl border border-[#00A3AD]/25 bg-[#F0FAFB]',
+            isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
           )}
         >
           <p className="truncate text-[10px] font-medium text-[#007a82]">New Graduates</p>
-          <p className="mt-0.5 font-heading text-sm font-semibold tabular-nums text-[#53565A]">
+          <p className="truncate font-heading text-sm font-semibold tabular-nums text-[#53565A]">
             {metrics.graduatesCount} Couples
           </p>
-          <p className="mt-0.5 text-[10.5px] font-normal leading-snug text-[#53565A]/85 break-words">
+          <p className="line-clamp-2 text-[10px] font-normal leading-snug text-[#53565A]/80">
             {metrics.awaitingWelcomeCount} awaiting parish Love Circle match
           </p>
         </div>
 
         <div
           className={cn(
-            'flex min-w-0 flex-col justify-between rounded-xl border border-[#F0B323]/40 bg-[#FFFDF4]',
-            isTabletLandscape ? 'p-2' : 'p-2.5'
+            'flex h-full min-h-0 min-w-0 flex-col justify-center gap-1 rounded-xl border border-[#F0B323]/40 bg-[#FFFDF4]',
+            isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
           )}
         >
           <p className="truncate text-[10px] font-medium text-[#8C6400]">4th-Night Reunion</p>
-          <p className="mt-0.5 font-heading text-sm font-semibold tabular-nums text-[#53565A]">
+          <p className="truncate font-heading text-sm font-semibold tabular-nums text-[#53565A]">
             Jan 28 • Ready
           </p>
-          <p className="mt-0.5 text-[10.5px] font-normal leading-snug text-[#53565A]/85 break-words">
+          <p className="line-clamp-2 text-[10px] font-normal leading-snug text-[#53565A]/80">
             Post-Weekend welcome &amp; Baby DJ orientation
           </p>
         </div>
 
         <div
           className={cn(
-            'flex min-w-0 flex-col justify-between rounded-xl border border-[#E06D5E]/35 bg-[#FFF7F6]',
-            isTabletLandscape ? 'p-2' : 'p-2.5'
+            'flex h-full min-h-0 min-w-0 flex-col justify-center gap-1 rounded-xl border border-[#E06D5E]/35 bg-[#FFF7F6]',
+            isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
           )}
         >
           <p className="truncate text-[10px] font-medium text-[#B84A3B]">Parish Pipeline</p>
-          <p className="mt-0.5 font-heading text-sm font-semibold tabular-nums text-[#53565A]">
+          <p className="truncate font-heading text-sm font-semibold tabular-nums text-[#53565A]">
             {metrics.distinctParishesCount} Parishes
           </p>
-          <p className="mt-0.5 text-[10.5px] font-normal leading-snug text-[#53565A]/85 break-words">
+          <p className="line-clamp-2 text-[10px] font-normal leading-snug text-[#53565A]/80">
             {metrics.activeCirclesCount} active Love Circles • {metrics.activeAlertsCount} care notes
           </p>
         </div>

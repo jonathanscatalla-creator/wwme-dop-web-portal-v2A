@@ -55,6 +55,7 @@ import {
   resolveLiturgicalDialogueDay,
 } from '@/lib/liturgicalCalendar';
 import { BYPASS_AUTH_FOR_TESTING } from '@/lib/testing-auth';
+import { formatCoupleFirstNames } from '@/lib/formatters';
 import type { DqMode } from '@/lib/entry-mode';
 import type { CommunityProfile, SupportedDialect } from '@/types/communio';
 
@@ -422,18 +423,18 @@ export function DailyDialogueGeneratorCard({
         }}
         className={`${
           compactOnPhone ? 'app-adaptive-inline-card app-adaptive-inline-flex hidden lg:flex' : 'flex'
-        } h-full min-w-0 flex-col overflow-hidden ${
+        } h-full min-h-0 min-w-0 flex-col justify-between overflow-hidden ${
           borderlessDesktop
             ? 'border-0 bg-transparent shadow-none hover:shadow-none'
             : CLICKABLE_CARD_CLASS
         }`}
       >
-        <CardHeader className={isTabletLandscape ? 'px-3 py-2.5' : 'py-3 sm:py-3.5'}>
-          <div className="flex flex-wrap items-start justify-between gap-2">
+        <CardHeader className={isTabletLandscape ? 'shrink-0 px-3.5 py-2.5' : 'shrink-0 px-4 py-3'}>
+          <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1 space-y-0.5">
-              <CardTitle className="flex items-center gap-1.5 text-sm xl:text-base font-heading font-medium lowercase text-[#53565A]">
+              <CardTitle className="flex items-center gap-1.5 font-heading text-[13.5px] xl:text-sm font-medium lowercase leading-snug text-[#53565A]">
                 <MessageCircleHeart className="h-4 w-4 shrink-0 text-[#CB333B]" />
-                <span className="truncate">{dialectCopy.dqHeading}</span>
+                <span className="whitespace-nowrap">{dialectCopy.dqHeading}</span>
                 <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#CB333B]/80" aria-hidden="true" />
               </CardTitle>
               <p className="truncate text-[11px] font-normal text-[#53565A]/75">
@@ -451,7 +452,7 @@ export function DailyDialogueGeneratorCard({
                 aria-label="Select Dialogue Question Dialect"
                 value={activeDialect}
                 onChange={(e) => setActiveDialect(e.target.value as SupportedDialect)}
-                className="min-h-[36px] max-w-[104px] cursor-pointer rounded-lg border border-gray-200 bg-[#FAFAF8] px-2 text-[11px] font-semibold text-[#53565A] focus:border-[#CB333B] focus:outline-none"
+                className="h-8 max-w-[96px] cursor-pointer rounded-lg border border-gray-200 bg-[#FAFAF8] px-2 text-[11px] font-semibold text-[#53565A] focus:border-[#CB333B] focus:outline-none"
               >
                 {SUPPORTED_DIALECTS.map((d) => (
                   <option key={d.code} value={d.code}>
@@ -464,15 +465,15 @@ export function DailyDialogueGeneratorCard({
         </CardHeader>
 
         <CardContent
-          className={`flex flex-1 min-w-0 flex-col gap-2.5 ${
-            isTabletLandscape ? 'p-3' : 'p-3.5 sm:p-4'
+          className={`flex min-h-0 flex-1 min-w-0 flex-col gap-2 overflow-hidden ${
+            isTabletLandscape ? 'px-3.5 pb-3 pt-0' : 'px-4 pb-3.5 pt-0'
           }`}
         >
           {/* 3-Mode Selector (Always 1 Row via flex) */}
           <div
             role="tablist"
             aria-label="Dialogue Companion Mode"
-            className="flex w-full min-w-0 items-center gap-1 rounded-xl bg-slate-100 p-1"
+            className="flex w-full shrink-0 min-w-0 items-center gap-1 rounded-xl bg-slate-100 p-1"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -480,21 +481,21 @@ export function DailyDialogueGeneratorCard({
               role="tab"
               aria-selected={dqMode === 'feast_365'}
               onClick={() => handleModeChange('feast_365')}
-              className={`inline-flex flex-1 min-w-0 min-h-[38px] cursor-pointer items-center justify-center gap-1 rounded-lg px-1.5 py-1 text-[10.5px] font-semibold whitespace-nowrap transition-colors ${
+              className={`inline-flex flex-1 min-w-0 h-8 cursor-pointer items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold whitespace-nowrap transition-colors ${
                 dqMode === 'feast_365'
                   ? 'bg-[#CB333B] text-white shadow-2xs'
                   : 'text-[#53565A] hover:text-[#CB333B]'
               }`}
             >
               <CalendarDays className="h-3 w-3 shrink-0" />
-              <span className="truncate">365-Day</span>
+              <span className="truncate">365-Day Feast</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={dqMode === 'journey_90'}
               onClick={() => handleModeChange('journey_90')}
-              className={`inline-flex flex-1 min-w-0 min-h-[38px] cursor-pointer items-center justify-center gap-1 rounded-lg px-1.5 py-1 text-[10.5px] font-semibold whitespace-nowrap transition-colors ${
+              className={`inline-flex flex-1 min-w-0 h-8 cursor-pointer items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold whitespace-nowrap transition-colors ${
                 dqMode === 'journey_90'
                   ? 'bg-[#53565A] text-white shadow-2xs'
                   : 'text-[#53565A] hover:text-[#CB333B]'
@@ -508,7 +509,7 @@ export function DailyDialogueGeneratorCard({
               role="tab"
               aria-selected={dqMode === 'random'}
               onClick={() => handleModeChange('random')}
-              className={`inline-flex flex-1 min-w-0 min-h-[38px] cursor-pointer items-center justify-center gap-1 rounded-lg px-1.5 py-1 text-[10.5px] font-semibold whitespace-nowrap transition-colors ${
+              className={`inline-flex flex-1 min-w-0 h-8 cursor-pointer items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold whitespace-nowrap transition-colors ${
                 dqMode === 'random'
                   ? 'bg-[#00A3AD] text-white shadow-2xs'
                   : 'text-[#53565A] hover:text-[#007a82]'
@@ -519,21 +520,21 @@ export function DailyDialogueGeneratorCard({
             </button>
           </div>
 
-          {/* Mode-Specific Controls */}
+          {/* Mode-Specific Controls (Single Compact Horizontal Row) */}
           {dqMode === 'feast_365' && (
             <div
-              className="flex flex-wrap items-center justify-between gap-1.5"
+              className="flex shrink-0 flex-nowrap items-center justify-between gap-2 min-w-0"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex flex-wrap items-center gap-1">
+              <div className="flex min-w-0 items-center gap-1">
                 <button
                   type="button"
                   onClick={() => handleStepFeastDate(-1)}
                   aria-label="Previous day"
                   title="Previous day"
-                  className="inline-flex min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-[#53565A] hover:border-[#CB333B]/50 hover:text-[#CB333B]"
+                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-[#53565A] hover:border-[#CB333B]/50 hover:text-[#CB333B]"
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
                 <input
                   type="date"
@@ -542,91 +543,99 @@ export function DailyDialogueGeneratorCard({
                   onChange={(e) => {
                     if (e.target.value) setFeastDateKey(e.target.value);
                   }}
-                  className="min-h-[44px] sm:min-h-[36px] cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#53565A] tabular-nums focus:border-[#CB333B] focus:outline-none"
+                  className="h-8 min-w-0 max-w-[132px] cursor-pointer rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-semibold text-[#53565A] tabular-nums focus:border-[#CB333B] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => handleStepFeastDate(1)}
                   aria-label="Next day"
                   title="Next day"
-                  className="inline-flex min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-[#53565A] hover:border-[#CB333B]/50 hover:text-[#CB333B]"
+                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-[#53565A] hover:border-[#CB333B]/50 hover:text-[#CB333B]"
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className="h-3.5 w-3.5" />
                 </button>
                 {!resolvedFeast.isToday && (
                   <button
                     type="button"
                     onClick={handleResetFeastToToday}
-                    className="min-h-[44px] sm:min-h-[36px] cursor-pointer rounded-lg border border-[#F0B323]/70 bg-[#FFF7E0] px-2.5 text-xs font-semibold text-[#7A5800] hover:bg-[#F0B323]/30"
+                    className="h-8 shrink-0 cursor-pointer rounded-lg border border-[#F0B323]/70 bg-[#FFF7E0] px-2 text-[11px] font-semibold text-[#7A5800] hover:bg-[#F0B323]/30"
                   >
                     Today
                   </button>
                 )}
               </div>
 
-              <Button variant="outline" size="sm" onClick={handleCopyQuestion}>
+              <button
+                type="button"
+                onClick={handleCopyQuestion}
+                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-[#53565A] transition-colors hover:border-[#00A3AD] hover:text-[#007a82]"
+              >
                 {copiedQuestion ? (
                   <>
                     <Check className="h-3.5 w-3.5 text-emerald-600" />
-                    Copied!
+                    <span>Copied</span>
                   </>
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5" />
-                    Copy
+                    <span>Copy</span>
                   </>
                 )}
-              </Button>
+              </button>
             </div>
           )}
 
           {dqMode === 'journey_90' && (
             <div
-              className="flex flex-wrap items-center justify-between gap-2"
+              className="flex shrink-0 flex-nowrap items-center justify-between gap-2 min-w-0"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex min-w-0 items-center gap-1">
                 <button
                   type="button"
                   onClick={() => handleJourneyDayChange(((safeJourneyDay - 2 + 90) % 90) + 1)}
                   aria-label="Previous 90-day journey day"
-                  className="inline-flex min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-[#53565A] hover:border-[#CB333B]/50 hover:text-[#CB333B]"
+                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-[#53565A] hover:border-[#CB333B]/50 hover:text-[#CB333B]"
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
                 <select
                   aria-label="Select 90-Day Journey Day"
                   value={safeJourneyDay}
                   onChange={(e) => handleJourneyDayChange(Number(e.target.value))}
-                  className="min-h-[44px] sm:min-h-[36px] rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#53565A] tabular-nums"
+                  className="h-8 min-w-0 rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-semibold text-[#53565A] tabular-nums"
                 >
                   {NINETY_DAY_GUARANTEE_QUESTIONS.map((q) => (
                     <option key={q.id} value={q.day}>
-                      Day {q.day} of 90
+                      Day {q.day}/90
                     </option>
                   ))}
                 </select>
-                <Button
-                  variant="primary"
-                  size="sm"
+                <button
+                  type="button"
                   onClick={() => handleJourneyDayChange((safeJourneyDay % 90) + 1)}
+                  className="inline-flex h-8 shrink-0 cursor-pointer items-center rounded-lg bg-[#CB333B] px-2.5 text-[11px] font-semibold text-white hover:bg-[#a82830]"
                 >
-                  Next Day
-                </Button>
+                  Next
+                </button>
               </div>
-              <Button variant="outline" size="sm" onClick={handleCopyQuestion}>
+              <button
+                type="button"
+                onClick={handleCopyQuestion}
+                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-[#53565A] transition-colors hover:border-[#00A3AD] hover:text-[#007a82]"
+              >
                 {copiedQuestion ? (
                   <>
                     <Check className="h-3.5 w-3.5 text-emerald-600" />
-                    Copied!
+                    <span>Copied</span>
                   </>
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5" />
-                    Copy
+                    <span>Copy</span>
                   </>
                 )}
-              </Button>
+              </button>
             </div>
           )}
 
@@ -713,8 +722,8 @@ export function DailyDialogueGeneratorCard({
             </div>
           )}
 
-          {/* Dialogue Prompt Box */}
-          <div className="flex-1 min-w-0 rounded-xl border border-[#F0B323]/45 bg-gradient-to-br from-[#FFFDF7] to-[#FFF7E0]/60 p-3.5 space-y-2.5 transition-colors hover:border-[#CB333B]/50">
+          {/* Dialogue Prompt Box (Internally scrollable so it never blows out the 6×2 grid height) */}
+          <div className="flex min-h-0 flex-1 min-w-0 flex-col justify-between overflow-y-auto overscroll-contain rounded-xl border border-[#F0B323]/45 bg-gradient-to-br from-[#FFFDF7] to-[#FFF7E0]/60 p-3 space-y-2 transition-colors hover:border-[#CB333B]/50">
             {dqMode === 'feast_365' ? (
               <>
                 {/* Feast Category Pill + Date */}
@@ -922,6 +931,7 @@ export function DailyDialogueGeneratorCard({
         feastQuestionText={feastQuestionText}
         vocation={vocation}
         isWidowed={resolvedProfile?.maritalStatus === 'widowed'}
+        sacredSpaceLabel={resolvedProfile ? formatCoupleFirstNames(resolvedProfile) : undefined}
         activeDialect={activeDialect}
         onChangeDialect={setActiveDialect}
         aspectLabels={aspectLabels}

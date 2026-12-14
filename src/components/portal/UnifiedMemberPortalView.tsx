@@ -306,11 +306,11 @@ export function UnifiedMemberPortalView({ forcedTier }: UnifiedMemberPortalViewP
       }}
       aria-label={`Open ${upcomingWeekendHeading} community details`}
       className={cn(
-        'group flex h-full w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[#00A3AD]/45 bg-white text-left shadow-xs transition-all hover:border-[#00A3AD] hover:shadow-sm active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3AD]',
-        isTabletLandscape ? 'gap-2.5 p-3.5' : 'gap-3 p-4'
+        'group flex h-full min-h-0 w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[#00A3AD]/45 bg-white text-left shadow-xs transition-all hover:border-[#00A3AD] hover:shadow-sm active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3AD]',
+        isTabletLandscape ? 'gap-2 p-3' : 'gap-2.5 p-3.5 xl:p-4'
       )}
     >
-      <div className="flex min-w-0 items-start justify-between gap-2">
+      <div className="flex shrink-0 min-w-0 items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <CalendarHeart className="h-4 w-4 shrink-0 text-[#00A3AD]" aria-hidden="true" />
@@ -338,18 +338,18 @@ export function UnifiedMemberPortalView({ forcedTier }: UnifiedMemberPortalViewP
       {/* 3 Side-by-Side Read-Only Community Sub-Cards (ZERO Financial Data) */}
       <div
         className={cn(
-          'grid min-w-0 flex-1 grid-cols-3',
-          isTabletLandscape ? 'gap-1.5' : 'gap-2'
+          'grid min-h-0 min-w-0 flex-1 grid-cols-3',
+          isTabletLandscape ? 'gap-1.5' : 'gap-2.5'
         )}
       >
         <div
           className={cn(
-            'flex min-w-0 flex-col justify-between rounded-xl border border-[#00A3AD]/25 bg-[#F4FBFB]',
-            isTabletLandscape ? 'p-2' : 'p-2.5'
+            'flex h-full min-h-0 min-w-0 flex-col justify-center gap-1 rounded-xl border border-[#00A3AD]/25 bg-[#F4FBFB]',
+            isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
           )}
         >
           <p className="truncate text-[10px] font-medium text-[#007a82]">Schedule</p>
-          <p className="mt-1 truncate font-heading text-sm font-semibold leading-tight text-[#53565A] tabular-nums">
+          <p className="truncate font-heading text-sm font-semibold leading-tight text-[#53565A] tabular-nums">
             {nextUpcomingWeekend ? formatReadableDate(nextUpcomingWeekend.startDate) : 'TBA'}
           </p>
           <p className="truncate text-[10px] font-normal text-[#53565A]/75">
@@ -359,12 +359,12 @@ export function UnifiedMemberPortalView({ forcedTier }: UnifiedMemberPortalViewP
 
         <div
           className={cn(
-            'flex min-w-0 flex-col justify-between rounded-xl border border-[#F0B323]/40 bg-[#FFFDF4]',
-            isTabletLandscape ? 'p-2' : 'p-2.5'
+            'flex h-full min-h-0 min-w-0 flex-col justify-center gap-1 rounded-xl border border-[#F0B323]/40 bg-[#FFFDF4]',
+            isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
           )}
         >
           <p className="truncate text-[10px] font-medium text-[#8C6400]">Presenting Team</p>
-          <p className="mt-1 truncate font-heading text-sm font-semibold leading-tight text-[#53565A] tabular-nums">
+          <p className="truncate font-heading text-sm font-semibold leading-tight text-[#53565A] tabular-nums">
             {presentingCouplesCount}C + 1P
           </p>
           <p className="truncate text-[10px] font-normal text-[#53565A]/75">
@@ -374,12 +374,12 @@ export function UnifiedMemberPortalView({ forcedTier }: UnifiedMemberPortalViewP
 
         <div
           className={cn(
-            'flex min-w-0 flex-col justify-between rounded-xl border border-[#CB333B]/25 bg-[#FFF7F7]',
-            isTabletLandscape ? 'p-2' : 'p-2.5'
+            'flex h-full min-h-0 min-w-0 flex-col justify-center gap-1 rounded-xl border border-[#CB333B]/25 bg-[#FFF7F7]',
+            isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
           )}
         >
           <p className="truncate text-[10px] font-medium text-[#CB333B]">Prayer Vigil</p>
-          <p className="mt-1 truncate font-heading text-sm font-semibold leading-tight text-[#53565A] tabular-nums">
+          <p className="truncate font-heading text-sm font-semibold leading-tight text-[#53565A] tabular-nums">
             {nextWeekendVigilCovered}/48 hrs
           </p>
           <p className="truncate text-[10px] font-normal text-[#53565A]/75">
@@ -561,14 +561,14 @@ export function UnifiedMemberPortalView({ forcedTier }: UnifiedMemberPortalViewP
     >
       {isLandscapeThreePanel ? (
         /* =================================================================== */
-        /* DESKTOP & TABLET LANDSCAPE: STRICT 3-PANEL BENTO (5 / 3 / 4)        */
-        /* Left (5): Role Encouragement & Journey Panel (Zero Financial Data)  */
-        /* Middle (3): Full-height Daily 10/10 DQ Widget (No Vocation Toggle)  */
-        /* Right (4): Upcoming Weekend Snapshot (Top) + Sustain 3x2 (Bottom)   */
+        /* DESKTOP & TABLET LANDSCAPE: STRICT 6×2 BENTO GRID                   */
+        /* Left (2×2): Role Encouragement & Journey Panel (Zero Financial)     */
+        /* Middle (2×2): Full-height Daily 10/10 DQ Widget (No Vocation Toggle)*/
+        /* Right (2×1 + 2×1): Upcoming Weekend Snapshot + Sustain 3×2          */
         /* =================================================================== */
         <BentoThreePanelShell
           screenMode={screenMode}
-          ariaLabel="Member Portal 3-Panel Bento Workspace"
+          ariaLabel="Member Portal 6x2 Bento Workspace"
           banner={
             <OriginalWeekendBanner
               originalWeekend={originalWeekend}
@@ -580,7 +580,7 @@ export function UnifiedMemberPortalView({ forcedTier }: UnifiedMemberPortalViewP
             />
           }
           leftPanel={
-            <div className="flex min-w-0 flex-1 flex-col [&>*]:flex-1">
+            <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden [&>*]:h-full [&>*]:min-h-0">
               <MemberEncouragementWidget
                 key={`${myProfile?.id ?? 'none'}-${activeRole}-${String(
                   myProfile?.hasWrittenTalks ?? 'auto'

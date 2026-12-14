@@ -409,7 +409,7 @@ export function Pillar1OperationalDashboard({
           ? 'min-h-[124px] px-5 py-4 gap-2'
           : isPhone
             ? 'min-h-[104px] px-3.5 py-2.5 gap-1.5'
-            : 'min-h-[132px] px-6 py-4 gap-2'
+            : 'min-h-[108px] px-5 py-3 gap-1.5'
       )}
     >
       <img
@@ -501,7 +501,13 @@ export function Pillar1OperationalDashboard({
       aria-label="Pillar 1 Operational Bento Matrix"
       className={cn(
         'phone-pillar-matrix grid min-w-0 flex-1 grid-cols-2',
-        isTabletPortrait ? 'gap-4' : isTabletLandscape ? 'gap-3' : isPhone ? 'gap-3' : 'gap-4'
+        isTabletPortrait
+          ? 'gap-4'
+          : isPhone
+            ? 'gap-3'
+            : isTabletLandscape
+              ? 'h-full min-h-0 grid-rows-2 gap-3'
+              : 'h-full min-h-0 grid-rows-2 gap-4'
       )}
     >
       {operationalCards.map((card) => (
@@ -511,14 +517,15 @@ export function Pillar1OperationalDashboard({
           onClick={card.onClick}
           aria-label={`${card.title}: ${card.metric}`}
           className={cn(
-            'group flex aspect-square w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl text-left shadow-xs transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53565A] focus-visible:ring-offset-2',
+            'group flex w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl text-left shadow-xs transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53565A] focus-visible:ring-offset-2',
+            isPortraitBento && 'aspect-square',
             isTabletPortrait
               ? 'min-h-[196px] p-5'
               : isPhone
                 ? 'min-h-[146px] p-3.5'
                 : isTabletLandscape
-                  ? 'min-h-[168px] p-3.5'
-                  : 'min-h-[190px] p-4 xl:p-5',
+                  ? 'h-full min-h-0 p-3'
+                  : 'h-full min-h-0 p-3.5 xl:p-4',
             card.cardClass
           )}
         >
@@ -686,18 +693,18 @@ export function Pillar1OperationalDashboard({
     return rows;
   }, [metrics.teamRows, activeWeekend]);
 
-  // Top-Right Staging Overview Card for Desktop & Tablet Landscape 3-Panel Grid
+  // Top-Right Staging Overview Card for Desktop & Tablet Landscape 6×2 Grid
   const upcomingWeekendStagingCard = (
     <button
       type="button"
       onClick={() => setActiveModal('candidates_roster')}
       aria-label={`Open upcoming ${batchLabel} staging overview`}
       className={cn(
-        'group flex h-full w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[#00A3AD]/45 bg-white text-left shadow-xs transition-all hover:border-[#00A3AD] hover:shadow-sm active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3AD]',
-        isTabletLandscape ? 'gap-2.5 p-3.5' : 'gap-3 p-4'
+        'group flex h-full min-h-0 w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[#00A3AD]/45 bg-white text-left shadow-xs transition-all hover:border-[#00A3AD] hover:shadow-sm active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3AD]',
+        isTabletLandscape ? 'gap-2 p-3' : 'gap-2.5 p-3.5 xl:p-4'
       )}
     >
-      <div className="flex min-w-0 items-start justify-between gap-2">
+      <div className="flex shrink-0 min-w-0 items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <Flame className="h-4 w-4 shrink-0 text-[#00A3AD]" aria-hidden="true" />
@@ -723,18 +730,18 @@ export function Pillar1OperationalDashboard({
       {/* 3 Side-by-Side Staging Sub-Cards: Candidates · Presenting Team · Prayer Couples */}
       <div
         className={cn(
-          'grid min-w-0 flex-1 grid-cols-3',
-          isTabletLandscape ? 'gap-1.5' : 'gap-2'
+          'grid min-h-0 min-w-0 flex-1 grid-cols-3',
+          isTabletLandscape ? 'gap-1.5' : 'gap-2.5'
         )}
       >
         <div
           className={cn(
-            'flex min-w-0 flex-col justify-between rounded-xl border border-[#00A3AD]/25 bg-[#F4FBFB]',
-            isTabletLandscape ? 'p-2' : 'p-2.5'
+            'flex h-full min-h-0 min-w-0 flex-col justify-center gap-1 rounded-xl border border-[#00A3AD]/25 bg-[#F4FBFB]',
+            isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
           )}
         >
           <p className="truncate text-[10px] font-medium text-[#007a82]">Candidates</p>
-          <p className="mt-1 truncate font-heading text-base font-semibold leading-tight text-[#53565A] tabular-nums">
+          <p className="truncate font-heading text-base font-semibold leading-tight text-[#53565A] tabular-nums">
             {metrics.coupleCandidates.length > 0 ? metrics.coupleCandidates.length : 4}
           </p>
           <p className="truncate text-[10px] font-normal text-[#53565A]/75">
@@ -744,12 +751,12 @@ export function Pillar1OperationalDashboard({
 
         <div
           className={cn(
-            'flex min-w-0 flex-col justify-between rounded-xl border border-[#F0B323]/40 bg-[#FFFDF4]',
-            isTabletLandscape ? 'p-2' : 'p-2.5'
+            'flex h-full min-h-0 min-w-0 flex-col justify-center gap-1 rounded-xl border border-[#F0B323]/40 bg-[#FFFDF4]',
+            isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
           )}
         >
           <p className="truncate text-[10px] font-medium text-[#8C6400]">Presenting Team</p>
-          <p className="mt-1 truncate font-heading text-base font-semibold leading-tight text-[#53565A] tabular-nums">
+          <p className="truncate font-heading text-base font-semibold leading-tight text-[#53565A] tabular-nums">
             {metrics.presentingCouplesCount}C + {metrics.presentingPriestAssigned ? '1P' : '0P'}
           </p>
           <p className="truncate text-[10px] font-normal text-[#53565A]/75">
@@ -759,12 +766,12 @@ export function Pillar1OperationalDashboard({
 
         <div
           className={cn(
-            'flex min-w-0 flex-col justify-between rounded-xl border border-[#E06D5E]/35 bg-[#FFF7F6]',
-            isTabletLandscape ? 'p-2' : 'p-2.5'
+            'flex h-full min-h-0 min-w-0 flex-col justify-center gap-1 rounded-xl border border-[#E06D5E]/35 bg-[#FFF7F6]',
+            isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
           )}
         >
           <p className="truncate text-[10px] font-medium text-[#B84C3F]">Prayer Couples</p>
-          <p className="mt-1 truncate font-heading text-base font-semibold leading-tight text-[#53565A] tabular-nums">
+          <p className="truncate font-heading text-base font-semibold leading-tight text-[#53565A] tabular-nums">
             {metrics.prayerCoveragePct}%
           </p>
           <p className="truncate text-[10px] font-normal text-[#53565A]/75">

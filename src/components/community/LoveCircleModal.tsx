@@ -146,19 +146,19 @@ export function LoveCircleModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="love-circle-modal-title"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-gray-200 bg-white shadow-xl"
+        className="relative w-[calc(100vw-1.5rem)] sm:w-full max-w-2xl max-h-[90svh] overflow-x-clip overflow-y-auto overscroll-contain rounded-2xl border border-gray-200 bg-white shadow-xl break-words safe-pb"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header with Standardized Top-Right Close Button */}
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-gray-100 bg-white px-6 py-4">
-          <div>
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-gray-100 bg-white px-4 py-3.5 sm:px-6 sm:py-4">
+          <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#007a82]">
               {isHostOnly
                 ? 'Love Circle Host Stewardship'

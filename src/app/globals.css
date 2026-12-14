@@ -598,11 +598,12 @@ html[data-view-mode="tablet"][data-orientation="landscape"] .app-mobile-bottom-n
   display: none !important;
 }
 
-/* Unified 3-Panel 5/3/4 Bento Grid: Always 12-column on Desktop & Tablet Landscape */
-html[data-screen-mode="tablet-landscape"] .bento-3panel-grid,
-html[data-screen-mode="desktop"] .bento-3panel-grid {
+/* Unified Strict 6×2 Bento Grid: Always 6 cols × 2 equal rows on Desktop & Tablet Landscape */
+html[data-screen-mode="tablet-landscape"] .bento-6x2-grid,
+html[data-screen-mode="desktop"] .bento-6x2-grid {
   display: grid !important;
-  grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
   align-items: stretch !important;
 }
 

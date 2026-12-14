@@ -179,7 +179,7 @@ export function OriginalWeekendBanner({
         }}
         aria-label={`${greetingPrefix}, ${greetingName}. ${compactSubtitle}`}
         className={cn(
-          'group relative flex min-h-[138px] w-full min-w-0 cursor-pointer flex-col justify-between gap-3 overflow-hidden rounded-2xl border border-gray-200/80 bg-[#261407] px-6 py-4 text-left text-white shadow-sm transition-all hover:border-[#F0B323]/65 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CB333B]',
+          'group relative flex min-h-[116px] w-full min-w-0 cursor-pointer flex-col justify-between gap-2 overflow-hidden rounded-2xl border border-gray-200/80 bg-[#261407] px-5 py-3 text-left text-white shadow-sm transition-all hover:border-[#F0B323]/65 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CB333B]',
           className
         )}
       >

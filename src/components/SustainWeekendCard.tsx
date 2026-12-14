@@ -948,7 +948,7 @@ export function SustainWeekendCard({
       {modalOnly ? (
         modalOpen && (
           <div
-            className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 p-3 sm:p-5 backdrop-blur-xs"
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-5 backdrop-blur-xs"
             role="dialog"
             aria-modal="true"
             aria-labelledby="post-login-sustain-modal-title"
@@ -957,7 +957,7 @@ export function SustainWeekendCard({
             }}
           >
             <div
-              className="relative flex w-full max-w-[95vw] sm:max-w-2xl max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-gray-200/90 bg-white shadow-xl"
+              className="relative flex w-[calc(100vw-1.5rem)] sm:w-full sm:max-w-2xl max-h-[90svh] flex-col overflow-hidden rounded-2xl border border-gray-200/90 bg-white shadow-xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div
@@ -966,9 +966,9 @@ export function SustainWeekendCard({
               />
 
               {/* Modal Header with Standardized Top-Right Close Button */}
-              <div className="flex items-start justify-between gap-3 border-b border-gray-100 bg-white px-4 py-4 sm:px-6">
+              <div className="flex shrink-0 items-start justify-between gap-3 border-b border-gray-100 bg-white px-4 py-3.5 sm:px-6 sm:py-4">
                 <div className="min-w-0 space-y-1">
-                  <p className="text-xs font-medium lowercase text-[#CB333B]">
+                  <p className="text-xs font-medium lowercase text-[#CB333B] break-words">
                     paying forward the gift of the weekend · six ways to accompany
                   </p>
                   <h2
@@ -977,7 +977,7 @@ export function SustainWeekendCard({
                   >
                     sustain {weekendName.toLowerCase()} weekend
                   </h2>
-                  <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-montserrat-light text-[#53565A]/80 tabular-nums">
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-normal text-[#53565A]/80 tabular-nums">
                     <span className="inline-flex items-center gap-1">
                       <Calendar className="h-3 w-3 shrink-0 text-[#CB333B]" />
                       {formattedDates}
@@ -1009,8 +1009,8 @@ export function SustainWeekendCard({
               </div>
 
               {/* Scrollable Body: Quiet Continuity Note + All 6 Companioning Efforts */}
-              <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-montserrat-light text-[#53565A]/80 tabular-nums">
+              <div className="flex-1 min-w-0 overflow-x-clip overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5 space-y-4 break-words">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-normal text-[#53565A]/80 tabular-nums">
                   <span>
                     Choose any way to accompany our upcoming candidates and Presenting Team.
                   </span>
@@ -1031,7 +1031,7 @@ export function SustainWeekendCard({
                 {renderSixEffortsGrid('modal')}
 
                 {reminderAlerts.length > 0 && (
-                  <div className="flex items-start gap-2 border-t border-gray-100 pt-3 text-xs font-montserrat-light text-[#53565A]/80">
+                  <div className="flex items-start gap-2 border-t border-gray-100 pt-3 text-xs font-normal text-[#53565A]/80">
                     <Bell className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D49A14]" />
                     <p className="leading-snug">
                       <strong className="font-semibold text-[#53565A]">
@@ -1044,7 +1044,7 @@ export function SustainWeekendCard({
               </div>
 
               {/* Clean Exit & Portal Bridge Footer (Prevents any Dead End) */}
-              <div className="flex flex-col-reverse gap-2.5 border-t border-gray-100 bg-[#FAFAF8] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+              <div className="shrink-0 flex flex-col-reverse gap-2 border-t border-gray-100 bg-[#FAFAF8] px-4 pt-3 pb-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-3.5 safe-pb">
                 <button
                   type="button"
                   onClick={() => onCloseModal?.()}
@@ -1074,16 +1074,16 @@ export function SustainWeekendCard({
           {pillarDesktop3x2 ? (
             <section
               aria-label="Sustain the Next Weekend"
-              className={`relative flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#F0B323]/60 bg-white shadow-xs transition-shadow hover:border-[#F0B323] hover:shadow-sm ${
-                isTabletLandscape ? 'gap-2.5 p-3.5' : 'gap-3 p-4'
+              className={`relative flex h-full min-h-0 min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#F0B323]/60 bg-white shadow-xs transition-shadow hover:border-[#F0B323] hover:shadow-sm ${
+                isTabletLandscape ? 'gap-2 p-3' : 'gap-2.5 p-3.5 xl:p-4'
               }`}
             >
-              <div className="flex min-w-0 items-start justify-between gap-2">
+              <div className="flex shrink-0 min-w-0 items-start justify-between gap-2">
                 <div className="min-w-0">
                   <button
                     type="button"
                     onClick={() => setMobileGlanceOpen(true)}
-                    className="group inline-flex min-h-[28px] max-w-full cursor-pointer items-center gap-1.5 text-left"
+                    className="group inline-flex min-h-[24px] max-w-full cursor-pointer items-center gap-1.5 text-left"
                   >
                     <h2 className="truncate font-heading text-sm font-medium lowercase text-[#53565A] group-hover:text-[#CB333B] transition-colors">
                       sustain the next weekend
@@ -1103,12 +1103,16 @@ export function SustainWeekendCard({
               </div>
 
               {/* Strict 3×2 Grid of 6 Sustain Mini-Widgets */}
-              <div className={`grid min-w-0 flex-1 grid-cols-3 ${isTabletLandscape ? 'gap-1.5' : 'gap-2'}`}>
+              <div
+                className={`grid min-h-0 min-w-0 flex-1 grid-cols-3 grid-rows-2 ${
+                  isTabletLandscape ? 'gap-1.5' : 'gap-2'
+                }`}
+              >
                 <button
                   type="button"
                   onClick={() => setInviteOpen(true)}
-                  className={`group flex min-h-[58px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border text-left transition-all active:scale-[0.98] ${
-                    isTabletLandscape ? 'p-2' : 'p-2.5'
+                  className={`group flex h-full min-h-0 min-w-0 cursor-pointer flex-col justify-center gap-1 rounded-xl border text-left transition-all active:scale-[0.98] ${
+                    isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
                   } ${
                     myReferrals.length > 0
                       ? 'border-emerald-300 bg-emerald-50/70 hover:border-emerald-400'
@@ -1116,15 +1120,15 @@ export function SustainWeekendCard({
                   }`}
                 >
                   <span aria-hidden="true" className="text-sm leading-none">🕯️</span>
-                  <span className="mt-1 line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#8C6400]">
+                  <span className="line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#8C6400]">
                     Pass on the Light
                   </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setVigilOpen(true)}
-                  className={`group flex min-h-[58px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border text-left transition-all active:scale-[0.98] ${
-                    isTabletLandscape ? 'p-2' : 'p-2.5'
+                  className={`group flex h-full min-h-0 min-w-0 cursor-pointer flex-col justify-center gap-1 rounded-xl border text-left transition-all active:scale-[0.98] ${
+                    isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
                   } ${
                     myVigilHoursCount > 0
                       ? 'border-emerald-300 bg-emerald-50/70 hover:border-emerald-400'
@@ -1132,15 +1136,15 @@ export function SustainWeekendCard({
                   }`}
                 >
                   <span aria-hidden="true" className="text-sm leading-none">🙏</span>
-                  <span className="mt-1 line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#8C6400]">
+                  <span className="line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#8C6400]">
                     Pray for the Weekend
                   </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPrayerCoupleOpen(true)}
-                  className={`group flex min-h-[58px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border text-left transition-all active:scale-[0.98] ${
-                    isTabletLandscape ? 'p-2' : 'p-2.5'
+                  className={`group flex h-full min-h-0 min-w-0 cursor-pointer flex-col justify-center gap-1 rounded-xl border text-left transition-all active:scale-[0.98] ${
+                    isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
                   } ${
                     myOffer
                       ? 'border-emerald-300 bg-emerald-50/70 hover:border-emerald-400'
@@ -1148,15 +1152,15 @@ export function SustainWeekendCard({
                   }`}
                 >
                   <span aria-hidden="true" className="text-sm leading-none">💌</span>
-                  <span className="mt-1 line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#CB333B]">
+                  <span className="line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#CB333B]">
                     Pray for a Couple
                   </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setClearTheWayOpen(true)}
-                  className={`group flex min-h-[58px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border text-left transition-all active:scale-[0.98] ${
-                    isTabletLandscape ? 'p-2' : 'p-2.5'
+                  className={`group flex h-full min-h-0 min-w-0 cursor-pointer flex-col justify-center gap-1 rounded-xl border text-left transition-all active:scale-[0.98] ${
+                    isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
                   } ${
                     myLogisticsOffers.length > 0
                       ? 'border-emerald-300 bg-emerald-50/70 hover:border-emerald-400'
@@ -1164,15 +1168,15 @@ export function SustainWeekendCard({
                   }`}
                 >
                   <span aria-hidden="true" className="text-sm leading-none">🚗</span>
-                  <span className="mt-1 line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#007a82]">
+                  <span className="line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#007a82]">
                     Clear the Way
                   </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setKeepDreamAliveOpen(true)}
-                  className={`group flex min-h-[58px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border text-left transition-all active:scale-[0.98] ${
-                    isTabletLandscape ? 'p-2' : 'p-2.5'
+                  className={`group flex h-full min-h-0 min-w-0 cursor-pointer flex-col justify-center gap-1 rounded-xl border text-left transition-all active:scale-[0.98] ${
+                    isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
                   } ${
                     myGiftsForWeekend.length > 0
                       ? 'border-emerald-300 bg-emerald-50/70 hover:border-emerald-400'
@@ -1180,15 +1184,15 @@ export function SustainWeekendCard({
                   }`}
                 >
                   <span aria-hidden="true" className="text-sm leading-none">💛</span>
-                  <span className="mt-1 line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#8C6400]">
+                  <span className="line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#8C6400]">
                     Keep the Dream Alive
                   </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleOneTapSalubongClick()}
-                  className={`group flex min-h-[58px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border text-left transition-all active:scale-[0.98] ${
-                    isTabletLandscape ? 'p-2' : 'p-2.5'
+                  className={`group flex h-full min-h-0 min-w-0 cursor-pointer flex-col justify-center gap-1 rounded-xl border text-left transition-all active:scale-[0.98] ${
+                    isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
                   } ${
                     isSalubongGoing
                       ? 'border-emerald-300 bg-emerald-50/70 hover:border-emerald-400'
@@ -1196,7 +1200,7 @@ export function SustainWeekendCard({
                   }`}
                 >
                   <span aria-hidden="true" className="text-sm leading-none">🕊️</span>
-                  <span className="mt-1 line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#CB333B]">
+                  <span className="line-clamp-2 font-heading text-[11px] font-semibold leading-tight text-[#53565A] group-hover:text-[#CB333B]">
                     Join the Salubong
                   </span>
                 </button>

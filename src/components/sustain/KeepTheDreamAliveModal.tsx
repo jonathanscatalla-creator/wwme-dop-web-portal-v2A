@@ -161,7 +161,7 @@ export function KeepTheDreamAliveModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-3 sm:p-5 backdrop-blur-xs"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 p-3 sm:p-5 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="keep-dream-alive-title"
@@ -171,11 +171,11 @@ export function KeepTheDreamAliveModal({
       }}
     >
       <div
-        className="relative flex w-full max-w-3xl max-h-[92vh] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl"
+        className="relative flex w-[calc(100vw-1.5rem)] sm:w-full max-w-3xl max-h-[90svh] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header with Optional Single-Modal ← Back + Top-Right 44×44 Close Button */}
-        <div className="flex items-start justify-between gap-4 border-b border-gray-100 bg-white px-5 py-4 sm:px-6">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-gray-100 bg-white px-4 py-3.5 sm:px-6 sm:py-4">
           <div className="min-w-0">
             {viewingGiftProof ? (
               <div className="space-y-1">
@@ -196,12 +196,12 @@ export function KeepTheDreamAliveModal({
               </div>
             ) : (
               <>
-                <p className="text-xs font-medium text-[#CB333B]">
+                <p className="text-xs font-medium text-[#CB333B] break-words">
                   {weekendName} Weekend · {weekend.venueName}
                 </p>
                 <h2
                   id="keep-dream-alive-title"
-                  className="mt-0.5 flex items-center gap-2 font-heading text-lg font-medium lowercase text-[#53565A] sm:text-xl"
+                  className="mt-0.5 flex items-center gap-2 font-heading text-lg font-medium lowercase text-[#53565A] sm:text-xl break-words"
                 >
                   <span aria-hidden="true">💛</span>
                   <span>keep the dream alive — sponsor or support the weekend</span>
@@ -224,7 +224,7 @@ export function KeepTheDreamAliveModal({
 
         {/* Single-Modal Body: Proof Viewer OR Gift Pledge Form */}
         {viewingGiftProof?.proofAttachment ? (
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 min-w-0 overflow-x-clip overflow-y-auto overscroll-contain safe-pb">
             <SingleModalReceiptViewerPane
               attachments={[viewingGiftProof.proofAttachment]}
               canManage={false}

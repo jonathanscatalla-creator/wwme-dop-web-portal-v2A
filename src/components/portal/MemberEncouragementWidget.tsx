@@ -1179,8 +1179,8 @@ export function MemberEncouragementWidget({
         mode={inlineAlways ? 'always-inline' : 'adaptive'}
         inlineClassName={
           inlineAlways
-            ? `flex h-full min-w-0 flex-col rounded-2xl border border-gray-200/85 bg-white shadow-xs ${
-                compactPadding ? 'p-3.5' : 'p-4 xl:p-5'
+            ? `flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-gray-200/85 bg-white shadow-xs ${
+                compactPadding ? 'p-3' : 'p-3.5 xl:p-4'
               }`
             : 'min-w-0 rounded-2xl bg-transparent p-0'
         }
@@ -1202,7 +1202,13 @@ export function MemberEncouragementWidget({
           if (!open) setSelectedCoupleId(null);
         }}
       >
-        <div className={inlineAlways ? 'min-w-0 flex-1' : 'min-w-0 p-1 sm:p-2'}>
+        <div
+          className={
+            inlineAlways
+              ? 'min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pr-0.5'
+              : 'min-w-0 p-1 sm:p-2'
+          }
+        >
           {workspaceBody}
         </div>
       </AdaptiveWidgetCard>
@@ -1397,13 +1403,19 @@ export function MemberEncouragementWidget({
         mode={inlineAlways ? 'always-inline' : 'adaptive'}
         inlineClassName={
           inlineAlways
-            ? `flex h-full min-w-0 flex-col rounded-2xl border border-gray-200/85 bg-white shadow-xs ${
-                compactPadding ? 'p-3.5' : 'p-4 xl:p-5'
+            ? `flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-gray-200/85 bg-white shadow-xs ${
+                compactPadding ? 'p-3' : 'p-3.5 xl:p-4'
               }`
             : 'min-w-0 rounded-2xl bg-transparent p-0'
         }
       >
-        <div className={inlineAlways ? 'min-w-0 flex-1' : 'min-w-0 p-1 sm:p-2'}>
+        <div
+          className={
+            inlineAlways
+              ? 'min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pr-0.5'
+              : 'min-w-0 p-1 sm:p-2'
+          }
+        >
           {preTeamBody}
         </div>
       </AdaptiveWidgetCard>
@@ -1540,13 +1552,19 @@ export function MemberEncouragementWidget({
       mode={inlineAlways ? 'always-inline' : 'adaptive'}
       inlineClassName={
         inlineAlways
-          ? `flex h-full min-w-0 flex-col rounded-2xl border border-gray-200/85 bg-white shadow-xs ${
-              compactPadding ? 'p-3.5' : 'p-4 xl:p-5'
+          ? `flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-gray-200/85 bg-white shadow-xs ${
+              compactPadding ? 'p-3' : 'p-3.5 xl:p-4'
             }`
           : 'min-w-0 rounded-2xl bg-transparent p-0'
       }
     >
-      <div className={inlineAlways ? 'min-w-0 flex-1' : 'min-w-0 p-1 sm:p-2'}>
+      <div
+        className={
+          inlineAlways
+            ? 'min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pr-0.5'
+            : 'min-w-0 p-1 sm:p-2'
+        }
+      >
         {encounteredBody}
       </div>
     </AdaptiveWidgetCard>

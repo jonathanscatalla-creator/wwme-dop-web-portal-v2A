@@ -21,28 +21,23 @@ export function PrivacyNoticeModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/50 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm"
       onClick={closePrivacyModal}
     >
       <div
-        className="relative w-full sm:max-w-2xl bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-gray-100 max-h-[92vh] sm:max-h-[90vh] flex flex-col overflow-hidden"
+        className="relative w-[calc(100vw-1.5rem)] sm:w-full sm:max-w-2xl bg-white rounded-2xl shadow-2xl border border-gray-100 max-h-[90svh] flex flex-col overflow-hidden"
         role="dialog"
         aria-modal="true"
         aria-labelledby="privacy-notice-title"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Mobile Slide-Up Handle Bar */}
-        <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
-          <span className="h-1 w-10 rounded-full bg-gray-300" />
-        </div>
-
         {/* Sticky Header */}
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 px-5 sm:px-6 py-3.5 sm:py-4 border-b border-gray-100 bg-gray-50/70">
+        <div className="shrink-0 flex items-start justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-gray-100 bg-gray-50/70">
           <div className="flex items-center gap-3 min-w-0">
             <img
               src="/logos/WWME_Primary_Logo_RGB_English.png"
               alt="WWME Philippines Logo"
-              className="h-8 w-auto object-contain shrink-0 hidden xs:block sm:block"
+              className="h-8 w-auto object-contain shrink-0 hidden sm:block"
             />
             <div className="w-9 h-9 rounded-full bg-[#CB333B]/10 flex items-center justify-center text-[#CB333B] shrink-0">
               <ShieldCheck className="w-5 h-5" />
@@ -50,9 +45,9 @@ export function PrivacyNoticeModal() {
             <div className="min-w-0">
               <h2
                 id="privacy-notice-title"
-                className="font-heading text-base sm:text-xl font-bold text-[#53565A] truncate"
+                className="font-heading text-base sm:text-xl font-medium lowercase text-[#53565A] truncate"
               >
-                WWME DOP Privacy Notice
+                wwme dop privacy notice
               </h2>
               <p className="text-[11px] sm:text-xs text-gray-500 truncate">
                 Worldwide Marriage Encounter (WWME) Philippines – Diocese of Parañaque Chapter
@@ -62,7 +57,7 @@ export function PrivacyNoticeModal() {
           <button
             type="button"
             onClick={closePrivacyModal}
-            className="p-2 text-gray-400 hover:text-[#CB333B] rounded-full hover:bg-gray-100 transition-colors shrink-0 cursor-pointer"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-gray-400 hover:text-[#CB333B] rounded-full hover:bg-gray-100 transition-colors shrink-0 cursor-pointer"
             aria-label="Close Privacy Notice modal"
           >
             <X className="w-5 h-5" />

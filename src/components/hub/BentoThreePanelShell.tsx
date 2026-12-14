@@ -7,30 +7,34 @@ import { cn } from '@/lib/utils';
 export interface BentoThreePanelShellProps {
   /** Active screen mode — expected to be 'desktop' or 'tablet-landscape' */
   screenMode: ScreenMode;
-  /** Top full-width compact banner (~120–132px, spanning 100% of main workspace) */
+  /** Top full-width compact banner (~116–128px, spanning 100% of main workspace) */
   banner?: ReactNode;
-  /** Left Panel (col-span-5): 2×2 role matrix for Board roles, or Role Encouragement & Journey Panel for Non-Board tiers */
+  /** Left Panel (col-span-2 row-span-2): 2×2 role matrix for Board roles, or Role Encouragement & Journey Panel for Non-Board tiers */
   leftPanel: ReactNode;
-  /** Middle Panel (col-span-3): Daily 10/10 Dialogue Question card stretching full height */
+  /** Middle Panel (col-span-2 row-span-2): Daily 10/10 Dialogue Question card (full 1/3 width × 2 rows tall) */
   middlePanel: ReactNode;
-  /** Top-Right Panel (col-span-4, upper half): Role-specific workspace/overview card */
+  /** Top-Right Panel (col-span-2 row-span-1): Role-specific workspace/overview card */
   topRightPanel: ReactNode;
-  /** Bottom-Right Panel (col-span-4, lower half): Sustain the Next Weekend 3×2 mini-widget card */
+  /** Bottom-Right Panel (col-span-2 row-span-1): Sustain the Next Weekend 3×2 mini-widget card */
   bottomRightPanel: ReactNode;
-  /** Optional content rendered cleanly below the 3-panel hero Bento grid */
+  /** Optional content rendered cleanly below the 6×2 Bento grid */
   belowGrid?: ReactNode;
-  /** Accessible section label for the 3-panel Bento grid */
+  /** Accessible section label for the 6×2 Bento grid */
   ariaLabel?: string;
   /** Optional additional wrapper className */
   className?: string;
 }
 
 /**
- * Unified 3-Panel Bento Layout Shell for Desktop (`mode === 'desktop'`) and
+ * Unified Strict 6×2 Bento Grid Shell for Desktop (`mode === 'desktop'`) and
  * Tablet Landscape (`mode === 'tablet-landscape'`) across ALL portal roles.
  *
- * Enforces the exact 5 / 3 / 4 horizontal proportion (`grid-cols-12 items-stretch`)
- * immediately without `lg:` gating so Tablet Landscape never collapses into stacked columns.
+ * Geometry: `grid-cols-6 grid-rows-2` with bounded viewport height so all 2 rows
+ * fit cleanly above the fold:
+ *   - Left:         `col-span-2 row-span-2` (2×2 units, 33.3% width)
+ *   - Middle:       `col-span-2 row-span-2` (2×2 units, 33.3% width)
+ *   - Top-Right:    `col-span-2 row-span-1` (2×1 units, 33.3% width)
+ *   - Bottom-Right: `col-span-2 row-span-1` (2×1 units, 33.3% width)
  */
 export function BentoThreePanelShell({
   screenMode,
@@ -40,7 +44,7 @@ export function BentoThreePanelShell({
   topRightPanel,
   bottomRightPanel,
   belowGrid,
-  ariaLabel = '3-Panel Bento Workspace',
+  ariaLabel = '6x2 Bento Workspace',
   className,
 }: BentoThreePanelShellProps) {
   const isTabletLandscape = screenMode === 'tablet-landscape';
@@ -56,29 +60,34 @@ export function BentoThreePanelShell({
       {/* Top Full-Width Compact Banner */}
       {banner ? <div className="min-w-0 w-full">{banner}</div> : null}
 
-      {/* Main 3-Panel Grid (Strict 5 / 3 / 4 Proportion) */}
+      {/* Main Strict 6-Column × 2-Row Bento Grid (Equal 1/3 Width Panels, Equal 1fr Rows) */}
       <section
         aria-label={ariaLabel}
         className={cn(
-          'bento-3panel-grid grid min-w-0 grid-cols-12 items-stretch',
-          isTabletLandscape ? 'gap-3' : 'gap-4'
+          'bento-6x2-grid grid min-w-0 grid-cols-6 grid-rows-2',
+          isTabletLandscape
+            ? 'h-[calc(100svh-13.5rem)] min-h-[430px] max-h-[540px] gap-3'
+            : 'h-[calc(100svh-14.5rem)] min-h-[460px] max-h-[580px] gap-4'
         )}
       >
-        {/* Left Panel (5/12 width) */}
-        <div className="col-span-5 flex min-w-0 flex-col">{leftPanel}</div>
+        {/* Left Group (2 units wide × 2 units tall) */}
+        <div className="col-span-2 row-span-2 flex min-h-0 min-w-0 flex-col overflow-hidden">
+          {leftPanel}
+        </div>
 
-        {/* Middle Panel (3/12 width): Full-height Daily 10/10 Dialogue Question */}
-        <div className="col-span-3 flex min-w-0 flex-col [&>*]:flex-1">{middlePanel}</div>
+        {/* Middle Widget (2 units wide × 2 units tall): Daily 10/10 Dialogue Question */}
+        <div className="col-span-2 row-span-2 flex min-h-0 min-w-0 flex-col overflow-hidden [&>*]:h-full [&>*]:min-h-0">
+          {middlePanel}
+        </div>
 
-        {/* Right Panel (4/12 width): Stacked Top-Right + Bottom-Right (50/50 height split) */}
-        <div
-          className={cn(
-            'col-span-4 flex min-w-0 flex-col',
-            isTabletLandscape ? 'gap-3' : 'gap-4'
-          )}
-        >
-          <div className="flex min-w-0 flex-1 flex-col [&>*]:flex-1">{topRightPanel}</div>
-          <div className="flex min-w-0 flex-1 flex-col [&>*]:flex-1">{bottomRightPanel}</div>
+        {/* Top-Right Widget (2 units wide × 1 unit tall): Role Overview / Upcoming Weekend */}
+        <div className="col-span-2 row-span-1 flex min-h-0 min-w-0 flex-col overflow-hidden [&>*]:h-full [&>*]:min-h-0">
+          {topRightPanel}
+        </div>
+
+        {/* Bottom-Right Widget (2 units wide × 1 unit tall): Sustain the Next Weekend */}
+        <div className="col-span-2 row-span-1 flex min-h-0 min-w-0 flex-col overflow-hidden [&>*]:h-full [&>*]:min-h-0">
+          {bottomRightPanel}
         </div>
       </section>
 

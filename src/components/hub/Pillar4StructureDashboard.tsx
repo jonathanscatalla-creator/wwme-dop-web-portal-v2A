@@ -422,7 +422,7 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
   const desktopMergedBanner = (
     <section
       aria-label="Pillar 4 Structure and Finance Header"
-      className="relative flex min-h-[132px] w-full min-w-0 items-center justify-between gap-4 overflow-hidden rounded-2xl border border-amber-900/20 px-6 py-4 shadow-sm"
+      className="relative flex min-h-[108px] w-full min-w-0 items-center justify-between gap-4 overflow-hidden rounded-2xl border border-amber-900/20 px-5 py-3 shadow-sm"
     >
       <div
         aria-hidden="true"
@@ -499,8 +499,8 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
           : isPhone
             ? 'gap-3'
             : isTabletLandscape
-              ? 'gap-3 h-full'
-              : 'gap-4 h-full'
+              ? 'h-full min-h-0 grid-rows-2 gap-3'
+              : 'h-full min-h-0 grid-rows-2 gap-4'
       )}
     >
       {matrixCards.map((card) => (
@@ -510,14 +510,15 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
           onClick={card.onClick}
           aria-label={`${card.title}: ${card.metric}`}
           className={cn(
-            'group flex aspect-square w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl text-left shadow-xs transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53565A] focus-visible:ring-offset-2',
+            'group flex w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl text-left shadow-xs transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53565A] focus-visible:ring-offset-2',
+            isPortraitBento && 'aspect-square',
             isTabletPortrait
               ? 'min-h-[196px] p-5'
               : isPhone
                 ? 'min-h-[146px] p-3.5'
                 : isTabletLandscape
-                  ? 'min-h-[164px] p-3.5'
-                  : 'min-h-[186px] p-4 xl:p-5',
+                  ? 'h-full min-h-0 p-3'
+                  : 'h-full min-h-0 p-3.5 xl:p-4',
             card.cardClass
           )}
         >
@@ -648,11 +649,11 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
       }}
       aria-label="Open Financial Ledger and Claims Queue"
       className={cn(
-        'group flex h-full min-w-0 cursor-pointer flex-col justify-between rounded-2xl border border-[#CB333B]/30 bg-white text-left shadow-xs transition-all hover:border-[#CB333B] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CB333B]',
-        isTabletLandscape ? 'gap-2.5 p-3.5' : 'gap-3 p-4'
+        'group flex h-full min-h-0 min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[#CB333B]/30 bg-white text-left shadow-xs transition-all hover:border-[#CB333B] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CB333B]',
+        isTabletLandscape ? 'gap-2 p-3' : 'gap-2.5 p-3.5 xl:p-4'
       )}
     >
-      <div className="flex min-w-0 items-start justify-between gap-2">
+      <div className="flex shrink-0 min-w-0 items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <Landmark className="h-4 w-4 shrink-0 text-[#CB333B]" aria-hidden="true" />
@@ -672,51 +673,51 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
 
       <div
         className={cn(
-          'grid min-w-0 flex-1',
-          isPortraitBento ? 'grid-cols-1 gap-2 sm:grid-cols-3' : isTabletLandscape ? 'grid-cols-3 gap-1.5' : 'grid-cols-3 gap-2'
+          'grid min-h-0 min-w-0 flex-1',
+          isPortraitBento ? 'grid-cols-1 gap-2 sm:grid-cols-3' : isTabletLandscape ? 'grid-cols-3 gap-1.5' : 'grid-cols-3 gap-2.5'
         )}
       >
         <div
           className={cn(
-            'flex min-w-0 flex-col justify-between rounded-xl border border-[#CB333B]/25 bg-[#FFF7F7]',
-            isTabletLandscape ? 'p-2' : 'p-2.5'
+            'flex h-full min-h-0 min-w-0 flex-col justify-center gap-1 rounded-xl border border-[#CB333B]/25 bg-[#FFF7F7]',
+            isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
           )}
         >
           <p className="truncate text-[10px] font-medium text-[#CB333B]">Reconciled Balance</p>
-          <p className="mt-0.5 font-heading text-sm font-semibold tabular-nums text-[#53565A]">
+          <p className="truncate font-heading text-sm font-semibold tabular-nums text-[#53565A]">
             {metrics.collectedFormatted}
           </p>
-          <p className="mt-0.5 text-[10.5px] font-normal leading-snug text-[#53565A]/85 break-words">
+          <p className="line-clamp-2 text-[10px] font-normal leading-snug text-[#53565A]/80">
             Balanced • {weekendFinancialReports.length} Weekend reports
           </p>
         </div>
 
         <div
           className={cn(
-            'flex min-w-0 flex-col justify-between rounded-xl border border-[#F0B323]/40 bg-[#FFFDF4]',
-            isTabletLandscape ? 'p-2' : 'p-2.5'
+            'flex h-full min-h-0 min-w-0 flex-col justify-center gap-1 rounded-xl border border-[#F0B323]/40 bg-[#FFFDF4]',
+            isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
           )}
         >
           <p className="truncate text-[10px] font-medium text-[#8C6400]">Reimbursements</p>
-          <p className="mt-0.5 font-heading text-sm font-semibold tabular-nums text-[#53565A]">
+          <p className="truncate font-heading text-sm font-semibold tabular-nums text-[#53565A]">
             {metrics.pendingReimbursementsCount} Pending
           </p>
-          <p className="mt-0.5 text-[10.5px] font-normal leading-snug text-[#53565A]/85 break-words">
+          <p className="line-clamp-2 text-[10px] font-normal leading-snug text-[#53565A]/80">
             Receipt Vault &amp; RA 10173 proof retention ready
           </p>
         </div>
 
         <div
           className={cn(
-            'flex min-w-0 flex-col justify-between rounded-xl border border-[#00A3AD]/25 bg-[#F0FAFB]',
-            isTabletLandscape ? 'p-2' : 'p-2.5'
+            'flex h-full min-h-0 min-w-0 flex-col justify-center gap-1 rounded-xl border border-[#00A3AD]/25 bg-[#F0FAFB]',
+            isTabletLandscape ? 'px-2 py-1.5' : 'px-2.5 py-2'
           )}
         >
           <p className="truncate text-[10px] font-medium text-[#007a82]">Claim Link Queue</p>
-          <p className="mt-0.5 font-heading text-sm font-semibold tabular-nums text-[#53565A]">
+          <p className="truncate font-heading text-sm font-semibold tabular-nums text-[#53565A]">
             {metrics.pendingClaimsCount} Ready
           </p>
-          <p className="mt-0.5 text-[10.5px] font-normal leading-snug text-[#53565A]/85 break-words">
+          <p className="line-clamp-2 text-[10px] font-normal leading-snug text-[#53565A]/80">
             Single-use 7-day member onboarding links
           </p>
         </div>

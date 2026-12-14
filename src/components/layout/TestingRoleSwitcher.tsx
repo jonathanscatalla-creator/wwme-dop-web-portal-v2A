@@ -102,13 +102,13 @@ export function TestingRoleSwitcher({
     <div
       ref={containerRef}
       className={cn(
-        'fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2 safe-pb',
+        'fixed bottom-4 right-4 z-30 flex flex-col items-end gap-2 safe-pb',
         className
       )}
     >
       {open && (
         <div
-          role="dialog"
+          role="region"
           aria-label="Select Test Role"
           className="w-[min(92vw,320px)] max-h-[70svh] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl flex flex-col"
         >

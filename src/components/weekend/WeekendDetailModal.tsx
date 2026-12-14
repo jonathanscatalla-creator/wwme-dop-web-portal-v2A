@@ -454,20 +454,22 @@ function WeekendDetailModalBody({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4"
+      role="dialog"
+      aria-modal="true"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="relative flex w-[calc(100vw-1.5rem)] sm:w-full max-w-3xl max-h-[90svh] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Sticky Header */}
-        <div className="sticky top-0 z-10 flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 bg-gradient-to-r from-[#53565A]/8 via-white to-[#00A3AD]/10 pl-5 pr-16 py-4">
+        <div className="relative shrink-0 flex flex-wrap items-start justify-between gap-2.5 border-b border-slate-200 bg-gradient-to-r from-[#53565A]/8 via-white to-[#00A3AD]/10 pl-4 pr-14 py-3.5 sm:pl-5 sm:pr-16 sm:py-4">
           <button
             type="button"
             onClick={onClose}
             aria-label="Close Weekend details"
-            className="absolute right-3.5 top-3.5 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-[#CB333B]"
+            className="absolute right-2.5 top-2.5 sm:right-3.5 sm:top-3.5 z-10 inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-[#CB333B]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -606,9 +608,10 @@ function WeekendDetailModalBody({
           </div>
         </div>
 
-        {/* Body */}
+        {/* Scrollable Body */}
+        <div className="flex-1 min-w-0 overflow-x-clip overflow-y-auto overscroll-contain break-words safe-pb">
         {!isEditing ? (
-          <div className="space-y-5 p-5 text-xs">
+          <div className="space-y-5 p-4 sm:p-5 text-xs">
             {quickRevisionNotice && (
               <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
@@ -1557,6 +1560,7 @@ function WeekendDetailModalBody({
             </div>
           </form>
         )}
+        </div>
       </div>
 
       <WeekendFinancialReportModal

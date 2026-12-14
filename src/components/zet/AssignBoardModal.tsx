@@ -212,16 +212,18 @@ function AssignBoardModalBody({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-3 sm:p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-3 sm:p-4"
+      role="dialog"
+      aria-modal="true"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="w-[calc(100vw-1.5rem)] sm:w-full max-w-2xl max-h-[90svh] overflow-x-clip overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white shadow-2xl break-words safe-pb"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-slate-200 bg-white/95 backdrop-blur px-5 py-4">
-          <div>
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-slate-200 bg-white/95 backdrop-blur px-4 py-3.5 sm:px-5 sm:py-4">
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
               <EntityTagButton
                 variant="gold"
