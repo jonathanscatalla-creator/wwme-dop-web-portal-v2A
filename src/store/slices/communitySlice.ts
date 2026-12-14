@@ -329,19 +329,15 @@ export const createCommunitySlice: StateCreator<CommunioState, [], [], Community
           };
         });
         if (typeof window !== 'undefined') {
-          fetch('/api/sheets/roster', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              action: 'CREATE',
-              record_id: created.id,
-              entityType: created.entityType,
-              changed_by: stateBefore.authEmail || stateBefore.activeRole,
-              profile: created,
-              old_data: null,
-              new_data: created,
-            }),
-          }).catch(() => {});
+          import('@/lib/sheets-client-sync')
+            .then(({ syncRosterMutationToSheet }) =>
+              syncRosterMutationToSheet({
+                action: 'CREATE',
+                profile: created,
+                actorEmail: stateBefore.authEmail || stateBefore.activeRole,
+              })
+            )
+            .catch(() => {});
         }
       },
       mergeSheetCommunityProfiles: (incoming) => {
