@@ -513,11 +513,6 @@ html[data-view-mode="phone"] .app-mobile-drawer {
   display: flex !important;
 }
 
-html[data-screen-mode="phone"] .app-mobile-bottom-nav,
-html[data-view-mode="phone"] .app-mobile-bottom-nav {
-  display: block !important;
-}
-
 html[data-screen-mode="phone"] .app-phone-widget-card,
 html[data-view-mode="phone"] .app-phone-widget-card {
   border-width: 2px !important;
@@ -526,7 +521,7 @@ html[data-view-mode="phone"] .app-phone-widget-card {
 
 html[data-screen-mode="phone"] .app-workspace-canvas main,
 html[data-view-mode="phone"] .app-workspace-canvas main {
-  padding-bottom: 7.25rem !important;
+  padding-bottom: 4.5rem !important;
 }
 
 html[data-screen-mode="phone"] .app-workspace-canvas main .grid:not([class*="grid-cols-7"]):not(.phone-pillar-matrix),
@@ -573,16 +568,10 @@ html[data-view-mode="tablet"][data-orientation="portrait"] .app-mobile-drawer {
   display: flex !important;
 }
 
-html[data-screen-mode="tablet-portrait"] .app-mobile-bottom-nav,
-html[data-view-mode="tablet"][data-orientation="portrait"] .app-mobile-bottom-nav,
-html[data-device="tablet"][data-orientation="portrait"] .app-mobile-bottom-nav {
-  display: block !important;
-}
-
 html[data-screen-mode="tablet-portrait"] .app-workspace-canvas main,
 html[data-view-mode="tablet"][data-orientation="portrait"] .app-workspace-canvas main,
 html[data-device="tablet"][data-orientation="portrait"] .app-workspace-canvas main {
-  padding-bottom: 7.25rem !important;
+  padding-bottom: 4.5rem !important;
 }
 
 /* Mode 3: Tablet Landscape */
@@ -592,9 +581,7 @@ html[data-view-mode="tablet"][data-orientation="landscape"] .app-desktop-sidebar
 }
 
 html[data-screen-mode="tablet-landscape"] .app-mobile-menu-btn,
-html[data-screen-mode="tablet-landscape"] .app-mobile-bottom-nav,
-html[data-view-mode="tablet"][data-orientation="landscape"] .app-mobile-menu-btn,
-html[data-view-mode="tablet"][data-orientation="landscape"] .app-mobile-bottom-nav {
+html[data-view-mode="tablet"][data-orientation="landscape"] .app-mobile-menu-btn {
   display: none !important;
 }
 
@@ -734,10 +721,5 @@ html[data-view-mode="desktop"] .app-adaptive-inline-card.app-adaptive-inline-fle
   html[data-screen-mode="desktop"] .app-desktop-sidebar,
   html[data-view-mode="desktop"] .app-desktop-sidebar {
     display: flex !important;
-  }
-
-  html[data-screen-mode="desktop"] .app-mobile-bottom-nav,
-  html[data-view-mode="desktop"] .app-mobile-bottom-nav {
-    display: none !important;
   }
 }

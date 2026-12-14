@@ -207,62 +207,74 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
   }, [myProfile]);
   const avatarInitials = useMemo(() => getProfileInitials(myProfile), [myProfile]);
 
-  // 2×2 Square Bento Matrix Cards (Strict WWME Palette & Exact Labels)
+  // 2×2 Bento Matrix Cards (Clean White Surface with WWME Brand Accents)
   const matrixCards = [
     {
       id: 'secretariat_claims' as const,
       title: 'Secretariat & Claims',
       metric: 'Agenda Set',
+      phoneMetric: 'Agenda Set',
       subtext: 'NET Reports • 7-Day Claim Links',
+      phoneMeta: '7-Day Links',
       pill: 'Board Ready',
+      phonePill: 'Board Ready',
       icon: <ClipboardList className="h-4 w-4" aria-hidden="true" />,
-      cardClass: 'bg-[#00A3AD] text-white shadow-[#00A3AD]/20',
-      badgeClass: 'bg-white/18 text-white',
-      subtextClass: 'text-white/90',
-      pillClass: 'bg-white/22 text-white',
-      arrowClass: 'text-white/85',
+      cardClass: 'bg-white text-[#53565A] border border-[#00A3AD]/35 hover:border-[#00A3AD] hover:bg-[#F7FCFD]',
+      badgeClass: 'bg-[#00A3AD]/12 text-[#007a82]',
+      subtextClass: 'text-[#53565A]/75',
+      pillClass: 'bg-[#00A3AD]/10 text-[#007a82]',
+      arrowClass: 'text-[#007a82]',
       onClick: () => openModal('secretariat_claims'),
     },
     {
       id: 'governance_care' as const,
       title: 'Governance & Care',
       metric: `${metrics.compliantAudits}/${metrics.totalAudits} Safe Env`,
+      phoneMetric: `${metrics.compliantAudits}/${metrics.totalAudits} Safe`,
       subtext: 'Safeguarding Vault • Satellite Units',
+      phoneMeta: 'Vault',
       pill: 'Audit Passed',
+      phonePill: 'Passed',
       icon: <ShieldCheck className="h-4 w-4" aria-hidden="true" />,
-      cardClass: 'bg-[#F0B323] text-[#2D2300] shadow-[#F0B323]/25',
-      badgeClass: 'bg-[#2D2300]/12 text-[#2D2300]',
-      subtextClass: 'text-[#2D2300]/85',
-      pillClass: 'bg-[#2D2300]/12 text-[#2D2300]',
-      arrowClass: 'text-[#2D2300]/80',
+      cardClass: 'bg-white text-[#53565A] border border-[#F0B323]/55 hover:border-[#D89E1A] hover:bg-[#FFFDF5]',
+      badgeClass: 'bg-[#F0B323]/18 text-[#8C6400]',
+      subtextClass: 'text-[#53565A]/75',
+      pillClass: 'bg-[#F0B323]/18 text-[#8C6400]',
+      arrowClass: 'text-[#8C6400]',
       onClick: () => openModal('governance_care'),
     },
     {
       id: 'audit_retention' as const,
-      title: 'Audit Log & Retention',
+      title: 'Audit Log',
       metric: `${metrics.verifiedAuditLogsCount} Logs`,
+      phoneMetric: `${metrics.verifiedAuditLogsCount} Logs`,
       subtext: 'Hash-Chained Log • Proof Purge',
+      phoneMeta: 'Hash Chain',
       pill: 'Audited',
+      phonePill: 'Audited',
       icon: <History className="h-4 w-4" aria-hidden="true" />,
-      cardClass: 'bg-[#E06D5E] text-white shadow-[#E06D5E]/20',
-      badgeClass: 'bg-white/18 text-white',
-      subtextClass: 'text-white/90',
-      pillClass: 'bg-white/22 text-white',
-      arrowClass: 'text-white/85',
+      cardClass: 'bg-white text-[#53565A] border border-[#E06D5E]/40 hover:border-[#E06D5E] hover:bg-[#FFF9F8]',
+      badgeClass: 'bg-[#E06D5E]/15 text-[#B84A3B]',
+      subtextClass: 'text-[#53565A]/75',
+      pillClass: 'bg-[#E06D5E]/12 text-[#B84A3B]',
+      arrowClass: 'text-[#B84A3B]',
       onClick: () => openModal('audit_retention'),
     },
     {
       id: 'finance_ledger' as const,
-      title: 'Finance Pulse & Ledger',
+      title: 'Finance Pulse',
       metric: metrics.collectedFormatted,
+      phoneMetric: metrics.collectedFormatted,
       subtext: 'Weekend Ledger • Reconciliation',
+      phoneMeta: 'Ledger',
       pill: 'Balanced',
+      phonePill: 'Balanced',
       icon: <Wallet className="h-4 w-4" aria-hidden="true" />,
-      cardClass: 'bg-[#CB333B] text-white shadow-[#CB333B]/20',
-      badgeClass: 'bg-white/18 text-white',
-      subtextClass: 'text-white/90',
-      pillClass: 'bg-white/22 text-white',
-      arrowClass: 'text-white/85',
+      cardClass: 'bg-white text-[#53565A] border border-[#CB333B]/35 hover:border-[#CB333B] hover:bg-[#FFF8F8]',
+      badgeClass: 'bg-[#CB333B]/10 text-[#CB333B]',
+      subtextClass: 'text-[#53565A]/75',
+      pillClass: 'bg-[#CB333B]/10 text-[#CB333B]',
+      arrowClass: 'text-[#CB333B]',
       onClick: () => openModal('finance_ledger'),
     },
   ];
@@ -343,7 +355,7 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
   // =========================================================================
   // SUB-SECTIONS: Hero Banner (Portrait vs Desktop), 2x2 Matrix, Quick Strip
   // =========================================================================
-  const portraitHeroBanner = (
+  const portraitHeroBanner = isPhone ? (
     <div
       role="button"
       tabIndex={0}
@@ -355,12 +367,51 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
         }
       }}
       aria-label="Open Pillar 4 Structure and Finance Overview"
-      className={cn(
-        'group relative flex w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-amber-900/20 text-left shadow-sm transition-transform active:scale-[0.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CB333B]',
-        isTabletPortrait
-          ? 'min-h-[128px] gap-2 p-5'
-          : 'min-h-[100px] gap-1.5 px-3.5 py-2.5'
-      )}
+      className="group relative flex min-h-[88px] w-full min-w-0 cursor-pointer items-center justify-between gap-2.5 overflow-hidden rounded-2xl border border-amber-900/20 p-3.5 text-left text-white shadow-sm transition-transform active:scale-[0.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CB333B]"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-cover bg-center"
+        style={{ backgroundImage: "url('/images/wwme-aug26-class-photo.jpg')" }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#241306]/92 via-[#4E260B]/80 to-[#824512]/52"
+      />
+      <div className="relative z-10 min-w-0 flex-1 space-y-1">
+        <p className="truncate font-heading text-[15px] font-semibold leading-tight text-white">
+          {greetingPrefix}, {greetingName}!
+        </p>
+        <p className="truncate text-[11px] font-normal leading-tight text-amber-100/95 tabular-nums">
+          {metrics.collectedFormatted} Collected • {metrics.verifiedAuditLogsCount} Audit Logs Verified
+        </p>
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[#F0B323] px-2 py-0.5 text-[10px] font-semibold leading-none text-[#231907]">
+            Pillar 4 • Structure
+          </span>
+          <span className="inline-flex items-center whitespace-nowrap rounded-full bg-white/18 px-2 py-0.5 text-[10px] font-medium leading-none text-white backdrop-blur-xs">
+            Diocese of Parañaque
+          </span>
+        </div>
+      </div>
+      <ArrowUpRight
+        className="relative z-10 h-4 w-4 shrink-0 text-amber-200/90 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
+        aria-hidden="true"
+      />
+    </div>
+  ) : (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={() => openModal('finance_ledger')}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openModal('finance_ledger');
+        }
+      }}
+      aria-label="Open Pillar 4 Structure and Finance Overview"
+      className="group relative flex min-h-[128px] w-full min-w-0 cursor-pointer flex-col justify-between gap-2 overflow-hidden rounded-2xl border border-amber-900/20 p-5 text-left shadow-sm transition-transform active:scale-[0.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CB333B]"
     >
       {/* Community Photograph + Dark-Amber Gradient Overlay */}
       <div
@@ -374,12 +425,7 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
       />
 
       <div className="relative z-10 flex min-w-0 items-center justify-between gap-2">
-        <span
-          className={cn(
-            'inline-flex max-w-full items-center truncate rounded-full border border-[#F0B323]/45 bg-[#241306]/55 font-medium text-[#FCE6A6] backdrop-blur-xs',
-            isTabletPortrait ? 'px-3 py-1 text-xs' : 'px-2.5 py-0.5 text-[10px]'
-          )}
-        >
+        <span className="inline-flex max-w-full items-center truncate rounded-full border border-[#F0B323]/45 bg-[#241306]/55 px-3 py-1 text-xs font-medium text-[#FCE6A6] backdrop-blur-xs">
           Pillar 4 • Structure &amp; Finance Workspace
         </span>
         <ArrowUpRight
@@ -389,30 +435,15 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
       </div>
 
       <div className="relative z-10 min-w-0 space-y-0.5">
-        <h1
-          className={cn(
-            'truncate font-heading font-semibold leading-tight text-white',
-            isTabletPortrait ? 'text-xl' : 'text-[16px]'
-          )}
-        >
+        <h1 className="truncate font-heading text-xl font-semibold leading-tight text-white normal-case">
           {greetingPrefix}, {greetingName}!
         </h1>
-        <p
-          className={cn(
-            'truncate font-normal text-amber-100/95',
-            isTabletPortrait ? 'text-sm' : 'text-[11px]'
-          )}
-        >
+        <p className="truncate text-sm font-normal text-amber-100/95">
           Diocesan Financial Ledger &amp; Governance • Diocese of Parañaque
         </p>
       </div>
 
-      <p
-        className={cn(
-          'relative z-10 truncate font-medium tabular-nums text-[#FCE6A6]',
-          isTabletPortrait ? 'text-xs' : 'text-[11px]'
-        )}
-      >
+      <p className="relative z-10 truncate text-xs font-medium tabular-nums text-[#FCE6A6]">
         {metrics.collectedFormatted} Collected • {metrics.verifiedAuditLogsCount} Audit Logs Verified • Balanced
       </p>
     </div>
@@ -488,7 +519,7 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
     </section>
   );
 
-  // 2×2 Square Bento Matrix
+  // 2×2 Bento Matrix (Compact Rectangles on Phone; Square on Tablet Portrait; 6×2 on Desktop)
   const squareBentoMatrix = (
     <section
       aria-label="Pillar 4 Structure and Finance Bento Matrix"
@@ -497,92 +528,146 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
         isTabletPortrait
           ? 'gap-4'
           : isPhone
-            ? 'gap-3'
+            ? 'gap-2.5'
             : isTabletLandscape
               ? 'h-full min-h-0 grid-rows-2 gap-3'
               : 'h-full min-h-0 grid-rows-2 gap-4'
       )}
     >
-      {matrixCards.map((card) => (
-        <button
-          key={card.id}
-          type="button"
-          onClick={card.onClick}
-          aria-label={`${card.title}: ${card.metric}`}
-          className={cn(
-            'group flex w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl text-left shadow-xs transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53565A] focus-visible:ring-offset-2',
-            isPortraitBento && 'aspect-square',
-            isTabletPortrait
-              ? 'min-h-[196px] p-5'
-              : isPhone
-                ? 'min-h-[146px] p-3.5'
+      {matrixCards.map((card) =>
+        isPhone ? (
+          <button
+            key={card.id}
+            type="button"
+            onClick={card.onClick}
+            aria-label={`${card.title}: ${card.metric}`}
+            className={cn(
+              'group flex min-h-[96px] w-full min-w-0 cursor-pointer flex-col justify-between gap-1.5 overflow-hidden rounded-2xl p-3 text-left shadow-xs transition-transform duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53565A] focus-visible:ring-offset-2',
+              card.cardClass
+            )}
+          >
+            {/* Row 1: Compact Icon Badge + Single-Line Title + Top-Right Arrow */}
+            <div className="flex min-w-0 items-center justify-between gap-1.5">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span
+                  className={cn(
+                    'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg [&>svg]:h-3.5 [&>svg]:w-3.5',
+                    card.badgeClass
+                  )}
+                >
+                  {card.icon}
+                </span>
+                <p className="truncate text-[11px] font-medium leading-tight opacity-95">
+                  {card.title}
+                </p>
+              </div>
+              <ArrowUpRight
+                className={cn(
+                  'h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5',
+                  card.arrowClass
+                )}
+                aria-hidden="true"
+              />
+            </div>
+
+            {/* Row 2: Bold Primary Metric */}
+            <p className="truncate font-heading text-lg font-semibold leading-tight tracking-tight tabular-nums">
+              {card.phoneMetric}
+            </p>
+
+            {/* Row 3: Short Metadata Left + Compact Status Pill Right */}
+            <div className="flex min-w-0 items-center justify-between gap-1.5 text-[11px]">
+              <p className={cn('min-w-0 flex-1 truncate font-normal leading-tight', card.subtextClass)}>
+                {card.phoneMeta}
+              </p>
+              <span
+                className={cn(
+                  'inline-flex max-w-[54%] shrink-0 items-center truncate rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums',
+                  card.pillClass
+                )}
+              >
+                {card.phonePill}
+              </span>
+            </div>
+          </button>
+        ) : (
+          <button
+            key={card.id}
+            type="button"
+            onClick={card.onClick}
+            aria-label={`${card.title}: ${card.metric}`}
+            className={cn(
+              'group flex w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl text-left shadow-xs transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53565A] focus-visible:ring-offset-2',
+              isTabletPortrait
+                ? 'aspect-square min-h-[196px] p-5'
                 : isTabletLandscape
                   ? 'h-full min-h-0 p-3'
                   : 'h-full min-h-0 p-3.5 xl:p-4',
-            card.cardClass
-          )}
-        >
-          <div className="flex items-start justify-between gap-2">
-            <span
-              className={cn(
-                'inline-flex shrink-0 items-center justify-center rounded-xl',
-                isTabletPortrait ? 'h-10 w-10' : 'h-8 w-8',
-                card.badgeClass
-              )}
-            >
-              {card.icon}
-            </span>
-            <ArrowUpRight
-              className={cn(
-                'shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5',
-                isTabletPortrait ? 'h-5 w-5' : 'h-4 w-4',
-                card.arrowClass
-              )}
-              aria-hidden="true"
-            />
-          </div>
+              card.cardClass
+            )}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <span
+                className={cn(
+                  'inline-flex shrink-0 items-center justify-center rounded-xl',
+                  isTabletPortrait ? 'h-10 w-10' : 'h-8 w-8',
+                  card.badgeClass
+                )}
+              >
+                {card.icon}
+              </span>
+              <ArrowUpRight
+                className={cn(
+                  'shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5',
+                  isTabletPortrait ? 'h-5 w-5' : 'h-4 w-4',
+                  card.arrowClass
+                )}
+                aria-hidden="true"
+              />
+            </div>
 
-          <div className="min-w-0 space-y-0.5">
-            <p
-              className={cn(
-                'truncate font-medium leading-tight opacity-95',
-                isTabletPortrait ? 'text-xs' : 'text-[11px]'
-              )}
-            >
-              {card.title}
-            </p>
-            <p
-              className={cn(
-                'truncate font-heading font-semibold leading-tight tracking-tight tabular-nums',
-                isTabletPortrait ? 'text-2xl' : 'text-[17px] sm:text-xl'
-              )}
-            >
-              {card.metric}
-            </p>
-            <p
-              className={cn(
-                'line-clamp-2 font-normal leading-snug',
-                isTabletPortrait ? 'text-xs' : 'text-[11px]',
-                card.subtextClass
-              )}
-            >
-              {card.subtext}
-            </p>
-          </div>
+            <div className="min-w-0 space-y-0.5">
+              <p
+                className={cn(
+                  'truncate font-medium leading-tight opacity-95',
+                  isTabletPortrait ? 'text-xs' : 'text-[11px]'
+                )}
+              >
+                {card.title}
+              </p>
+              <p
+                className={cn(
+                  'truncate font-heading font-semibold leading-tight tracking-tight tabular-nums',
+                  isTabletPortrait ? 'text-2xl' : 'text-[17px] sm:text-xl'
+                )}
+              >
+                {card.metric}
+              </p>
+              <p
+                className={cn(
+                  'line-clamp-2 font-normal leading-snug',
+                  isTabletPortrait ? 'text-xs' : 'text-[11px]',
+                  card.subtextClass
+                )}
+              >
+                {card.subtext}
+              </p>
+            </div>
 
-          <div className="min-w-0 pt-1">
-            <span
-              className={cn(
-                'inline-flex max-w-full items-center truncate rounded-full font-medium tabular-nums',
-                isTabletPortrait ? 'px-3 py-1 text-xs' : 'px-2.5 py-0.5 text-[10px]',
-                card.pillClass
-              )}
-            >
-              {card.pill}
-            </span>
-          </div>
-        </button>
-      ))}
+            <div className="min-w-0 pt-1">
+              <span
+                className={cn(
+                  'inline-flex max-w-full items-center truncate rounded-full font-medium tabular-nums',
+                  isTabletPortrait ? 'px-3 py-1 text-xs' : 'px-2.5 py-0.5 text-[10px]',
+                  card.pillClass
+                )}
+              >
+                {card.pill}
+              </span>
+            </div>
+          </button>
+        )
+      )}
     </section>
   );
 
@@ -732,7 +817,7 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
         isTabletPortrait
           ? 'mx-auto max-w-3xl space-y-4 px-6'
           : isPhone
-            ? 'space-y-3'
+            ? 'space-y-2.5'
             : ''
       )}
     >
@@ -743,13 +828,14 @@ export function Pillar4StructureDashboard({ myProfile }: Pillar4StructureDashboa
         <>
           {portraitHeroBanner}
           {squareBentoMatrix}
-          {quickActionStrip}
+          {!isPhone && quickActionStrip}
 
-          {/* Bottom Anchor Widget: Daily 10/10 Dialogue Question (No Vocation Toggle) */}
+          {/* Bottom Anchor Widget: Daily 10/10 Dialogue Question (Above the Fold) */}
           <DailyDialogueGeneratorCard myProfile={myProfile} compactOnPhone />
 
-          {/* Below-the-fold Financial Ledger Queue & Sustain Card */}
-          <div className="space-y-4 pt-1">
+          {/* Below-the-fold Quick Actions (Phone) + Financial Ledger Queue & Sustain Card */}
+          <div className="space-y-3 sm:space-y-4 pt-0.5">
+            {isPhone && quickActionStrip}
             {financialClaimsWidget}
             <SustainWeekendCard profile={myProfile} />
           </div>

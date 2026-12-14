@@ -263,6 +263,12 @@ export function Pillar1OperationalDashboard({
               metrics.coupleCandidates.length === 1 ? 'Couple' : 'Couples'
             }`
           : '4 Couples',
+      phoneMetric:
+        metrics.coupleCandidates.length > 0
+          ? `${metrics.coupleCandidates.length} ${
+              metrics.coupleCandidates.length === 1 ? 'Couple' : 'Couples'
+            }`
+          : '4 Couples',
       subtext:
         metrics.coupleCandidates.length > 0
           ? `${metrics.liveInCount} Live-In • ${metrics.liveOutCount} Live-Out${
@@ -271,13 +277,18 @@ export function Pillar1OperationalDashboard({
                 : ''
             }`
           : '3 Live-In • 1 Live-Out • 1 Priest',
+      phoneMeta:
+        metrics.coupleCandidates.length > 0
+          ? `${metrics.liveInCount} In · ${metrics.liveOutCount} Out`
+          : '3 In · 1 Out',
       pill: rosterClosed ? 'Roster Closed' : `${metrics.confirmedCount} Confirmed`,
+      phonePill: rosterClosed ? 'Closed' : `${metrics.confirmedCount} Conf.`,
       icon: <Users className={isTabletPortrait ? 'h-5 w-5' : 'h-4 w-4'} aria-hidden="true" />,
-      cardClass: 'bg-[#00A3AD] text-white',
-      badgeClass: 'bg-white/20 text-white',
-      arrowClass: 'text-white/90',
-      subtextClass: 'text-white/90',
-      pillClass: 'bg-white/20 text-white',
+      cardClass: 'bg-white text-[#53565A] border border-[#00A3AD]/35 hover:border-[#00A3AD] hover:bg-[#F7FCFD]',
+      badgeClass: 'bg-[#00A3AD]/12 text-[#007a82]',
+      arrowClass: 'text-[#007a82]',
+      subtextClass: 'text-[#53565A]/75',
+      pillClass: 'bg-[#00A3AD]/10 text-[#007a82]',
       onClick: () => setActiveModal('candidates_roster'),
     },
     {
@@ -286,17 +297,25 @@ export function Pillar1OperationalDashboard({
       metric: `${metrics.presentingCouplesCount} Couples + ${
         metrics.presentingPriestAssigned ? '1 Priest' : 'Priest TBA'
       }`,
+      phoneMetric: `${metrics.presentingCouplesCount}C + ${
+        metrics.presentingPriestAssigned ? '1P' : 'TBA'
+      }`,
       subtext: '5/5 Talks Ready (AO 2019)',
+      phoneMeta: '5/5 Talks',
       pill:
         metrics.presentingCouplesCount >= 3 && metrics.presentingPriestAssigned
           ? 'Team Confirmed'
           : 'Assigning Team',
+      phonePill:
+        metrics.presentingCouplesCount >= 3 && metrics.presentingPriestAssigned
+          ? 'Confirmed'
+          : 'Assigning',
       icon: <Flame className={isTabletPortrait ? 'h-5 w-5' : 'h-4 w-4'} aria-hidden="true" />,
-      cardClass: 'bg-[#F0B323] text-[#1E1B16]',
-      badgeClass: 'bg-[#1E1B16]/12 text-[#1E1B16]',
-      arrowClass: 'text-[#1E1B16]/85',
-      subtextClass: 'text-[#1E1B16]/80',
-      pillClass: 'bg-[#1E1B16]/12 text-[#1E1B16]',
+      cardClass: 'bg-white text-[#53565A] border border-[#F0B323]/55 hover:border-[#D89E1A] hover:bg-[#FFFDF5]',
+      badgeClass: 'bg-[#F0B323]/18 text-[#8C6400]',
+      arrowClass: 'text-[#8C6400]',
+      subtextClass: 'text-[#53565A]/75',
+      pillClass: 'bg-[#F0B323]/18 text-[#8C6400]',
       onClick: () => setActiveModal('presenting_team'),
     },
     {
@@ -308,41 +327,50 @@ export function Pillar1OperationalDashboard({
               metrics.matchedPairsCount === 1 ? 'Pair' : 'Pairs'
             } Matched`
           : '4 Pairs Matched',
+      phoneMetric:
+        metrics.matchedPairsCount > 0
+          ? `${metrics.matchedPairsCount} Matched`
+          : '4 Matched',
       subtext:
         metrics.prayerCoveragePct >= 100
           ? 'All Candidates Paired • 100% Covered'
           : `${metrics.prayerCoveragePct}% Covered • Matching Active`,
+      phoneMeta: `${metrics.prayerCoveragePct}% Covered`,
       pill: metrics.prayerCoveragePct >= 100 ? 'Prayer Pairs Set' : 'Needs Pairing',
+      phonePill: metrics.prayerCoveragePct >= 100 ? 'Pairs Set' : 'Pairing',
       icon: (
         <HeartHandshake
           className={isTabletPortrait ? 'h-5 w-5' : 'h-4 w-4'}
           aria-hidden="true"
         />
       ),
-      cardClass: 'bg-[#E06D5E] text-white',
-      badgeClass: 'bg-white/20 text-white',
-      arrowClass: 'text-white/90',
-      subtextClass: 'text-white/90',
-      pillClass: 'bg-white/20 text-white',
+      cardClass: 'bg-white text-[#53565A] border border-[#E06D5E]/40 hover:border-[#E06D5E] hover:bg-[#FFF9F8]',
+      badgeClass: 'bg-[#E06D5E]/15 text-[#B84A3B]',
+      arrowClass: 'text-[#B84A3B]',
+      subtextClass: 'text-[#53565A]/75',
+      pillClass: 'bg-[#E06D5E]/12 text-[#B84A3B]',
       onClick: () => setActiveModal('prayer_couples'),
     },
     {
       id: 'weekend_calendar' as const,
       title: 'Weekend Calendar',
       metric: compactDateRange,
+      phoneMetric: compactDateRange,
       subtext: `${batchLabel} • ${shortVenue}`,
+      phoneMeta: shortVenue,
       pill: `${metrics.daysToGo} Days to Go`,
+      phonePill: `${metrics.daysToGo}d to Go`,
       icon: (
         <CalendarDays
           className={isTabletPortrait ? 'h-5 w-5' : 'h-4 w-4'}
           aria-hidden="true"
         />
       ),
-      cardClass: 'bg-[#CB333B] text-white',
-      badgeClass: 'bg-white/20 text-white',
-      arrowClass: 'text-white/90',
-      subtextClass: 'text-white/90',
-      pillClass: 'bg-white/20 text-white',
+      cardClass: 'bg-white text-[#53565A] border border-[#CB333B]/35 hover:border-[#CB333B] hover:bg-[#FFF8F8]',
+      badgeClass: 'bg-[#CB333B]/10 text-[#CB333B]',
+      arrowClass: 'text-[#CB333B]',
+      subtextClass: 'text-[#53565A]/75',
+      pillClass: 'bg-[#CB333B]/10 text-[#CB333B]',
       onClick: () => setCalendarOpen(true),
     },
   ];
@@ -390,8 +418,53 @@ export function Pillar1OperationalDashboard({
     });
   };
 
-  // Compact Operational Hero Banner (Full Width × ½ Pillar Widget Height on Phone/Tablet)
-  const operationalHeroBanner = (
+  // Compact Operational Hero Banner (matches ZET compact height on Phone Portrait)
+  const operationalHeroBanner = isPhone ? (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={() => setDetailWeekendId(activeWeekend.id)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setDetailWeekendId(activeWeekend.id);
+        }
+      }}
+      aria-label={`Pillar 1 Weekend Experience Workspace. ${greetingPrefix}, ${greetingName}. ${batchLabel} Staging.`}
+      className="group relative flex min-h-[88px] w-full min-w-0 cursor-pointer items-center justify-between gap-2.5 overflow-hidden rounded-2xl bg-[#241306] p-3.5 text-left text-white shadow-sm transition-transform duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3AD]"
+    >
+      <img
+        src={heroPhotoSrc}
+        alt={`${batchLabel} community photo`}
+        referrerPolicy="no-referrer"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#241306]/92 via-[#4E260B]/78 to-[#824512]/48"
+      />
+      <div className="relative z-10 min-w-0 flex-1 space-y-1">
+        <p className="truncate font-heading text-[15px] font-semibold leading-tight text-white">
+          {greetingPrefix}, {greetingName}!
+        </p>
+        <p className="truncate text-[11px] font-normal leading-tight text-amber-100/95 tabular-nums">
+          {batchLabel} • {compactDateRange} • {shortVenue} • {metrics.readinessPct}% Ready
+        </p>
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[#F0B323] px-2 py-0.5 text-[10px] font-semibold leading-none text-[#231907]">
+            Pillar 1 • Weekend
+          </span>
+          <span className="inline-flex items-center whitespace-nowrap rounded-full bg-white/18 px-2 py-0.5 text-[10px] font-medium leading-none text-white backdrop-blur-xs">
+            Diocese of Parañaque
+          </span>
+        </div>
+      </div>
+      <ArrowUpRight
+        className="relative z-10 h-4 w-4 shrink-0 text-amber-200/90 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
+        aria-hidden="true"
+      />
+    </div>
+  ) : (
     <div
       role="button"
       tabIndex={0}
@@ -407,9 +480,7 @@ export function Pillar1OperationalDashboard({
         'group relative flex w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl bg-[#241306] text-left text-white shadow-sm transition-transform duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3AD]',
         isTabletPortrait
           ? 'min-h-[124px] px-5 py-4 gap-2'
-          : isPhone
-            ? 'min-h-[104px] px-3.5 py-2.5 gap-1.5'
-            : 'min-h-[108px] px-5 py-3 gap-1.5'
+          : 'min-h-[108px] px-5 py-3 gap-1.5'
       )}
     >
       <img
@@ -443,22 +514,13 @@ export function Pillar1OperationalDashboard({
       <div className="relative z-10 min-w-0 space-y-0.5">
         <h1
           className={cn(
-            'truncate font-heading font-semibold leading-tight text-white',
-            isTabletPortrait
-              ? 'text-xl'
-              : isPhone
-                ? 'text-[16px]'
-                : 'text-xl lg:text-2xl'
+            'truncate font-heading font-semibold leading-tight text-white normal-case',
+            isTabletPortrait ? 'text-xl' : 'text-xl lg:text-2xl'
           )}
         >
           {greetingPrefix}, {greetingName}!
         </h1>
-        <p
-          className={cn(
-            'truncate font-normal text-amber-100/95',
-            isTabletPortrait ? 'text-sm' : isPhone ? 'text-[11px]' : 'text-sm'
-          )}
-        >
+        <p className="truncate text-sm font-normal text-amber-100/95">
           {batchLabel} Staging • {fullDateRange} • {shortVenue}
         </p>
       </div>
@@ -495,7 +557,7 @@ export function Pillar1OperationalDashboard({
     </div>
   );
 
-  // 2×2 Operational Bento Matrix (Square Clickable Tiles)
+  // 2×2 Operational Bento Matrix (Compact Rectangular Tiles on Phone; Square on Tablet Portrait; 6×2 Grid on Desktop)
   const operationalBentoMatrix = (
     <section
       aria-label="Pillar 1 Operational Bento Matrix"
@@ -504,95 +566,149 @@ export function Pillar1OperationalDashboard({
         isTabletPortrait
           ? 'gap-4'
           : isPhone
-            ? 'gap-3'
+            ? 'gap-2.5'
             : isTabletLandscape
               ? 'h-full min-h-0 grid-rows-2 gap-3'
               : 'h-full min-h-0 grid-rows-2 gap-4'
       )}
     >
-      {operationalCards.map((card) => (
-        <button
-          key={card.id}
-          type="button"
-          onClick={card.onClick}
-          aria-label={`${card.title}: ${card.metric}`}
-          className={cn(
-            'group flex w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl text-left shadow-xs transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53565A] focus-visible:ring-offset-2',
-            isPortraitBento && 'aspect-square',
-            isTabletPortrait
-              ? 'min-h-[196px] p-5'
-              : isPhone
-                ? 'min-h-[146px] p-3.5'
+      {operationalCards.map((card) =>
+        isPhone ? (
+          <button
+            key={card.id}
+            type="button"
+            onClick={card.onClick}
+            aria-label={`${card.title}: ${card.metric}`}
+            className={cn(
+              'group flex min-h-[96px] w-full min-w-0 cursor-pointer flex-col justify-between gap-1.5 overflow-hidden rounded-2xl p-3 text-left shadow-xs transition-transform duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53565A] focus-visible:ring-offset-2',
+              card.cardClass
+            )}
+          >
+            {/* Row 1: Compact Icon Badge + Single-Line Title + Top-Right Arrow */}
+            <div className="flex min-w-0 items-center justify-between gap-1.5">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span
+                  className={cn(
+                    'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg [&>svg]:h-3.5 [&>svg]:w-3.5',
+                    card.badgeClass
+                  )}
+                >
+                  {card.icon}
+                </span>
+                <p className="truncate text-[11px] font-medium leading-tight opacity-95">
+                  {card.title}
+                </p>
+              </div>
+              <ArrowUpRight
+                className={cn(
+                  'h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5',
+                  card.arrowClass
+                )}
+                aria-hidden="true"
+              />
+            </div>
+
+            {/* Row 2: Bold Primary Metric */}
+            <p className="truncate font-heading text-lg font-semibold leading-tight tracking-tight tabular-nums">
+              {card.phoneMetric}
+            </p>
+
+            {/* Row 3: Short Metadata Left + Compact Status Pill Right */}
+            <div className="flex min-w-0 items-center justify-between gap-1.5 text-[11px]">
+              <p className={cn('min-w-0 flex-1 truncate font-normal leading-tight', card.subtextClass)}>
+                {card.phoneMeta}
+              </p>
+              <span
+                className={cn(
+                  'inline-flex max-w-[52%] shrink-0 items-center truncate rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums',
+                  card.pillClass
+                )}
+              >
+                {card.phonePill}
+              </span>
+            </div>
+          </button>
+        ) : (
+          <button
+            key={card.id}
+            type="button"
+            onClick={card.onClick}
+            aria-label={`${card.title}: ${card.metric}`}
+            className={cn(
+              'group flex w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl text-left shadow-xs transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53565A] focus-visible:ring-offset-2',
+              isTabletPortrait
+                ? 'aspect-square min-h-[196px] p-5'
                 : isTabletLandscape
                   ? 'h-full min-h-0 p-3'
                   : 'h-full min-h-0 p-3.5 xl:p-4',
-            card.cardClass
-          )}
-        >
-          {/* Top row: Icon + Diagonal Arrow */}
-          <div className="flex items-start justify-between gap-2">
-            <span
-              className={cn(
-                'inline-flex shrink-0 items-center justify-center rounded-xl',
-                isTabletPortrait ? 'h-10 w-10' : 'h-8 w-8',
-                card.badgeClass
-              )}
-            >
-              {card.icon}
-            </span>
-            <ArrowUpRight
-              className={cn(
-                'shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5',
-                isTabletPortrait ? 'h-5 w-5' : 'h-4 w-4',
-                card.arrowClass
-              )}
-              aria-hidden="true"
-            />
-          </div>
+              card.cardClass
+            )}
+          >
+            {/* Top row: Icon + Diagonal Arrow */}
+            <div className="flex items-start justify-between gap-2">
+              <span
+                className={cn(
+                  'inline-flex shrink-0 items-center justify-center rounded-xl',
+                  isTabletPortrait ? 'h-10 w-10' : 'h-8 w-8',
+                  card.badgeClass
+                )}
+              >
+                {card.icon}
+              </span>
+              <ArrowUpRight
+                className={cn(
+                  'shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5',
+                  isTabletPortrait ? 'h-5 w-5' : 'h-4 w-4',
+                  card.arrowClass
+                )}
+                aria-hidden="true"
+              />
+            </div>
 
-          {/* Middle: Title + Primary Metric + Subtext */}
-          <div className="min-w-0 space-y-0.5">
-            <p
-              className={cn(
-                'truncate font-medium leading-tight opacity-90',
-                isTabletPortrait ? 'text-xs' : 'text-[11px]'
-              )}
-            >
-              {card.title}
-            </p>
-            <p
-              className={cn(
-                'truncate font-heading font-semibold leading-tight tracking-tight tabular-nums',
-                isTabletPortrait ? 'text-2xl' : 'text-[17px] sm:text-xl'
-              )}
-            >
-              {card.metric}
-            </p>
-            <p
-              className={cn(
-                'line-clamp-2 font-normal leading-snug',
-                isTabletPortrait ? 'text-xs' : 'text-[11px]',
-                card.subtextClass
-              )}
-            >
-              {card.subtext}
-            </p>
-          </div>
+            {/* Middle: Title + Primary Metric + Subtext */}
+            <div className="min-w-0 space-y-0.5">
+              <p
+                className={cn(
+                  'truncate font-medium leading-tight opacity-90',
+                  isTabletPortrait ? 'text-xs' : 'text-[11px]'
+                )}
+              >
+                {card.title}
+              </p>
+              <p
+                className={cn(
+                  'truncate font-heading font-semibold leading-tight tracking-tight tabular-nums',
+                  isTabletPortrait ? 'text-2xl' : 'text-[17px] sm:text-xl'
+                )}
+              >
+                {card.metric}
+              </p>
+              <p
+                className={cn(
+                  'line-clamp-2 font-normal leading-snug',
+                  isTabletPortrait ? 'text-xs' : 'text-[11px]',
+                  card.subtextClass
+                )}
+              >
+                {card.subtext}
+              </p>
+            </div>
 
-          {/* Bottom status pill */}
-          <div className="min-w-0 pt-1">
-            <span
-              className={cn(
-                'inline-flex max-w-full items-center truncate rounded-full font-medium tabular-nums',
-                isTabletPortrait ? 'px-3 py-1 text-xs' : 'px-2.5 py-0.5 text-[10px]',
-                card.pillClass
-              )}
-            >
-              {card.pill}
-            </span>
-          </div>
-        </button>
-      ))}
+            {/* Bottom status pill */}
+            <div className="min-w-0 pt-1">
+              <span
+                className={cn(
+                  'inline-flex max-w-full items-center truncate rounded-full font-medium tabular-nums',
+                  isTabletPortrait ? 'px-3 py-1 text-xs' : 'px-2.5 py-0.5 text-[10px]',
+                  card.pillClass
+                )}
+              >
+                {card.pill}
+              </span>
+            </div>
+          </button>
+        )
+      )}
     </section>
   );
 
@@ -789,22 +905,22 @@ export function Pillar1OperationalDashboard({
         isTabletPortrait
           ? 'mx-auto max-w-3xl space-y-5 px-2'
           : isPhone
-            ? 'space-y-3'
+            ? 'space-y-2.5'
             : ''
       )}
     >
       {isPortraitBento ? (
         <>
-          {/* A. Operational Hero Banner */}
+          {/* A. Compact Hero Banner */}
           {operationalHeroBanner}
 
-          {/* B. 2×2 Operational Bento Matrix */}
+          {/* B. 2×2 Operational Bento Matrix (Compact Rectangles on Phone; Square on Tablet Portrait) */}
           {operationalBentoMatrix}
 
-          {/* C. Quick Operation Action Strip */}
-          {quickActionStrip}
+          {/* Tablet Portrait keeps Quick Action Strip above DQ; Phone moves it below DQ so DQ is above the fold */}
+          {!isPhone && quickActionStrip}
 
-          {/* D. Above-the-Fold Daily 10/10 Dialogue Question Widget */}
+          {/* C. Above-the-Fold Daily 10/10 Dialogue Question Widget */}
           <section
             aria-label="Daily 10/10 Dialogue Question Generator"
             className="min-w-0"
@@ -812,8 +928,9 @@ export function Pillar1OperationalDashboard({
             <DailyDialogueGeneratorCard myProfile={myProfile} compactOnPhone />
           </section>
 
-          {/* Below-the-Fold Shared Sustaining + Archive */}
+          {/* Below-the-Fold Quick Actions (Phone) + Shared Sustaining + Archive */}
           <div className="min-w-0 space-y-3 sm:space-y-4">
+            {isPhone && quickActionStrip}
             <SustainWeekendCard profile={myProfile} bentoMode />
             <PastWeekendsDirectory
               canEdit
